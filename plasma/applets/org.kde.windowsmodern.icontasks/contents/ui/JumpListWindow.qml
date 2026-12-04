@@ -12,6 +12,7 @@ import QtQuick.Window
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
+import org.kde.ksvg as KSvg
 
 // Windows 10's jump list (the taskbar's right-click menu), measured in a
 // Windows 10 VM at 100%: 256 px wide, flat, against the taskbar, with a
@@ -61,8 +62,6 @@ PlasmaCore.PopupPlasmaWindow {
     readonly property color headerColor: isDark ? "#A5A5A5" : "#555555"
     // Not measured (Windows 10 greys out a row it cannot run).
     readonly property color disabledColor: isDark ? "#6D6D6D" : "#8A8A8A"
-    // Same as the clock's flyout: #646464 at 43%, over what is behind.
-    readonly property color borderColor: Qt.rgba(100 / 255, 100 / 255, 100 / 255, 0.43)
 
     // Rows, flattened, with where each one starts.
     readonly property var layoutRows: {
@@ -128,6 +127,11 @@ PlasmaCore.PopupPlasmaWindow {
     height: bodyHeight + borderTop + borderBottom
 
     animated: true
+    // The theme's solid frame, whose mask (the region KWin blurs behind
+    // the window) is square: the other frames' masks have Windows 11's
+    // rounded corners, and the square border showed the desktop blurred
+    // along its edges but sharp in its corners.
+    backgroundHints: PlasmaCore.PopupPlasmaWindow.SolidBackground
     removeBorderStrategy: parentList
         ? PlasmaCore.AppletPopup.AtScreenEdges
         : (Plasmoid.location === PlasmaCore.Types.Floating
@@ -323,33 +327,17 @@ PlasmaCore.PopupPlasmaWindow {
         z: 1000
         anchors.fill: parent
 
-        Rectangle {
-            visible: jumpList.borderLeft > 0
-            width: 1
-            height: parent.height
-            color: jumpList.borderColor
-        }
-        Rectangle {
-            visible: jumpList.borderRight > 0
-            x: parent.width - 1
-            width: 1
-            height: parent.height
-            color: jumpList.borderColor
-        }
-        Rectangle {
-            visible: jumpList.borderTop > 0
-            x: jumpList.borderLeft
-            width: parent.width - jumpList.borderLeft - jumpList.borderRight
-            height: 1
-            color: jumpList.borderColor
-        }
-        Rectangle {
-            visible: jumpList.borderBottom > 0
-            x: jumpList.borderLeft
-            y: parent.height - 1
-            width: parent.width - jumpList.borderLeft - jumpList.borderRight
-            height: 1
-            color: jumpList.borderColor
+        // The border, shared with the clock's flyout: "flyout" in the
+        // theme's widgets/windowsmodern-surfaces.svg, 1 px on the edges
+        // that have one.
+        KSvg.FrameSvgItem {
+            anchors.fill: parent
+            imagePath: "widgets/windowsmodern-surfaces"
+            prefix: "flyout"
+            enabledBorders: (jumpList.borderTop > 0 ? KSvg.FrameSvg.TopBorder : 0)
+                | (jumpList.borderBottom > 0 ? KSvg.FrameSvg.BottomBorder : 0)
+                | (jumpList.borderLeft > 0 ? KSvg.FrameSvg.LeftBorder : 0)
+                | (jumpList.borderRight > 0 ? KSvg.FrameSvg.RightBorder : 0)
         }
 
         Flickable {
