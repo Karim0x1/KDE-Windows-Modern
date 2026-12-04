@@ -63,6 +63,24 @@ else
     fail "tasks.svg differs from its generator (${drift# }) — run: scripts/theme/tasks-frames.py plasma/desktoptheme/*/widgets/tasks.svg"
 fi
 
+# The Aurorae decoration's SVGs are generated too.
+deco_tmp="$(mktemp -d)"
+drift=""
+for v in dark light; do
+    d="aurorae/windows-modern-${v}-aurorae"
+    cp -r "$d" "$deco_tmp/"
+    python3 -I scripts/theme/aurorae-frames.py "$deco_tmp/windows-modern-${v}-aurorae" >/dev/null
+    for f in "$d"/*.svg; do
+        cmp -s "$f" "$deco_tmp/windows-modern-${v}-aurorae/$(basename "$f")" || drift+=" ${v}/$(basename "$f")"
+    done
+done
+rm -rf "$deco_tmp"
+if [ -z "$drift" ]; then
+    pass "Aurorae SVGs match scripts/theme/aurorae-frames.py"
+else
+    fail "Aurorae SVGs differ from their generator (${drift# }) — run: scripts/theme/aurorae-frames.py aurorae/windows-modern-*-aurorae"
+fi
+
 # ── Layout ──────────────────────────────────────────────────────────
 echo ""
 echo " Layout:"

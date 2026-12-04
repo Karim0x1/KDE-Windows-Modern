@@ -90,9 +90,8 @@ Not added, even on request, unless this brief changes:
   (`./install.sh taskbarbuttons`, installed with the other applets) for
   users who want them, but the Windows Modern panel does not include
   them; the Windows key and Win+Tab cover both.
-- **Window decoration:** the Aurorae decoration is a deliberate blend of
-  Windows 11 and Windows 10 with **sharp corners**. Rounded corners and
-  window shadows were considered and not wanted.
+- **Window decoration:** Windows 10's square title bar, border and
+  shadow, measured. Rounded corners were considered and not wanted.
 - **Lock and login screens look the same in light and dark mode,** as on
   Windows (white text over the wallpaper); there is no light variant.
 - **Start menu:** feature-complete as far as the product is concerned.
@@ -130,7 +129,8 @@ surface is ported it keeps the Windows 11 look of `main`.
 | To do | System tray, clock, Show Desktop | Windows 10 flyouts and sizes on the 40 px taskbar. |
 | Done | Taskbar background | `#101010` dark, `#EEEEEE` light, measured. |
 | To do | Accent colour | Windows 10's `#0078D7` accent (hardcoded in ~47 theme files); the taskbar's bar already uses Windows 10's colours. |
-| To do | Window decoration, Alt+Tab, notifications, lock screen | |
+| Done | Window decoration | Measured: 1 px translucent border, 29 px caption (22 maximized), 46 × 29 buttons lit but for their first column, 10 px glyphs, close `#E81123` and an antialiased cross, Windows 10's shadow pixel for pixel, a 150 ms hover fade, Segoe UI 9 pt title. |
+| To do | Alt+Tab, notifications, lock screen | |
 
 ## How to judge a new idea
 

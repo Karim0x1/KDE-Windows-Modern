@@ -25,6 +25,18 @@ the `Version` field shared by every component's metadata.
   cards.
   The panel layout is 40 px tall and starts at the left edge, pinned
   with the browser, the file manager and Discover.
+- Windows 10 port, part 2: the window decoration, measured against
+  Windows 10 at 100%. A 1 px translucent border and a 29 px caption
+  (black or `#2B2B2B` inactive in dark mode, white in light mode);
+  46 × 29 px buttons lit all but their first column on hover (close
+  `#E81123`), with Windows 10's 10 px glyphs on whole pixels; the app
+  icon and title where Windows 10 puts them; a 22 px caption with the
+  close button reaching the screen's corner when maximized, so the
+  pointer pushed into the top-right corner closes; Windows 10's soft
+  window shadow, measured pixel by pixel; the close cross antialiased
+  as on Windows 10; button hover fades in and out. Window titles use
+  Segoe UI 9 pt, as on Windows 10 (applies at next login; a font you
+  chose yourself is kept).
 
 ### Fixed
 

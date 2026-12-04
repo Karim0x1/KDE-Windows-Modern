@@ -34,6 +34,13 @@ loads. Verify in the live session:
   Reinstalling a switcher, effect or script at the same path changes nothing
   until logout. Test the current code with `tests/windowswitcher/e2e.py`,
   which installs under a fresh ID.
+- **Aurorae keeps a theme's `*auroraerc` until logout**: KWin uses
+  `org.kde.kwin.aurorae.v2` (C++, not the QML in `/usr/share/kwin/aurorae`),
+  which reads the rc only when no decoration holds the theme, and something
+  in KWin always does: neither switching the theme nor the plugin
+  (Breeze) and back reloads it. A reinstalled theme then gets new SVGs
+  with its old sizes (e.g. the shadow pieces drawn inside the window).
+  Check changes under a fresh theme id, and tell the user to log out.
 - **`dbus-send` defaults to sending a signal**, which KWin ignores. Reload
   KWin through `kwin_reconfigure` in `scripts/install-lib.sh`
   (`--type=method_call`).

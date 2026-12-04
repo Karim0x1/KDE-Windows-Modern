@@ -8,6 +8,8 @@
 #                   it wherever "Segoe UI" is asked for (the lock screen
 #                   and clock name it). Your UI font changes only if it
 #                   is still a distro default.
+#    Window titles  Segoe UI 9 pt, as Windows 10's title bars, unless you
+#                   picked your own.
 #    Monospace      Cascadia Mono (OFL, from your distro), unless you
 #                   picked your own fixed-width font.
 #    Smoothing      Greyscale text, as Windows 11's UI (no sub-pixel colour
@@ -93,6 +95,22 @@ EOF
         fc-cache &>/dev/null || true
         set_font_if_default font "Segoe UI,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1" "Noto Sans" "Cantarell" "DejaVu Sans"
     fi
+fi
+
+# ── Window titles: Segoe UI 9 pt, Windows 10's caption font ──
+# Measured on Windows 10 at 100%: a title is 1 pt smaller than the UI text.
+# Changed only while it follows the UI font, is a distro default, or is
+# Segoe UI at its 10 pt default; any other choice of yours stays.
+if has_font "Segoe UI" || has_font "Selawik"; then
+    current="$(kreadconfig6 --group WM --key activeFont)"
+    family="${current%%,*}"
+    case "$family,$(cut -d, -f2 <<< "$current")" in
+        ,*|"Noto Sans,"*|"Cantarell,"*|"DejaVu Sans,"*|"Segoe UI,10")
+            [ -f "$BACKUP_DIR/kdeglobals.WM.activeFont" ] || echo "$current" > "$BACKUP_DIR/kdeglobals.WM.activeFont"
+            kwriteconfig6 --notify --group WM --key activeFont "Segoe UI,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+            step "Window title font: Segoe UI 9 pt (applies at next login)" ;;
+        *) step "Window title font: keeping your $family" ;;
+    esac
 fi
 
 # ── Monospace: Cascadia Mono ──

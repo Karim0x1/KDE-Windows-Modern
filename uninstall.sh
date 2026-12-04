@@ -277,6 +277,15 @@ uninstall_component() {
                 fi
                 rm -f "$backup_dir/kdeglobals.$key"
             done
+            if [ -f "$backup_dir/kdeglobals.WM.activeFont" ]; then
+                old="$(cat "$backup_dir/kdeglobals.WM.activeFont")"
+                if [ -n "$old" ]; then
+                    kwriteconfig6 --notify --group WM --key activeFont "$old"
+                else
+                    kwriteconfig6 --notify --group WM --key activeFont --delete
+                fi
+                rm -f "$backup_dir/kdeglobals.WM.activeFont"
+            fi
             rm_path "$HOME/.config/fontconfig/conf.d/60-windows-modern-segoe.conf"
             rm_path "$HOME/.config/fontconfig/conf.d/20-windows-modern-greyscale.conf"
             rm_path "$HOME/.config/plasma-workspace/env/windows-modern-greyscale-text.sh"
