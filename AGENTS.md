@@ -40,6 +40,11 @@ loads. Verify in the live session:
 - **QML name shadowing across components**: inside a delegate, `foo: foo`
   binds to the object's own `foo` property, not an outer `id: foo`. Give ids
   names that no property uses.
+- **A tooltip's `Window.window` can be the panel**: Icon Tasks' preview
+  delegates are declared in `main.qml`, so until the popup takes them (and
+  after it gives them back) their window is the panel's. Anything put in
+  `Window.window.contentItem` then covers the whole taskbar (blank grey
+  strip). Use `toolTipDelegate.popupWindow`, which is null in that case.
 - **Hover over interactive children**: a `MouseArea`'s `containsMouse`
   drops when the pointer moves onto a child `MouseArea` stacked above it, so
   anything bound to it flickers. Track hover with a `HoverHandler`, and test

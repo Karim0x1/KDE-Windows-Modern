@@ -63,7 +63,7 @@ Item {
     // lit, and padded, from the popup's very edge, across the frame's
     // margin (none on the side touching the taskbar or the screen's edge:
     // FloatingToolTipDialog's removeBorderStrategy).
-    readonly property var popupWindow: root.Window.window
+    readonly property var popupWindow: toolTipDelegate.popupWindow
     function frameInset(padding: real): int {
         return Math.round(padding);
     }
@@ -147,7 +147,7 @@ Item {
     Rectangle {
         id: cardHighlight
 
-        readonly property var popup: root.Window.window
+        readonly property var popup: toolTipDelegate.popupWindow
         // Lit to the popup's edge: no border is kept, and square corners.
         readonly property int frameBorder: 0
         readonly property int cornerRadius: 0
@@ -181,7 +181,7 @@ Item {
         y: area.y
         width: area.width
         height: area.height
-        visible: root.thumbnailMode && root.visible && root.width > 0
+        visible: popup !== null && root.thumbnailMode && root.visible && root.width > 0
         readonly property bool hovered: root.cardHovered
         opacity: hovered || root.isActiveWindow ? 1 : 0
         // Windows 10 lights cards with white, over its own popup grey

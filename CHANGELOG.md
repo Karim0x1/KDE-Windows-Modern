@@ -26,6 +26,12 @@ the `Version` field shared by every component's metadata.
   The panel layout is 40 px tall and starts at the left edge, pinned
   with the browser, the file manager and Discover.
 
+### Fixed
+
+- The taskbar no longer goes blank (an empty grey strip) after hovering
+  a task: the preview popup's grey background and card highlight were
+  sometimes put in the panel's window instead of the popup's.
+
 ## [1.2.5] - 2026-12-01
 
 ### Fixed

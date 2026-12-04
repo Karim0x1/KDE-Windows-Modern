@@ -92,11 +92,15 @@ Loader {
     // popup's contentItem.
     readonly property bool lightTheme: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light
     readonly property bool thumbnails: isWin && Plasmoid.configuration.showToolTips
-    readonly property var popupWindow: Window.window
+    // The preview popup's window, or null. Both delegates are declared in
+    // main.qml, inside the panel: until the popup takes this item (and after
+    // it gives it back), Window.window is the panel's window, and anything
+    // put in its contentItem covers the whole taskbar.
+    readonly property var popupWindow: Window.window && Window.window !== tasks.Window.window ? Window.window : null
     Rectangle {
         parent: toolTipDelegate.popupWindow?.contentItem ?? toolTipDelegate
         z: 0.25
-        visible: toolTipDelegate.thumbnails && toolTipDelegate.status === Loader.Ready
+        visible: toolTipDelegate.popupWindow !== null && toolTipDelegate.thumbnails && toolTipDelegate.status === Loader.Ready
         // (parent is null for a moment while the popup is torn down)
         width: parent?.width ?? 0
         height: parent?.height ?? 0
