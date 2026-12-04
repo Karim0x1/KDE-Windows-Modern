@@ -130,6 +130,7 @@ surface is ported it keeps the Windows 11 look of `main`.
 | Done | Taskbar background | `#101010` dark, `#EEEEEE` light, measured. |
 | To do | Accent colour | Windows 10's `#0078D7` accent (hardcoded in ~47 theme files); the taskbar's bar already uses Windows 10's colours. |
 | Done | Window decoration | Measured: 1 px translucent border, 29 px caption (22 maximized), 46 × 29 buttons lit but for their first column, 10 px glyphs, close `#E81123` and an antialiased cross, Windows 10's shadow pixel for pixel, a 150 ms hover fade, Segoe UI 9 pt title. |
+| Trying | C++ window decoration | `kdecoration/` (branch `win10-kdecoration`): the same title bar as a KDecoration3 plugin, so it follows each window's colour scheme and gets Windows 10's maximized details right. |
 | To do | Alt+Tab, notifications, lock screen | |
 
 ## How to judge a new idea

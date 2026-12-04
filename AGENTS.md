@@ -41,6 +41,11 @@ loads. Verify in the live session:
   (Breeze) and back reloads it. A reinstalled theme then gets new SVGs
   with its old sizes (e.g. the shadow pieces drawn inside the window).
   Check changes under a fresh theme id, and tell the user to log out.
+- **KWin keeps a loaded decoration plugin until logout** (`kdecoration/`):
+  a reinstalled `.so` changes nothing in the running session. Test in a
+  nested KWin with its own `XDG_CONFIG_HOME` and `dbus-run-session`, and
+  `QT_PLUGIN_PATH` at `kdecoration/build/plugins` (docs/STYLE.md). Its own
+  screenshots miss hover: capture hover from the real screen.
 - **`dbus-send` defaults to sending a signal**, which KWin ignores. Reload
   KWin through `kwin_reconfigure` in `scripts/install-lib.sh`
   (`--type=method_call`).

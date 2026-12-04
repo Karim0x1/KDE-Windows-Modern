@@ -232,6 +232,7 @@ case "${1:-menu}" in
         echo "    startmenu      Start Menu applet"
         echo "    systray        System Tray (C++ — needs compiler)"
         echo "    icontasks      Icon Tasks taskbar (C++ — needs compiler)"
+        echo "    decoration     Window decoration (C++ — needs compiler; replaces the Aurorae theme)"
         echo "    digitalclock   Digital Clock (QML)"
         echo "    taskbarbuttons Search and Task View buttons (optional; add them from Add Widgets)"
         echo "    applets        All applets (the taskbar buttons are installed, not placed)"

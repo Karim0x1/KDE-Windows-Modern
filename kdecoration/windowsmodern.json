@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Description": "Windows 10's title bar, border and shadow, measured against Windows 10 at 100%",
+        "EnabledByDefault": true,
+        "License": "GPL-2.0-or-later",
+        "Name": "Windows Modern",
+        "Version": "1.2.5"
+    },
+    "org.kde.kdecoration3": {
+        "blur": false,
+        "recommendedBorderSize": "Tiny",
+        "styles": [
+            "shadow",
+            "titled"
+        ]
+    }
+}

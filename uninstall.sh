@@ -179,6 +179,26 @@ uninstall_component() {
             rm_path "$HOME/.local/lib/qt6/plugins/plasma/applets/org.kde.plasma.icontasks.so"
             uninstalled_msg "$failures_before" "Icon Tasks uninstalled; stock icons-only task manager restored. Restart plasmashell to complete."
             ;;
+        decoration)
+            # Back to the decoration chosen before install-decoration.sh,
+            # then remove the plugin (KWin keeps it loaded until logout).
+            backup="$HOME/.local/share/windows-modern/backup/kwin-decoration"
+            if [ -f "$backup" ]; then
+                library="$(sed -n 's/^library=//p' "$backup")"
+                theme="$(sed -n 's/^theme=//p' "$backup")"
+                if [ -n "$library" ]; then
+                    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library "$library"
+                else
+                    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library --delete
+                fi
+                [ -n "$theme" ] && kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "$theme"
+                rm -f "$backup"
+                kwin_reconfigure
+            fi
+            plugin_dir="$(bash "$SCRIPT_DIR/scripts/qt-plugin-dir.sh" || echo /usr/lib64/qt6/plugins)"
+            rm_path "$plugin_dir/org.kde.kdecoration3/org.kde.windowsmodern.decoration.so"
+            uninstalled_msg "$failures_before" "Window decoration uninstalled; the previous one is selected again."
+            ;;
         digitalclock)
             rm_path "/usr/share/plasma/plasmoids/org.kde.windowsmodern.digitalclock"
             rm_path "$HOME/.local/share/plasma/plasmoids/org.kde.windowsmodern.digitalclock"
@@ -322,7 +342,7 @@ uninstall_component() {
             info "remove them with your package manager / flatpak if you want."
             ;;
         all)
-            for c in shortcuts apps fonts themes icons lookfeel layout showdesk startmenu systray icontasks digitalclock taskbarbuttons sessionlock alttab greeter; do
+            for c in shortcuts apps fonts themes icons lookfeel layout showdesk startmenu systray icontasks decoration digitalclock taskbarbuttons sessionlock alttab greeter; do
                 uninstall_component "$c"
             done
             reset_kwin_borders
@@ -330,7 +350,7 @@ uninstall_component() {
             ;;
         *)
             err "Unknown component: $name"
-            echo "Available: themes, icons, lookfeel, layout, showdesk, startmenu, systray, icontasks, digitalclock, taskbarbuttons, sessionlock, alttab, shortcuts, apps, fonts, greeter, greetersystem, all"
+            echo "Available: themes, icons, lookfeel, layout, showdesk, startmenu, systray, icontasks, decoration, digitalclock, taskbarbuttons, sessionlock, alttab, shortcuts, apps, fonts, greeter, greetersystem, all"
             exit 1
             ;;
     esac
@@ -376,6 +396,7 @@ case "${1:-}" in
         echo "  startmenu  Start Menu applet"
     echo "  systray    System Tray"
     echo "  icontasks  Icon Tasks taskbar"
+    echo "  decoration Window decoration (C++)"
     echo "  digitalclock Digital Clock"
     echo "  taskbarbuttons Search and Task View buttons"
     echo "  sessionlock Session lock screen (Meta+L)"

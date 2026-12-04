@@ -1,0 +1,290 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Windows Modern contributors
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * Windows 10's title bar as a KDecoration3 plugin: the frame KWin draws
+ * around every window (title bar, border, shadow). Sizes and fixed colours
+ * are in metrics.h, the shadow in shadow.cpp, the caption buttons in
+ * button.cpp; kdecoration/README.md explains how to build and try it.
+ *
+ * The frame of a restored window (logical px, 100% scale):
+ *
+ *     row 0        1 px border (translucent)
+ *     rows 1-29    caption: [icon][5 px][title ...........][_][□][X]
+ *     ...          the client (the app draws it)
+ *     last row     1 px border
+ *     + 1 px border on each side, the shadow outside (DecorationShadow)
+ *
+ * Maximized there is no border and no shadow, and only 22 caption rows:
+ * Windows pushes a maximized window's frame past the screen's edges, and
+ * this is what is left on screen (see metrics.h).
+ *
+ * Colours come from the window (DecoratedWindow::color), not from fixed
+ * values: KWin hands each window the colours of its colour scheme (the
+ * global one, the one an app chose for its window, or a window rule's), so
+ * the title bar follows the app. Only the border and the close button's
+ * red are fixed, as on Windows 10.
+ */
+#include "decoration.h"
+
+#include "button.h"
+#include "metrics.h"
+#include "shadow.h"
+
+#include <KDecoration3/DecoratedWindow>
+#include <KDecoration3/DecorationButtonGroup>
+#include <KDecoration3/DecorationSettings>
+
+#include <KColorUtils>
+#include <KPluginFactory>
+
+#include <QPainter>
+#include <QTimer>
+
+// The plugin's entry point. KWin asks it for a Decoration per window; KCMs
+// (the decoration picker's preview) also create Buttons through it.
+K_PLUGIN_FACTORY_WITH_JSON(WindowsModernDecorationFactory,
+                           "windowsmodern.json",
+                           registerPlugin<WindowsModern::Decoration>();
+                           registerPlugin<WindowsModern::Button>();)
+
+namespace WindowsModern
+{
+using KDecoration3::ColorGroup;
+using KDecoration3::ColorRole;
+
+Decoration::Decoration(QObject *parent, const QVariantList &args)
+    : KDecoration3::Decoration(parent, args)
+{
+}
+
+// Both directions: a window maximized only vertically or horizontally
+// keeps its border and full caption, as on Windows 10.
+bool Decoration::isMaximized() const
+{
+    return window()->isMaximized();
+}
+
+// The colour scheme's title bar colour ([WM] activeBackground /
+// inactiveBackground): Windows 10's black / #2B2B2B in dark mode, white in
+// light mode with our colour schemes.
+QColor Decoration::captionColour() const
+{
+    return window()->color(window()->isActive() ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::TitleBar);
+}
+
+// The title's colour ([WM] activeForeground / inactiveForeground).
+QColor Decoration::textColour() const
+{
+    return window()->color(window()->isActive() ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::Foreground);
+}
+
+// What a hovered or pressed button mixes into the caption (10% / 20%):
+// white on a dark title bar, black on a light one, as on Windows 10.
+QColor Decoration::litColour() const
+{
+    return window()->color(ColorGroup::Active, ColorRole::Foreground);
+}
+
+// The caption buttons' glyphs. Windows 10 greys them in an inactive window
+// further than the title: #808080 on #2B2B2B (dark), #999999 on white
+// (light). Both are 40% of the way from the inactive caption to the active
+// glyph colour, which also gives a sensible grey for any other scheme.
+QColor Decoration::glyphColour() const
+{
+    if (window()->isActive()) {
+        return litColour();
+    }
+    return KColorUtils::mix(captionColour(), litColour(), Metrics::InactiveGlyph);
+}
+
+// Dark or light, from the window's own colours: decides which of Windows
+// 10's two border colours to use (and so works for any colour scheme).
+bool Decoration::isDark() const
+{
+    return KColorUtils::luma(litColour()) > KColorUtils::luma(window()->color(ColorGroup::Active, ColorRole::TitleBar));
+}
+
+bool Decoration::init()
+{
+    auto w = window();
+    auto s = settings();
+
+    m_leftButtons = new KDecoration3::DecorationButtonGroup(KDecoration3::DecorationButtonGroup::Position::Left, this, &Button::create);
+    m_rightButtons = new KDecoration3::DecorationButtonGroup(KDecoration3::DecorationButtonGroup::Position::Right, this, &Button::create);
+
+    // Borders, title bar and buttons move when the window is maximized,
+    // shaded or resized.
+    connect(w, &KDecoration3::DecoratedWindow::maximizedChanged, this, &Decoration::updateLayout);
+    connect(w, &KDecoration3::DecoratedWindow::shadedChanged, this, &Decoration::updateLayout);
+    connect(w, &KDecoration3::DecoratedWindow::widthChanged, this, &Decoration::updateLayout);
+    // Activation changes every colour and the shadow (Windows 10's inactive
+    // shadow is smaller and lighter).
+    connect(w, &KDecoration3::DecoratedWindow::activeChanged, this, [this]() {
+        updateShadow();
+        update();
+    });
+    // The window was given another colour scheme (by the app or a rule).
+    connect(w, &KDecoration3::DecoratedWindow::paletteChanged, this, [this]() {
+        update();
+    });
+    connect(w, &KDecoration3::DecoratedWindow::captionChanged, this, [this]() {
+        update(titleBar());
+    });
+
+    // The user changed the button layout (System Settings → Window
+    // Decorations → Titlebar Buttons): the groups create and drop buttons
+    // on these signals too, so place them once that is done.
+    auto relayout = [this]() {
+        QTimer::singleShot(0, this, &Decoration::updateLayout);
+    };
+    connect(s.get(), &KDecoration3::DecorationSettings::decorationButtonsLeftChanged, this, relayout);
+    connect(s.get(), &KDecoration3::DecorationSettings::decorationButtonsRightChanged, this, relayout);
+    connect(s.get(), &KDecoration3::DecorationSettings::reconfigured, this, relayout);
+    // The title font ([WM] activeFont, Segoe UI 9 pt from install-fonts.sh).
+    connect(s.get(), &KDecoration3::DecorationSettings::fontChanged, this, [this]() {
+        update();
+    });
+
+    // KDecoration3 applies new borders in its own time: place the buttons
+    // again once it has, against the frame's final size.
+    connect(this, &KDecoration3::Decoration::bordersChanged, this, &Decoration::updateButtons);
+
+    updateLayout();
+    updateShadow();
+    return true;
+}
+
+// The frame's geometry: borders (what KWin adds around the client),
+// resize-only borders (invisible, outside the frame), the title bar (where
+// a drag moves the window) and the buttons.
+//
+// The Window border size setting (Tiny, Normal, ...) is not used: Windows 10
+// has a 1 px border, and its resize area is the invisible one around it.
+void Decoration::updateLayout()
+{
+    const bool maximized = isMaximized();
+    const qreal width = window()->width();
+    if (maximized) {
+        setBorders(QMarginsF(0, Metrics::MaxCaption, 0, 0));
+        setResizeOnlyBorders(QMarginsF());
+        setTitleBar(QRectF(0, 0, width, Metrics::MaxCaption));
+    } else {
+        const int b = Metrics::Border;
+        setBorders(QMarginsF(b, b + Metrics::Caption, b, b));
+        setResizeOnlyBorders(QMarginsF(Metrics::ResizeSides, Metrics::ResizeTop, Metrics::ResizeSides, Metrics::ResizeSides));
+        // The top border resizes; the caption below it moves the window.
+        setTitleBar(QRectF(b, b, width, Metrics::Caption)); // width: the client's, between the side borders
+    }
+    setOpaque(maximized);
+    updateShadow();
+    updateButtons();
+}
+
+// Places the caption buttons. KDecoration3's button groups lay their
+// buttons side by side from the group's position; each Button sizes itself
+// (Button::resetGeometry) and can reach past its painted area
+// (Button::extend) so that a maximized window's corner buttons take the
+// screen's edge pixels, as Fitts' law wants and Windows does.
+void Decoration::updateButtons()
+{
+    const bool maximized = isMaximized();
+    // The frame's width from the client's: borders set a moment ago may not
+    // be applied yet.
+    const qreal width = window()->width() + (maximized ? 0 : 2 * Metrics::Border);
+
+    const auto all = m_leftButtons->buttons() + m_rightButtons->buttons();
+    for (KDecoration3::DecorationButton *b : all) {
+        static_cast<Button *>(b)->resetGeometry(maximized);
+    }
+
+    // Left: the app icon 8 px inside the border; maximized, the first button
+    // reaches the screen's left edge so the corner pixel opens the menu.
+    const auto left = m_leftButtons->buttons();
+    if (!left.isEmpty()) {
+        if (maximized) {
+            static_cast<Button *>(left.front())->extend(Qt::LeftEdge, Metrics::MaxIconLeft);
+            m_leftButtons->setPos(QPointF(0, 0));
+        } else {
+            m_leftButtons->setPos(QPointF(Metrics::IconLeft, Metrics::Border));
+        }
+    }
+
+    // Right: against the right border; maximized, Windows 10 stops 2 px
+    // short of the screen's edge, and the last button reaches it anyway.
+    const auto right = m_rightButtons->buttons();
+    if (!right.isEmpty()) {
+        if (maximized) {
+            static_cast<Button *>(right.back())->extend(Qt::RightEdge, Metrics::MaxRightInset);
+            m_rightButtons->setPos(QPointF(width - m_rightButtons->geometry().width(), 0));
+        } else {
+            m_rightButtons->setPos(QPointF(width - Metrics::Border - m_rightButtons->geometry().width(), Metrics::Border));
+        }
+    }
+    update();
+}
+
+// Windows 10's shadow, measured pixel by pixel (shadow.cpp). None when
+// maximized, as on Windows 10: it would fall on the taskbar.
+void Decoration::updateShadow()
+{
+    setShadow(isMaximized() ? nullptr : windowShadow(window()->isActive()));
+}
+
+// Paints the frame in the decoration's coordinates (0, 0 is the frame's
+// top-left, the border's first pixel; KWin scales the painter for
+// fractional scaling). The client is drawn by the app over the inside.
+void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
+{
+    const bool maximized = isMaximized();
+    const QRectF frame = rect();
+
+    painter->save();
+    painter->setPen(Qt::NoPen);
+    painter->setRenderHint(QPainter::Antialiasing, false);
+
+    // The border (none when maximized): four strips, so its translucent
+    // colour is laid once on every pixel.
+    if (!maximized) {
+        const auto &colours = isDark() ? Metrics::DarkBorder : Metrics::LightBorder;
+        const QColor border = window()->isActive() ? colours.active : colours.inactive;
+        const qreal b = Metrics::Border;
+        painter->fillRect(QRectF(frame.left(), frame.top(), frame.width(), b), border);
+        painter->fillRect(QRectF(frame.left(), frame.bottom() - b, frame.width(), b), border);
+        painter->fillRect(QRectF(frame.left(), frame.top() + b, b, frame.height() - 2 * b), border);
+        painter->fillRect(QRectF(frame.right() - b, frame.top() + b, b, frame.height() - 2 * b), border);
+    }
+
+    // The caption, under the top border (restored) or from the screen's
+    // top edge (maximized).
+    const QRectF caption = maximized ? QRectF(0, 0, frame.width(), Metrics::MaxCaption)
+                                     : QRectF(Metrics::Border, Metrics::Border, frame.width() - 2 * Metrics::Border, Metrics::Caption);
+    painter->fillRect(caption, captionColour());
+    painter->restore();
+
+    // The title: Segoe UI 9 pt (the font KWin gives decorations), left
+    // aligned 5 px after the icon, centred in the caption's 29 rows (3 of
+    // them above the screen when maximized, which puts it where Windows 10
+    // does), cut short with an ellipsis before the buttons.
+    const QRectF leftGroup = m_leftButtons->geometry();
+    const QRectF rightGroup = m_rightButtons->geometry();
+    const qreal textLeft = m_leftButtons->buttons().isEmpty() ? (maximized ? Metrics::MaxIconLeft : Metrics::IconLeft)
+                                                              : leftGroup.right() + Metrics::TitleGap;
+    const qreal textRight = m_rightButtons->buttons().isEmpty() ? caption.right() : rightGroup.left();
+    const QRectF textRect(textLeft, maximized ? Metrics::MaxTitleTop : Metrics::Border, std::max<qreal>(0, textRight - textLeft), Metrics::Caption);
+    if (textRect.width() > 0 && textRect.intersects(repaintArea)) {
+        painter->save();
+        painter->setFont(settings()->font());
+        painter->setPen(textColour());
+        const QString text = painter->fontMetrics().elidedText(window()->caption(), Qt::ElideRight, textRect.width());
+        painter->drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine, text);
+        painter->restore();
+    }
+
+    // The buttons last, over the caption (button.cpp).
+    m_leftButtons->paint(painter, repaintArea);
+    m_rightButtons->paint(painter, repaintArea);
+}
+} // namespace WindowsModern
+
+#include "decoration.moc"

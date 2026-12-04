@@ -620,6 +620,42 @@ shadow, as on Windows 10.
 
 `BorderSize=Tiny` is set in kwinrc by `install.sh`.
 
+### C++ Window Decoration (KDecoration3)
+
+Location: `kdecoration/`, installed by `./install.sh decoration` (which
+selects it in KWin; `uninstall.sh decoration` puts the previous
+decoration back). Same measurements as the Aurorae theme above
+(`kdecoration/metrics.h`), the same shadow data
+(`scripts/theme/win10-shadow.json`, built into the plugin) and the same
+drawings for the buttons Windows 10 does not have (`kdecoration/glyphs/`).
+Restored, it draws every pixel as the Aurorae theme does, dark and light,
+active and inactive.
+
+What a C++ decoration does that Aurorae cannot:
+
+- **The window's own colours.** The caption, title and glyphs follow the
+  colour scheme a window was given: an app's own scheme (KDE apps with a
+  colour scheme menu) or a window rule's "Titlebar color scheme". The
+  colour schemes' `[WM]` colours are Windows 10's title bar
+  (`WindowsModern*.colors`); inactive glyphs are 40% of the way from the
+  inactive caption to the active glyph colour. The border uses the dark
+  or light values by the window's title bar.
+- **Maximized, as on Windows 10:** buttons lit over 21 rows, drawn 2 px
+  short of the screen's right edge while the last one still takes the
+  edge pixel; the icon at rows 3–18; the top-left corner pixel opens the
+  window menu.
+- **Hover fades in over 150 ms and out over 200 ms.**
+- **Windows' minimize / maximize rule:** a window that can do only one
+  shows both buttons, the other disabled (30% glyph).
+- Resize from 7 invisible px beside and below a window (Windows 10's)
+  and 3 above its top border.
+- No shadow while maximized, as on Windows 10 (it would fall on the
+  taskbar).
+
+KWin keeps a decoration plugin it has loaded until logout. Try changes in
+a nested KWin instead: `kdecoration/README.md` has the commands and a map
+of the code.
+
 ### Kvantum Qt Style
 
 Location: `Kvantum/Windows-modern/`

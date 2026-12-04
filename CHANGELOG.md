@@ -38,6 +38,18 @@ the `Version` field shared by every component's metadata.
   Segoe UI 9 pt, as on Windows 10 (applies at next login; a font you
   chose yourself is kept).
 
+### Added
+
+- A C++ window decoration (`./install.sh decoration`), drawn like the
+  Windows 10 Aurorae theme, whose title bar follows each window's colour
+  scheme (an app's own, or a window rule's). Maximized, its buttons are
+  lit over 21 rows and drawn where Windows 10 draws them while the
+  screen's corner pixels still hit Close and the window menu; hover fades
+  in over 150 ms and out over 200 ms; a window that can only minimize or
+  only maximize shows the other button disabled, as on Windows.
+- The colour schemes' title bar colours are Windows 10's (black /
+  `#2B2B2B` inactive in dark mode, white in light mode).
+
 ### Fixed
 
 - The taskbar no longer goes blank (an empty grey strip) after hovering

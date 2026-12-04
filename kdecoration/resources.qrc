@@ -1,0 +1,13 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/windowsmodern">
+        <!-- Windows 10's shadow, measured pixel by pixel (shared with the Aurorae generator). -->
+        <file alias="win10-shadow.json">../scripts/theme/win10-shadow.json</file>
+        <file>glyphs/alldesktops.svg</file>
+        <file>glyphs/keepabove.svg</file>
+        <file>glyphs/keepbelow.svg</file>
+        <file>glyphs/shade.svg</file>
+        <file>glyphs/help.svg</file>
+        <file>glyphs/excludefromcapture.svg</file>
+    </qresource>
+</RCC>
