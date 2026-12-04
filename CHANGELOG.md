@@ -59,6 +59,13 @@ the `Version` field shared by every component's metadata.
   exactly those, and once a window is back on screen the next click
   minimizes again. It no longer uses Plasma's show-desktop mode, where
   activating one window brought them all back.
+- A taskbar button's right-click menu is Windows 10's jump list: a flat
+  panel against the taskbar with the app's places, recent files and
+  actions under grey headings, then the app, pin / unpin and close.
+  Plasma's entries (media controls, More, virtual desktops, activities)
+  stay, above them; submenus open beside it in the same style. It closes
+  on any click on the taskbar, and an app's actions without an icon
+  show the app's.
 
 ### Added
 
@@ -74,6 +81,11 @@ the `Version` field shared by every component's metadata.
 
 ### Fixed
 
+- Right-clicking a taskbar button works again after switching to
+  another task manager and back (nothing opened until Plasma restarted).
+- Taskbar icons no longer shift by a pixel when an app opens or closes
+  (with six apps open, one button was 1 px narrower and the icons after
+  it moved).
 - The taskbar no longer goes blank (an empty grey strip) after hovering
   a task: the preview popup's grey background and card highlight were
   sometimes put in the panel's window instead of the popup's.

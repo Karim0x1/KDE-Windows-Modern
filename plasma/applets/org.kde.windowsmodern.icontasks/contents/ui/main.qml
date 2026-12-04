@@ -54,11 +54,57 @@ PlasmoidItem {
 
     Layout.fillWidth: vertical ? true : Plasmoid.configuration.fill
     Layout.fillHeight: !vertical ? true : Plasmoid.configuration.fill
+    // Windows Modern: the buttons never lose a pixel to the panel's sums.
+    // Plasma's expanding spacer sizes itself from the containment's whole
+    // width, but applets are laid out inside the panel's margins, so the
+    // row asks for a few pixels more than there are and Qt shrinks every
+    // applet that can shrink, in proportion. Ours lost a fraction of a
+    // pixel that, rounded, made one button 1 px narrower and moved the
+    // icons after it each time a task opened or closed. While the panel
+    // has room for every button at full size, that is our minimum and the
+    // spacer absorbs the shortfall; on a crowded panel the buttons shrink
+    // as before.
+    readonly property Item panelAppletContainer: {
+        for (let item = parent; item; item = item.parent) {
+            if (item.isAppletContainer) {
+                return item;
+            }
+        }
+        return null;
+    }
+    // The width the panel's other applets need at least (expanding ones,
+    // like spacers, at their minimum), and so what is left for ours.
+    readonly property real panelRoomForTasks: {
+        const container = panelAppletContainer;
+        const panelLayout = container ? container.parent : null;
+        if (!panelLayout || vertical) {
+            return 0;
+        }
+        const spacing = panelLayout.columnSpacing !== undefined ? panelLayout.columnSpacing : 0;
+        let others = 0;
+        for (const child of panelLayout.children) {
+            if (child === container || !child.visible || !child.Layout) {
+                continue;
+            }
+            const hint = child.Layout.fillWidth
+                ? child.Layout.minimumWidth
+                : Math.min(child.Layout.maximumWidth, Math.max(child.Layout.minimumWidth, child.Layout.preferredWidth));
+            others += Math.max(0, hint) + spacing;
+        }
+        const ownMargins = container.getMargins
+            ? container.getMargins("left", true) + container.getMargins("right", true) : 0;
+        return panelLayout.width - others - ownMargins;
+    }
     Layout.minimumWidth: {
         if (shouldShrinkToZero) {
             return Kirigami.Units.gridUnit; // For edit mode
         }
-        return vertical ? 0 : TaskManagerApplet.LayoutMetrics.preferredMinWidth();
+        if (vertical) {
+            return 0;
+        }
+        const allButtons = taskList.Layout.maximumWidth;
+        return allButtons <= panelRoomForTasks ? allButtons
+                                               : TaskManagerApplet.LayoutMetrics.preferredMinWidth();
     }
     Layout.minimumHeight: {
         if (shouldShrinkToZero) {
@@ -649,7 +695,29 @@ PlasmoidItem {
             mpris2Source,
             backend,
         });
-        return contextMenuComponent.createObject(rootTask, initialArgs);
+        const menu = contextMenuComponent.createObject(rootTask, initialArgs);
+        openJumpList = menu;
+        return menu;
+    }
+
+    // Windows Modern: Windows 10 closes a jump list on any click outside it.
+    // Plasma closes it only when another window takes focus, and the panel
+    // never does: while one is open, presses anywhere on our panel close
+    // it, and go on to whatever is under them (so right-clicking another
+    // button opens that button's).
+    property QtObject openJumpList: null
+    readonly property var panelWindow: Window.window
+    MouseArea {
+        parent: tasks.panelWindow ? tasks.panelWindow.contentItem : tasks
+        anchors.fill: parent
+        z: 1000000
+        enabled: !!tasks.openJumpList && tasks.openJumpList.visible
+        visible: enabled
+        acceptedButtons: Qt.AllButtons
+        onPressed: mouse => {
+            tasks.openJumpList.close();
+            mouse.accepted = false;
+        }
     }
 
     function shouldBeMirrored(reverseMode, layoutDirection, vertical): bool {

@@ -121,6 +121,14 @@ loads. Verify in the live session:
   scale). Colour fringes on native text are fontconfig's sub-pixel
   setting; plasmashell's is made greyscale by `install-fonts.sh`, not by
   per-applet tricks (no shaders, no layers).
+- **Don't type QML properties with a C++ applet's own types** when
+  another file passes the object in (`required property
+  TaskManagerApplet.Backend backend`): removing the applet and adding it
+  back reloads the plugin and registers its types anew, while
+  plasmashell keeps the QML compiled against the first ones. The
+  property rejects the object ("Could not set initial property"), stays
+  null, and the feature is dead until plasmashell restarts. Use
+  `QtObject`.
 - **Headless renders use the software scene graph**: shader effects
   (`MultiEffect`) draw nothing there. Render inside the Wayland session to
   see the GPU path, and give shader-only visuals a software fallback.

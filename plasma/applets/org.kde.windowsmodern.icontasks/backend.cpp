@@ -180,7 +180,10 @@ QVariantList Backend::jumpListActions(const QUrl &launcherUrl, QObject *parent)
 
         QAction *action = new QAction(parent);
         action->setText(serviceAction.text());
-        action->setIcon(QIcon::fromTheme(serviceAction.icon()));
+        // Windows Modern: an action without an icon of its own shows the
+        // app's, as Windows 10's jump list does for a task that has none
+        // (it starts the same program).
+        action->setIcon(QIcon::fromTheme(serviceAction.icon().isEmpty() ? service->icon() : serviceAction.icon()));
         if (serviceAction.isSeparator()) {
             action->setSeparator(true);
         }
@@ -340,6 +343,18 @@ QVariantList Backend::placesActions(const QUrl &launcherUrl, bool showAllPlaces,
         actions << QVariant::fromValue(action);
     }
 
+    return actions;
+}
+
+QVariantList Backend::subMenuActions(QAction *action) const
+{
+    QVariantList actions;
+    if (action && action->menu()) {
+        const auto menuActions = action->menu()->actions();
+        for (QAction *menuAction : menuActions) {
+            actions << QVariant::fromValue(menuAction);
+        }
+    }
     return actions;
 }
 

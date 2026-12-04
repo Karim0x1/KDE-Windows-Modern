@@ -450,6 +450,53 @@ upstream with small Windows 10 changes:
   `ListView` that clips, scrolls and shows a scroll bar only when the
   windows do not fit on the screen (decided from the content, never from
   geometry). Checked live by `tests/icontasks/e2e.py win10`.
+- **Buttons that never move** — while the panel has room for every
+  button at full size, that width is the applet's minimum
+  (`panelRoomForTasks` in `main.qml`). Plasma's expanding spacer sizes
+  itself from the containment's whole width while applets are laid out
+  inside the panel's margins, so the row asks for a few pixels more than
+  there are, and Qt shrinks every applet that can shrink in proportion.
+  The task list lost a fraction of a pixel that depended on the number
+  of buttons: rounded, one button came out 1 px narrower and the icons
+  after it moved each time a task opened or closed (6 tasks, not 5).
+  Now the spacer absorbs the shortfall; on a crowded panel the buttons
+  shrink as upstream.
+- **Right-click menu = Windows 10's jump list** (`JumpListWindow.qml`,
+  built by `ContextMenu.qml`; measured on Windows 10 at 100%, its
+  transparency effects off) — a QML popup instead of a Qt menu, with
+  every entry of Plasma's menu. 256 px wide, centred on the button and
+  kept on screen, flat against the taskbar, with the clock flyout's 1 px
+  translucent border (`#646464` at 43%) on the sides away from the
+  taskbar and the screen's edges (the theme's frame item is hidden; KWin
+  still draws its shadow). Two sections, each padded 7 px top and
+  bottom:
+
+  | | Dark | Light |
+  |---|---|---|
+  | List section (places, recent files, the app's actions) | `#1F1F1F`, hover `#353535` | `#D5D5D5`, hover `#EEEEEE` |
+  | Tasks section | `#101010`, hover `#272727` | `#E4E4E4`, hover `#F4F4F4` |
+  | Text / headers | `#FFFFFF` / `#A5A5A5` | `#000000` / `#555555` |
+
+  Rows 32 px: a 16 px icon at x 13 (glyphs such as close or pin in the
+  text colour), Segoe UI 12 px regular from x 42 on a baseline 21 px
+  down; headers 30 px tall, text from x 13, baseline 22. A hovered (or
+  keyboard-chosen) row is lit 1 px inside its slot (254 × 30). The
+  tasks section ends as on Windows 10 with the app (starts it when only
+  pinned, another window when running), pin / unpin and close; Plasma's
+  entries go above them: media controls, More (window actions,
+  grouping, the applet's and the panel's settings), Move to Desktop,
+  Show in Activities. Each places group (Remote, Recent…) is a heading
+  of its own, like Windows' Pinned and Frequent (`Backend::
+  subMenuActions`). Submenus open to the side in the list style and
+  leave keyboard focus with the menu (Up/Down, Return, Right/Left, Esc).
+  A checked row shows a check mark in the icon's place; text always
+  starts at x 42, icon or not. An app action without an icon of its own
+  (a `.desktop` action) shows the app's, as Windows does for a task that
+  has none (`Backend::jumpListActions`). Separators are dropped. Like the
+  clock flyout, it closes on any press on the panel (a pass-through
+  `MouseArea` over the panel window in `main.qml`), not only when
+  another window takes focus. Being QML, it also works under uinput
+  input, unlike the native menu it replaces.
 
 No font is forced — the global `Kirigami.Theme.defaultFont` is used
 throughout, matching the rest of the desktop.

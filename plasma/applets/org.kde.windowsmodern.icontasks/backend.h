@@ -68,6 +68,9 @@ public:
     Q_INVOKABLE QVariantList placesActions(const QUrl &launcherUrl, bool showAllPlaces, QObject *parent);
     Q_INVOKABLE QVariantList recentDocumentActions(const QUrl &launcherUrl, QObject *parent);
     Q_INVOKABLE void setActionGroup(QAction *action) const;
+    // Windows Modern: the actions of an action's submenu (places groups),
+    // which the jump list shows under their own heading.
+    Q_INVOKABLE QVariantList subMenuActions(QAction *action) const;
 
     Q_INVOKABLE QRect globalRect(QQuickItem *item) const;
 

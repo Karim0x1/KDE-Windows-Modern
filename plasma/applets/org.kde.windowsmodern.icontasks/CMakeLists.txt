@@ -125,6 +125,7 @@ ecm_target_qml_sources(org.kde.plasma.icontasks
         ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/ContextMenu.qml
         ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/GroupDialog.qml
         ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/GroupExpanderOverlay.qml
+        ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/JumpListWindow.qml
         ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/main.qml
         ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/MouseHandler.qml
         ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/PipeWireThumbnail.qml
