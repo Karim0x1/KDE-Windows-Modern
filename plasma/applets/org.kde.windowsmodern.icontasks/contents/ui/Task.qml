@@ -57,6 +57,10 @@ FloatingToolTipArea {
     readonly property bool isIcon: tasksRoot.iconsOnly || model.IsLauncher
     property bool toolTipOpen: false
     property bool inPopup: false
+    // Windows Modern: Windows 10 leaves 1 px of taskbar between neighbouring
+    // buttons' tiles, at each tile's far end (LayoutMetrics.tileGap).
+    readonly property int tileGap: inPopup ? 0 : 1
+    readonly property bool onVerticalPanel: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     property bool isWindow: model.IsWindow
     property int childCount: model.ChildCount
     property int previousChildCount: 0
@@ -475,9 +479,11 @@ FloatingToolTipArea {
             fill: parent
 
             topMargin: (!task.tasksRoot.vertical && taskList.rows > 1) ? TaskManagerApplet.LayoutMetrics.iconMargin : 0
-            bottomMargin: (!task.tasksRoot.vertical && taskList.rows > 1) ? TaskManagerApplet.LayoutMetrics.iconMargin : 0
+            bottomMargin: ((!task.tasksRoot.vertical && taskList.rows > 1) ? TaskManagerApplet.LayoutMetrics.iconMargin : 0)
+                + (task.onVerticalPanel ? task.tileGap : 0)
             leftMargin: ((task.inPopup || task.tasksRoot.vertical) && taskList.columns > 1) ? TaskManagerApplet.LayoutMetrics.iconMargin : 0
-            rightMargin: ((task.inPopup || task.tasksRoot.vertical) && taskList.columns > 1) ? TaskManagerApplet.LayoutMetrics.iconMargin : 0
+            rightMargin: (((task.inPopup || task.tasksRoot.vertical) && taskList.columns > 1) ? TaskManagerApplet.LayoutMetrics.iconMargin : 0)
+                + (task.onVerticalPanel ? 0 : task.tileGap)
         }
 
         imagePath: "widgets/tasks"
@@ -539,6 +545,17 @@ FloatingToolTipArea {
         source: "TaskProgressOverlay.qml"
     }
 
+    // Windows Modern: Windows 10's running bar and grouped-window stack.
+    TaskIndicator {
+        anchors.fill: frame
+        running: !task.inPopup && task.model.IsWindow && !task.model.IsStartup
+        hovered: task.highlighted && Plasmoid.configuration.taskHoverEffect
+        active: task.model.IsActive
+        urgent: task.state === "attention"
+        grouped: task.model.ChildCount > 1
+        animated: task.completed
+    }
+
     Loader {
         id: iconBox
 
@@ -577,10 +594,13 @@ FloatingToolTipArea {
 
             anchors.fill: parent
 
-            // Windows 11 keeps a hovered app's icon as it is; the hover tile
+            // Windows 10 keeps a hovered app's icon as it is; the hover tile
             // alone shows it. (Upstream lightens it: active: task.highlighted.)
             active: false
             enabled: true
+            // Exactly the size iconBox asks for (24 px on a 40 px taskbar);
+            // rounding would give 22 px.
+            roundToIconSize: task.inPopup
 
             source: task.model.decoration
         }
@@ -596,13 +616,23 @@ FloatingToolTipArea {
                     target: iconBox
                     anchors.left: undefined
                     anchors.horizontalCenter: parent.horizontalCenter
+                    // Windows Modern: centred both ways, Windows 10's icon size.
+                    anchors.top: undefined
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                // Centred on the tile, not on the tile and the gap after it:
+                // whole pixels (12 px from a 48 px tile's edge), never a half.
+                PropertyChanges {
+                    iconBox.anchors.horizontalCenterOffset: task.onVerticalPanel ? 0 : -task.tileGap / 2
+                    iconBox.anchors.verticalCenterOffset: task.onVerticalPanel ? -task.tileGap / 2 : 0
                 }
 
                 PropertyChanges {
                     iconBox.anchors.leftMargin: 0
-                    iconBox.width: Math.min(task.parent.minimumWidth, tasksRoot.height)
-                        - iconBox.adjustMargin(true, task.width, taskFrame.margins.left)
-                        - iconBox.adjustMargin(true, task.width, taskFrame.margins.right)
+                    iconBox.anchors.topMargin: 0
+                    iconBox.width: TaskManagerApplet.LayoutMetrics.taskIconSize(task.width, task.height)
+                    iconBox.height: TaskManagerApplet.LayoutMetrics.taskIconSize(task.width, task.height)
                 }
             }
         ]

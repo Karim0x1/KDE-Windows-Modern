@@ -56,25 +56,23 @@ Loader {
     property rect windowGeometry: Qt.rect(0, 0, 0, 0)
 
     readonly property bool isVerticalPanel: Plasmoid.formFactor === PlasmaCore.Types.Vertical
-    // Thumbnail cards (Windows 11): one height, the window's width up to 16:9,
-    // and the same padding on every side of the hover highlight.
-    readonly property int thumbnailHeight: Kirigami.Units.gridUnit * 7
-    readonly property int thumbnailMaximumWidth: Math.round(thumbnailHeight * 16 / 9)
+    // Thumbnail cards: one height, the window's width up to 16:9, and the
+    // same padding on every side of the hover highlight. Windows 10 at
+    // 100%: previews up to 192 x 108 px.
+    readonly property int thumbnailHeight: 108
+    readonly property int thumbnailMaximumWidth: 192
     readonly property int thumbnailMinimumWidth: Kirigami.Units.gridUnit * 6   // room for a short title
     // Padding around a card's content inside its hover highlight, the same
-    // on all four sides: 9 px, measured on Windows 11 at 100% scale.
-    readonly property int cardPadding: Kirigami.Units.smallSpacing * 2 + 1
-    // A card's side that touches the popup's edge is lit across the popup
-    // frame's margin too (widgets/tooltip.svg: 8 px, of which the 1 px
-    // border stays unlit), so that side needs this much less padding.
-    readonly property int frameInset: 7
+    // on all four sides: 8 px, as on Windows 10 at 100% scale.
+    readonly property int cardPadding: Kirigami.Units.smallSpacing * 2
+    // The band at a card's top holding the title and the close button.
+    readonly property int headerBand: 32
     // Widest card; also the width of text-only tooltips (no thumbnails)
     readonly property int tooltipInstanceMaximumWidth: Plasmoid.configuration.showToolTips
         ? thumbnailMaximumWidth + 2 * cardPadding
         : Kirigami.Units.gridUnit * 13
-    // No gap between thumbnail cards: their highlights meet edge to edge,
-    // as on Windows 11, and two thumbnails are 2 × cardPadding apart.
-    readonly property int tileSpacing: 0
+    // Windows 10: 1 px of unlit popup between two cards' highlights.
+    readonly property int tileSpacing: 1
 
     // These properties are required to make tooltip interactive when there is a player but no window is present.
     readonly property Mpris.PlayerContainer playerData: mpris2Source.playerForLauncherUrl(launcherUrl, pidParent)
@@ -86,6 +84,24 @@ Loader {
     asynchronous: true
 
     sourceComponent: isGroup ? groupToolTip : singleTooltip
+
+    // Windows 10's preview popup is its own grey, not the tooltip's: #282828
+    // dark, #E4E4E4 light (measured), so the cards' white highlights show
+    // in both, and it has no border: this fills the whole popup, frame
+    // included, below the cards' highlights (ToolTipInstance.qml), in the
+    // popup's contentItem.
+    readonly property bool lightTheme: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light
+    readonly property bool thumbnails: isWin && Plasmoid.configuration.showToolTips
+    readonly property var popupWindow: Window.window
+    Rectangle {
+        parent: toolTipDelegate.popupWindow?.contentItem ?? toolTipDelegate
+        z: 0.25
+        visible: toolTipDelegate.thumbnails && toolTipDelegate.status === Loader.Ready
+        // (parent is null for a moment while the popup is torn down)
+        width: parent?.width ?? 0
+        height: parent?.height ?? 0
+        color: toolTipDelegate.lightTheme ? "#E4E4E4" : "#282828"
+    }
 
     Component {
         id: singleTooltip
@@ -107,51 +123,99 @@ Loader {
     Component {
         id: groupToolTip
 
-        PlasmaComponents3.ScrollView {
+        // Windows Modern: a plain ListView, not PlasmaComponents3.ScrollView.
+        // The ScrollView clips to its bounds, cutting off the top of the close
+        // button (which reaches into the popup's frame to sit in the card's
+        // corner), and shows its scroll bars from its geometry: while the
+        // popup resizes to the cards (a thumbnail's shape is known once its
+        // picture plays), a scroll bar appeared and reserved a dead strip
+        // below the cards (and a binding loop on bottomPadding). Here the list
+        // clips, scrolls and shows a scroll bar only when the windows do not
+        // fit on the screen, decided from the content alone.
+        Item {
+            id: groupToolTipRoot
+
+            readonly property bool horizontal: groupToolTipListView.orientation === ListView.Horizontal
             // 2 * Kirigami.Units.smallSpacing is for the margin of tooltipDialog
             readonly property real maximumWidth: Screen.desktopAvailableWidth - 2 * Kirigami.Units.smallSpacing
-            readonly property real maximumHeight: Screen.desktopAvailableWidth - 2 * Kirigami.Units.smallSpacing
+            readonly property real maximumHeight: Screen.desktopAvailableHeight - 2 * Kirigami.Units.smallSpacing
+            readonly property bool overflows: horizontal
+                ? groupToolTipListView.contentWidth > maximumWidth
+                : groupToolTipListView.contentHeight > maximumHeight
+            readonly property real scrollBarSpace: !overflows ? 0
+                : horizontal ? horizontalBar.implicitHeight : verticalBar.implicitWidth
 
             implicitWidth: {
                 // when vertical, all delegates have the same fixed width, but with an extra
                 // gridUnit when thumbnails are disabled to match the default tooltip margins
-                let listContentWidth = groupToolTipListView.orientation == ListView.Vertical
-                   ? toolTipDelegate.tooltipInstanceMaximumWidth + (toolTipDelegate.isWin && Plasmoid.configuration.showToolTips ? 0 : Kirigami.Units.gridUnit)
-                   : groupToolTipListView.contentWidth
-
+                if (!horizontal) {
+                    return toolTipDelegate.tooltipInstanceMaximumWidth
+                        + (toolTipDelegate.thumbnails ? 0 : Kirigami.Units.gridUnit) + scrollBarSpace
+                }
                 // Thumbnail cards follow their window's shape, so the estimate
                 // (every card at its widest) is only a stand-in until the
                 // cards exist; a floor would leave empty space at the end.
-                const width = (groupToolTipListView.orientation == ListView.Horizontal && listContentWidth > 0)
-                    ? listContentWidth
-                    : Math.max(delegateModel.estimatedWidth, listContentWidth)
-                return leftPadding + rightPadding + Math.min(maximumWidth, width)
+                const width = groupToolTipListView.contentWidth > 0
+                    ? groupToolTipListView.contentWidth : delegateModel.estimatedWidth
+                return Math.min(maximumWidth, width)
             }
 
             implicitHeight: {
-                // not using bottomPadding; in PC3 it's either 0 or the scrollbar height, and here
-                // this causes binding loops when turning it off - manually computing the width
-                // avoids this.
-                let scrollBarRequired = groupToolTipListView.contentWidth > maximumWidth
-                let scrollBarHeight = scrollBarRequired ? PlasmaComponents3.ScrollBar.horizontal.height : 0
                 // currentItem is never unloaded, so we use it for sizing. Default to the same value
                 // that estimatedHeight while it's not available
-                let listContentHeight = groupToolTipListView.orientation == ListView.Vertical
-                    ? groupToolTipListView.contentHeight
-                    : groupToolTipListView.currentItem?.implicitHeight ?? toolTipDelegate.tooltipInstanceMaximumWidth
+                const listContentHeight = horizontal
+                    ? groupToolTipListView.currentItem?.implicitHeight ?? toolTipDelegate.tooltipInstanceMaximumWidth
+                    : groupToolTipListView.contentHeight
+                return Math.min(maximumHeight, Math.max(delegateModel.estimatedHeight, listContentHeight))
+                    + (horizontal ? scrollBarSpace : 0)
+            }
 
-                return Math.min(maximumHeight, Math.max(delegateModel.estimatedHeight, listContentHeight + scrollBarHeight))
+            Kirigami.WheelHandler {
+                target: groupToolTipListView
+                // `Qt.styleHints.wheelScrollLines * 20` is the default scroll speed.
+                horizontalStepSize: Application.styleHints.wheelScrollLines * 20
+                verticalStepSize: Application.styleHints.wheelScrollLines * 20
             }
 
             ListView {
                 id: groupToolTipListView
+
+                anchors {
+                    fill: parent
+                    bottomMargin: groupToolTipRoot.horizontal ? groupToolTipRoot.scrollBarSpace : 0
+                    rightMargin: groupToolTipRoot.horizontal ? 0 : groupToolTipRoot.scrollBarSpace
+                }
+                clip: groupToolTipRoot.overflows
+                // Never dragged (wheel and scroll bar scroll it): a flickable
+                // would take the presses meant for the cards' click areas,
+                // which lie below the cards (ToolTipInstance.qml).
+                interactive: false
+                boundsBehavior: Flickable.StopAtBounds
+
+                PlasmaComponents3.ScrollBar.horizontal: PlasmaComponents3.ScrollBar {
+                    id: horizontalBar
+                    parent: groupToolTipRoot
+                    x: 0
+                    y: groupToolTipRoot.height - height
+                    width: groupToolTipRoot.width
+                    policy: groupToolTipRoot.horizontal && groupToolTipRoot.overflows
+                        ? PlasmaComponents3.ScrollBar.AlwaysOn : PlasmaComponents3.ScrollBar.AlwaysOff
+                }
+                PlasmaComponents3.ScrollBar.vertical: PlasmaComponents3.ScrollBar {
+                    id: verticalBar
+                    parent: groupToolTipRoot
+                    x: groupToolTipRoot.width - width
+                    y: 0
+                    height: groupToolTipRoot.height
+                    policy: !groupToolTipRoot.horizontal && groupToolTipRoot.overflows
+                        ? PlasmaComponents3.ScrollBar.AlwaysOn : PlasmaComponents3.ScrollBar.AlwaysOff
+                }
 
                 model: delegateModel
 
                 orientation: toolTipDelegate.isVerticalPanel || !Plasmoid.configuration.showToolTips ? ListView.Vertical : ListView.Horizontal
                 reuseItems: true
 
-                // Win11: spacing between tiles matches tooltip SVG margin
                 spacing: Plasmoid.configuration.showToolTips ? toolTipDelegate.tileSpacing : 0
 
                 // Required to know whether to display the media player buttons on the first window or not
@@ -168,9 +232,13 @@ Loader {
                     return found
                 }
 
-                Component.onCompleted: if (parentTask.model.IsActive) {
+                Component.onCompleted: if (parentTask.model.IsActive && groupToolTipRoot.overflows) {
                     groupToolTipListView.positionViewAtIndex(tasksModel.activeTask.row, ListView.Center)
                 }
+                // Cards that all fit never stay scrolled (the popup grows to
+                // them after a first, narrower layout).
+                onWidthChanged: if (!groupToolTipRoot.overflows) positionViewAtBeginning()
+                onHeightChanged: if (!groupToolTipRoot.overflows) positionViewAtBeginning()
             }
 
             DelegateModel {
@@ -184,7 +252,7 @@ Loader {
 
                 rootIndex: toolTipDelegate.rootIndex
                 onRootIndexChanged: {
-                    if (parentTask.model.IsActive) {
+                    if (parentTask.model.IsActive && groupToolTipRoot.overflows) {
                             groupToolTipListView.positionViewAtIndex(tasksModel.activeTask.row, ListView.Center)
                     } else {
                         groupToolTipListView.positionViewAtBeginning() // Fix a visual glitch (when the mouse moves from a tooltip with a moved scrollbar to another tooltip without a scrollbar)

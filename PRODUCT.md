@@ -3,21 +3,26 @@
 This file states what the project is for and what it is not. Every new feature,
 and every "should we add X?" question, is judged against it.
 
+> **Windows 10 branch (`win10`).** This branch ports Windows Modern from
+> Windows 11 to Windows 10, one surface at a time; `main` stays Windows 11.
+> Where this brief and a surface not yet ported disagree, the brief wins:
+> see [Windows 10 port](#windows-10-port) for what is done.
+
 ## Vision
 
 **Sit down at a Windows Modern desktop and feel at home as a Windows user,
-on Linux.** It should look, move, and respond like Windows 11, so your
+on Linux.** It should look, move, and respond like Windows 10, so your
 muscle memory just works, with KDE Plasma underneath.
 
-It is a **curated** Windows: the best of Windows 11, a few things Windows 10
-did better, and none of the parts that get in the user's way.
+It is a **curated** Windows: Windows 10 as people liked it, and none of the
+parts that get in the user's way.
 
 ## Who it is for
 
 - People moving from Windows to Linux who want their desktop to keep working
   the way their hands expect.
-- Linux users who like the Windows 11 design language and want it done
-  properly, not as a skin.
+- Linux users who like the Windows 10 design language (flat, square, crisp)
+  and want it done properly, not as a skin.
 - The maintainer's own daily driver: if something feels off in daily use, it's
   a bug.
 
@@ -27,11 +32,9 @@ did better, and none of the parts that get in the user's way.
    window snapping, notifications and flyouts count as much as colours and
    icons. A Windows user should rarely hit "that's not where it is" or "that
    key does something else".
-2. **Best of Windows 11, a little of Windows 10.** Windows 11 is the baseline.
-   Windows 10 contributes where it was better: today the quick-settings/tray
-   flyout (a Windows 11/10 hybrid) and the lock screen's bottom-left user
-   switcher and error message. Anything else taken from Windows 10 needs a
-   reason.
+2. **Windows 10 is the baseline.** Surfaces look and behave like Windows 10
+   (1909 to 22H2): square corners, flat tiles, the left-aligned 40 px
+   taskbar. Anything taken from Windows 11 instead needs a reason.
 3. **No slop** (see the list below). If a Windows feature exists to sell,
    track, distract, or advertise, it doesn't come along.
 4. **Dark and light are equal.** Every surface ships in both variants. A
@@ -113,9 +116,25 @@ Not added, even on request, unless this brief changes:
 | Done | Quick Settings | Hidden icons as launchers, toggles below, Windows 11 footer (battery, settings). |
 | Later | Notifications in the clock flyout | Windows 11 stacks notifications above the calendar. Needs the notification server's history model (the tray's page only sees notifications since it started); the bell next to the clock covers it meanwhile. |
 
+## Windows 10 port
+
+Each surface is ported from its Windows 11 look to Windows 10's. Until a
+surface is ported it keeps the Windows 11 look of `main`.
+
+| Status | Surface | Notes |
+|--------|---------|-------|
+| Done | Taskbar buttons (Icon Tasks) | Measured against a Windows 10 VM at 100%: 48 × 40 px flat tiles 1 px apart, 24 px icons, 2 px running bar (inset in the background, full on hover/focus), stacked groups, orange attention, green progress; square window previews with the red close button. |
+| Done | Panel layout | 40 px, left-aligned, pinned browser / file manager / Store. |
+| Done | Tooltip frame | Square corners (all Plasma tooltips). |
+| To do | Start menu | Windows 10 Start: app list and tiles area (no live tiles, see slop). |
+| To do | System tray, clock, Show Desktop | Windows 10 flyouts and sizes on the 40 px taskbar. |
+| Done | Taskbar background | `#101010` dark, `#EEEEEE` light, measured. |
+| To do | Accent colour | Windows 10's `#0078D7` accent (hardcoded in ~47 theme files); the taskbar's bar already uses Windows 10's colours. |
+| To do | Window decoration, Alt+Tab, notifications, lock screen | |
+
 ## How to judge a new idea
 
-1. Would a Windows 11 user reach for it without thinking? If not, it probably
+1. Would a Windows 10 user reach for it without thinking? If not, it probably
    doesn't belong.
 2. Is it on the slop list? Then no.
 3. Does KDE already provide the mechanism? Then theme or configure it rather

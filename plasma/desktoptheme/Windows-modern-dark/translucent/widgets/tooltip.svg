@@ -58,15 +58,15 @@
   <rect id="shadow-bottomleft" x="0" y="100" width="16" height="16" fill="url(#shadowGradientBL)"/>
   <rect id="shadow-bottomright" x="100" y="100" width="16" height="16" fill="url(#shadowGradientBR)"/>
 
-  <path id="topleft" d="M 16,16 L 16,8 A 8,8 0 0 0 8,16 Z" fill="#2C2C2C"/>
-  <path id="topright" d="M 100,16 L 100,8 A 8,8 0 0 1 108,16 Z" fill="#2C2C2C"/>
-  <path id="bottomleft" d="M 16,100 L 8,100 A 8,8 0 0 0 16,108 Z" fill="#2C2C2C"/>
-  <path id="bottomright" d="M 100,100 L 108,100 A 8,8 0 0 1 100,108 Z" fill="#2C2C2C"/>
+  <path id="topleft" d="M 16,16 L 16,9 L 9,9 L 9,16 Z" fill="#2C2C2C"/>
+  <path id="topright" d="M 100,16 L 100,9 L 107,9 L 107,16 Z" fill="#2C2C2C"/>
+  <path id="bottomleft" d="M 16,100 L 9,100 L 9,107 L 16,107 Z" fill="#2C2C2C"/>
+  <path id="bottomright" d="M 100,100 L 107,100 L 107,107 L 100,107 Z" fill="#2C2C2C"/>
 
-  <path id="topleft-stroke" d="M 16,8 A 8,8 0 0 0 8,16 L 9,16 A 7,7 0 0 1 16,9 Z" fill="#14FFFFFF"/>
-  <path id="topright-stroke" d="M 100,8 A 8,8 0 0 1 108,16 L 107,16 A 7,7 0 0 0 100,9 Z" fill="#14FFFFFF"/>
-  <path id="bottomleft-stroke" d="M 8,100 A 8,8 0 0 0 16,108 L 16,107 A 7,7 0 0 1 9,100 Z" fill="#14FFFFFF"/>
-  <path id="bottomright-stroke" d="M 108,100 A 8,8 0 0 1 100,108 L 100,107 A 7,7 0 0 0 107,100 Z" fill="#14FFFFFF"/>
+  <path id="topleft-stroke" d="M 16,8 L 8,8 L 8,16 L 9,16 L 9,9 L 16,9 Z" fill="#14FFFFFF"/>
+  <path id="topright-stroke" d="M 100,8 L 108,8 L 108,16 L 107,16 L 107,9 L 100,9 Z" fill="#14FFFFFF"/>
+  <path id="bottomleft-stroke" d="M 8,100 L 8,108 L 16,108 L 16,107 L 9,107 L 9,100 Z" fill="#14FFFFFF"/>
+  <path id="bottomright-stroke" d="M 108,100 L 108,108 L 100,108 L 100,107 L 107,107 L 107,100 Z" fill="#14FFFFFF"/>
 
   <rect id="top" x="16" y="9" width="84" height="7" fill="#2C2C2C"/>
   <rect id="bottom" x="16" y="100" width="84" height="7" fill="#2C2C2C"/>

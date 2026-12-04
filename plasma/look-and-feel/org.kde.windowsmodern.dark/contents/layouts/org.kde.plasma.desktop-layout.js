@@ -1,10 +1,10 @@
-// Windows Modern Panel — Win11-style centered taskbar layout for Plasma 6
+// Windows Modern Panel — Windows 10-style taskbar layout for Plasma 6
 // Applied automatically when the global theme is applied and the user
 // chooses to use the desktop layout from this theme.
 // Creates a bottom panel on every currently connected screen with:
-//   [...........] [Start] [icon-only tasks] [...........] [system tray] [clock] [show desktop]
+//   [Start] [icon-only tasks] [...........] [system tray] [clock] [show desktop]
 //
-// Default height is 48px (authentic Win11 taskbar height). The same layout
+// Default height is 40px (the Windows 10 taskbar at 100% scale). The same layout
 // works at 30/32px — just resize the panel after applying it.
 //
 // NOTE: this script runs once when the global theme is applied. Monitors
@@ -33,7 +33,7 @@ function createWindowsModernPanel(screenId) {
     // Set the target screen immediately; panel config groups depend on it.
     panel.screen = screenId;
     panel.location = "bottom";
-    panel.height = 48;
+    panel.height = 40;
     panel.alignment = "center";
     panel.hiding = "none";
     panel.lengthMode = "fill";
@@ -64,9 +64,7 @@ function createWindowsModernPanel(screenId) {
         return knownWidgetTypes.indexOf(custom) >= 0 ? custom : stock;
     }
 
-    // 1. Left expanding spacer — pushes the centered Start + tasks group to
-    //    the middle of the panel, matching Win11's centered taskbar.
-    var spacerLeft = panel.addWidget("org.kde.plasma.panelspacer");
+    // 1. No left spacer: Windows 10's taskbar starts at the left edge.
 
     // 2. Start button — custom Win11 start menu, or fall back to Kickoff.
     var start = panel.addWidget(pick("org.kde.windowsmodern.startmenu", "org.kde.plasma.kickoff"));
@@ -78,16 +76,16 @@ function createWindowsModernPanel(screenId) {
     //    the stock icons-only task manager otherwise — no separate fallback.
     var tasks = panel.addWidget("org.kde.plasma.icontasks");
     tasks.currentConfigGroup = new Array("General");
-    // Pinned like Windows 11's default taskbar: File Explorer, the browser,
-//    the Store (Plasma's preferred file manager and browser, and Discover).
-tasks.writeConfig("launchers", "preferred://filemanager,preferred://browser,applications:org.kde.discover.desktop");
+    // Pinned like Windows 10's default taskbar: the browser, File Explorer,
+//    the Store (Plasma's preferred browser and file manager, and Discover).
+tasks.writeConfig("launchers", "preferred://browser,preferred://filemanager,applications:org.kde.discover.desktop");
     tasks.writeConfig("showOnlyCurrentScreen", "false");
     tasks.writeConfig("showOnlyCurrentDesktop", "false");
     tasks.writeConfig("showOnlyCurrentActivity", "false");
     tasks.writeConfig("groupingStrategy", "1");
 
-    // 4. Right expanding spacer — separates the centered Start + tasks group
-    //    from the system tray / clock on the far right.
+    // 4. Right expanding spacer — keeps the system tray / clock on the far
+    //    right.
     var spacerRight = panel.addWidget("org.kde.plasma.panelspacer");
 
     // 5. System tray — custom Win11/10 hybrid tray, or fall back to stock.

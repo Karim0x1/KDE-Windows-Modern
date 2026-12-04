@@ -34,6 +34,10 @@ FloatingToolTipDialog::FloatingToolTipDialog()
         PlasmaShellWaylandIntegration::get(this)->setTakesFocus(false);
     }
     setFlags(flags);
+    // Windows Modern: like Windows 10's previews, no frame or shadow on the
+    // side touching the taskbar (or the screen's edge); the panel is never
+    // shaded by the popup.
+    setRemoveBorderStrategy(AtPanelEdges | AtScreenEdges);
 
     m_hideTimer.setSingleShot(true);
     connect(&m_hideTimer, &QTimer::timeout, this, [this]() {

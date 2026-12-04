@@ -8,6 +8,28 @@
 
 const iconMargin = Math.round(Kirigami.Units.smallSpacing / 6);
 const labelMargin = Kirigami.Units.smallSpacing;
+// Windows Modern: Windows 10 at 100 %: 48 x 40 px tiles 1 px apart (a
+// 49 px pitch), 24 px icons. Task.qml leaves the gap (its tileGap).
+const buttonAspect = 1.2;
+const tileGap = 1;
+const iconRatio = 0.6;
+
+// Sizes icon themes draw icons at: any other size is a scaled, blurry copy
+// (25 px on a 42 px taskbar was Brave's 24 px icon stretched).
+const crispIconSizes = [16, 22, 24, 32, 48, 64, 96, 128, 256];
+
+// Icon size of an icons-only task button of the given size: 0.6 of it,
+// down to the nearest size icons are drawn at (24 px from 40 to 53 px).
+function taskIconSize(width, height) {
+    const wanted = Math.min(width, height) * iconRatio;
+    let size = crispIconSizes[0];
+    for (const s of crispIconSizes) {
+        if (s <= wanted + 0.5) {
+            size = s;
+        }
+    }
+    return Math.max(Kirigami.Units.iconSizes.small, size);
+}
 
 function horizontalMargins() {
     const spacingAdjustment = (tasks.plasmoid.pluginName === "org.kde.plasma.icontasks") ? tasks.plasmoid.configuration.iconSpacing : 1
@@ -71,7 +93,9 @@ function preferredMaxWidth() {
             if (tasks.height === 0) {
                 return 0
             }
-            return tasks.height + horizontalMargins();
+            // Windows Modern: Windows 10's tiles are wider than the
+            // taskbar is tall (48 px on a 40 px taskbar), 1 px apart.
+            return Math.round(tasks.height * buttonAspect) + tileGap + horizontalMargins();
         }
     }
 

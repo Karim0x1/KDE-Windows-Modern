@@ -20,6 +20,9 @@ def task_buttons(include_buttons=False):
     not tasks; the Search/Task View buttons are skipped unless asked for.
     """
     start = a11y.find("plasmashell", "Start", role="button", visible=False)
+    if not start:   # another launcher on the panel, e.g. "W10 Start Menu"
+        start = next((n for n in a11y.nodes("plasmashell")
+                      if n.role == "button" and n.showing and "start" in n.name.lower().split()), None)
     if not start:
         raise RuntimeError("Start button not found")
     # Same row = same vertical centre: Start (42 px) and tasks (48 px) differ in height.

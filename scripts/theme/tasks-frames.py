@@ -1,29 +1,37 @@
 #!/usr/bin/env python3
-"""Generate the derived task-button frames of tasks.svg from the bottom ones.
+"""Generate widgets/tasks.svg (the taskbar buttons) for both theme variants.
 
-Plasma's task manager (Icon Tasks) asks for a frame prefix per state and
-panel edge. For a hovered task it tries "<state>-hover" before falling back
-to "hover"; on top/left/right panels it adds "north-", "west-", "east-".
-The theme only drew the plain states for a bottom panel by hand, so:
+Windows 10 task buttons are flat, square tiles (measured in a Windows 10
+22H2 VM at 100%; taskbar #101010 dark, #EEEEEE light):
 
-  * hovering any task fell back to "hover", whose centre carries the blue
-    active bar: an open but inactive app looked active under the pointer,
-    and a pinned app that is not running ("launcher-hover") got no tile;
-  * the top/left/right frames were drawn separately and had drifted (bar at
-    the wrong edge, a misnamed top-panel piece).
+  * a running app in the background has no tile;
+  * the active app has a lighter tile, lighter still hovered; a hovered
+    background app has a tile too (dark: white 10% over the whole button,
+    bar included; light: whiter tiles, the bar unchanged);
+  * an app asking for attention is a solid orange tile; its bar #FF7200;
+  * download/copy progress fills the tile in green from the left.
 
-This script, run on each variant's tasks.svg:
+The 2 px "running" bar under the icon is not part of the frame: it changes
+its length (inset in the background, full width on hover or focus) with an
+animation, which a 9-slice frame cannot do. Icon Tasks draws it
+(TaskIndicator.qml) and takes its colours from this file:
 
-  1. puts the state bars 1.5 units (about 2.5 px on a 48 px panel) above
-     the bottom of the tile, not flush with its edge;
-  2. builds "<state>-hover" for normal, minimized, attention and focus, and
-     "launcher-hover", from the hover tile plus that state's own bar;
-  3. builds every north-/west-/east- frame from the bottom one, flipped or
-     rotated, so all edges are the same design turned round.
+  * "indicator"            the bar
+  * "indicator-hover"      the bar of a hovered button (lit like the tile)
+  * "indicator-attention"  the bar of an app asking for attention
+  * "stack-back", "stack-seam"          laid over a group's back button and
+                                         the line in front of it, on the tile
+  * "stack-bar-back", "stack-bar-seam"  the same on the bar
 
-Generated elements live in one marked block before </svg>; re-running
-replaces it. The file is edited as text, never re-serialised (an XML
-round-trip once renamed xlink:href and broke the theme).
+The tiles are the same on every panel edge, so there are no north-/west-/
+east- frames: Icon Tasks falls back to the plain prefix.
+
+Icon Tasks asks for these prefixes (TaskTools.js): "normal", "minimized",
+"focus", "attention", "<state>-hover" then "hover" for a hovered task,
+"launcher-hover" for a hovered pinned app, and "progress".
+
+The whole file is generated; verify-all.sh fails if it was edited by hand.
+The variant (dark or light) comes from the file's path.
 
 Usage: scripts/theme/tasks-frames.py plasma/desktoptheme/*/widgets/tasks.svg
 """
@@ -31,105 +39,115 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
-BEGIN, END = "<!-- tasks-frames.py: generated, do not edit -->", "<!-- tasks-frames.py: end -->"
 PIECES = ("topleft", "top", "topright", "left", "center", "right", "bottomleft", "bottom", "bottomright")
-BASE_STATES = ("normal", "hover", "focus", "attention", "minimized", "progress")
-# hover variant -> (tile element, bar element or None, tile fill-opacity override or None)
-HOVER = {
-    "normal-hover": ("rect1929-2", "rect2616-7", None),
-    "minimized-hover": ("rect1929-2", "rect2616-1", None),
-    "attention-hover": ("rect1929-2", "rect2616-3-0", None),
-    "focus-hover": ("rect1929", "rect2616", "brighter"),
-    "launcher-hover": ("rect1929-2", None, None),
+BORDER, CENTER = 2, 26          # frame margins (px) and centre size of each tile
+CELL = CENTER + 2 * BORDER + 4  # one tile per cell, side by side
+
+# state -> (fill, opacity) per variant; None is an empty (transparent) tile.
+# White over the #101010 (dark) or #EEEEEE (light) taskbar.
+WHITE, BLACK, GREEN = "#FFFFFF", "#000000", "#06B025"
+TILES = {
+    "dark": {
+        "normal": None,
+        "minimized": None,
+        "hover": (WHITE, 0.10),
+        "launcher-hover": (WHITE, 0.10),
+        "focus": (WHITE, 0.15),
+        "focus-hover": (WHITE, 0.235),           # 1 - (1 - 0.15) * (1 - 0.10)
+        "attention": ("#995219", 1),
+        "attention-hover": ("#A35C23", 1),
+        "progress": (GREEN, 0.45),
+    },
+    "light": {
+        "normal": None,
+        "minimized": None,
+        "hover": (WHITE, 0.41),                  # 245
+        "launcher-hover": (WHITE, 0.41),
+        "focus": (WHITE, 0.59),                  # 248
+        "focus-hover": (WHITE, 0.82),            # 252
+        "attention": ("#FCB57C", 1),
+        "attention-hover": ("#FDB67D", 1),
+        "progress": (GREEN, 0.35),
+    },
 }
-BARS = ("rect2616-7", "rect2616", "rect2616-3", "rect2616-1", "rect2616-3-0")
-BAR_Y = "121.5"
-FLIP, CW, CCW = "scale(1,-1)", "rotate(90)", "rotate(-90)"
-EDGES = {
-    "north": (FLIP, {"top": "bottom", "bottom": "top", "topleft": "bottomleft", "topright": "bottomright",
-                     "bottomleft": "topleft", "bottomright": "topright",
-                     "left": "left", "right": "right", "center": "center"}),
-    "west": (CW, {"left": "bottom", "top": "left", "right": "top", "bottom": "right",
-                  "topleft": "bottomleft", "topright": "topleft", "bottomright": "topright",
-                  "bottomleft": "bottomright", "center": "center"}),
-    "east": (CCW, {"right": "bottom", "top": "right", "left": "top", "bottom": "left",
-                   "topright": "bottomright", "topleft": "topright", "bottomleft": "topleft",
-                   "bottomright": "bottomleft", "center": "center"}),
+# The bar: resting, hovered, asking for attention.
+BAR = {
+    "dark": ("#76B9ED", "#83C0EF", "#FF7200"),
+    "light": ("#0078D7", "#0078D7", "#FF7200"),
 }
-OPEN = re.compile(r"<([a-zA-Z][\w:.-]*)\b[^<>]*?>", re.S)
-ANY = re.compile(r"<(/?)([a-zA-Z][\w:.-]*)\b[^<>]*?(/?)>", re.S)
+# A group's back button and seam: (tile back, tile seam, bar back, bar seam).
+# Dark darkens both (x0.8, x0.6); light only marks the seam on the tile
+# and lightens the back of the bar.
+STACK = {
+    "dark": ((BLACK, 0.20), (BLACK, 0.40), (BLACK, 0.20), (BLACK, 0.40)),
+    "light": (None, (BLACK, 0.106), (WHITE, 0.40), (BLACK, 0.075)),
+}
+
+HEADER = """<?xml version='1.0' encoding='utf-8'?>
+<!-- Generated by scripts/theme/tasks-frames.py ({variant}): do not edit by hand. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{width}" height="{height}" viewBox="0 0 {width} {height}" version="1.1">
+  <defs>
+  </defs>
+  <!-- Grouped tasks have no expander arrow (as on Windows); empty elements
+       stop the theme from falling back to Breeze's. -->
+  <g id="group-expander-bottom"/>
+  <g id="group-expander-left"/>
+  <g id="group-expander-top"/>
+  <g id="group-expander-right"/>
+"""
 
 
-def element_span(text, start):
-    m = OPEN.match(text, start)
-    if m.group(0).endswith("/>"):
-        return start, m.end()
-    depth, pos = 1, m.end()
-    while depth:
-        t = ANY.search(text, pos)
-        depth += -1 if t.group(1) else (0 if t.group(3) else 1)
-        pos = t.end()
-    return start, pos
+def fill_attrs(fill):
+    if fill is None:
+        return 'fill="none"'
+    colour, opacity = fill
+    return f'fill="{colour}" fill-opacity="{opacity:g}"'
 
 
-def remove_ids(text, ids):
-    removed = 0
-    while True:
-        m = next((m for m in re.finditer(r'<[a-zA-Z][^<>]*?\sid="([^"]+)"', text) if m.group(1) in ids), None)
-        if not m:
-            return text, removed
-        s, e = element_span(text, m.start())
-        ws = len(text[:s]) - len(text[:s].rstrip())
-        text, removed = text[:s - ws] + text[e:], removed + 1
+def tile(state, fill, x0):
+    """Nine pieces of one tile; with a fill, they paint one seamless square."""
+    xs = (x0, x0 + BORDER, x0 + BORDER + CENTER)
+    ys = (0, BORDER, BORDER + CENTER)
+    ws = (BORDER, CENTER, BORDER)
+    out = []
+    for i, piece in enumerate(PIECES):
+        r, c = divmod(i, 3)
+        out.append(f'  <rect id="{state}-{piece}" x="{xs[c]}" y="{ys[r]}" width="{ws[c]}" height="{ws[r]}" {fill_attrs(fill)}/>')
+    return out
 
 
-def set_attr(text, elem_id, attr, value):
-    m = re.search(r'<[a-zA-Z][^<>]*?\sid="%s"[^<>]*>' % re.escape(elem_id), text)
-    assert m, elem_id
-    tag = m.group(0)
-    new = re.sub(r'(\s%s=")[^"]*(")' % attr, r'\g<1>%s\2' % value, tag)
-    assert f'{attr}="{value}"' in new, (elem_id, attr)
-    return text[:m.start()] + new + text[m.end():]
+def generate(variant):
+    tiles = TILES[variant]
+    width = CELL * (len(tiles) + 1)
+    height = CELL
+    body = []
+    for n, (state, fill) in enumerate(tiles.items()):
+        body.append(f"  <!-- {state} -->")
+        body += tile(state, fill, n * CELL)
+    x = len(tiles) * CELL
+    body.append("  <!-- colours read by Icon Tasks' TaskIndicator.qml -->")
+    for n, (name, colour) in enumerate(zip(("indicator", "indicator-hover", "indicator-attention"), BAR[variant])):
+        body.append(f'  <rect id="{name}" x="{x}" y="{2 * n * BORDER}" width="{CENTER}" height="{BORDER}" '
+                    f'{fill_attrs((colour, 1))}/>')
+    names = ("stack-back", "stack-seam", "stack-bar-back", "stack-bar-seam")
+    for n, (name, fill) in enumerate(zip(names, STACK[variant])):
+        body.append(f'  <rect id="{name}" x="{x + 4 * n}" y="{6 * BORDER}" width="3" height="{CENTER - 6 * BORDER}" '
+                    f'{fill_attrs(fill)}/>')
+    text = HEADER.format(variant=variant, width=width, height=height)
+    return text + "\n".join(body) + "\n</svg>\n"
 
 
 def process(path):
-    text = open(path).read()
-    assert 'xmlns:xlink="http://www.w3.org/1999/xlink"' in text, f"{path}: the xlink namespace must be named xlink"
-    # drop a previous generated block (and the first version's marker)
-    text = re.sub(r"\s*" + re.escape(BEGIN) + r".*?" + re.escape(END), "", text, flags=re.S)
-    text = re.sub(r"\s*<!-- Top/left/right task frames, generated by scripts/theme/tasks-edges.py[^>]*-->", "", text)
-    states = BASE_STATES + tuple(HOVER)
-    generated = {f"{e}-{s}-{p}" for e in EDGES for s in states for p in PIECES}
-    generated |= {f"{s}-{p}" for s in HOVER for p in PIECES}
-    text, removed = remove_ids(text, generated)
-    text = re.sub(r'\s*<use\b[^<>]*\sid="use3099"[^<>]*/>', "", text)   # old misnamed north focus centre
-
-    for bar in BARS:                                     # 1. padding under the bar
-        text = set_attr(text, bar, "y", BAR_Y)
-
-    out = [f"  {BEGIN}"]
-    for state, (tile, bar, extra) in HOVER.items():      # 2. hover variants
-        tile_use = f'<use xlink:href="#{tile}"/>'
-        if extra == "brighter":                          # active + hover: one step brighter tile
-            tile_use = f'<use xlink:href="#{tile}"/><use xlink:href="#{tile}" opacity="0.35"/>'
-        bar_use = f'<use xlink:href="#{bar}"/>' if bar else ""
-        out.append(f'  <g id="{state}-center">{tile_use}{bar_use}</g>')
-        for p in PIECES:
-            if p != "center":
-                out.append(f'  <g id="{state}-{p}"><use xlink:href="#hover-{p}"/></g>')
-    for edge, (transform, mapping) in EDGES.items():     # 3. other panel edges
-        for state in states:
-            for p in PIECES:
-                out.append(f'  <g id="{edge}-{state}-{p}"><use xlink:href="#{state}-{mapping[p]}" transform="{transform}"/></g>')
-    out.append(f"  {END}")
-    text = text.replace("</svg>", "\n".join(out) + "\n</svg>", 1)
-
-    ET.fromstring(text.encode())
-    ids = set(re.findall(r'\sid="([^"]+)"', text))
-    missing = [f"{s}-{p}" for s in states for p in PIECES if f"{s}-{p}" not in ids]
-    assert not missing, f"{path}: missing {missing}"
+    found = re.findall(r"(dark|light)", path)
+    assert found, f"{path}: cannot tell the variant (dark or light) from the path"
+    text = generate(found[-1])
+    root = ET.fromstring(text.encode())
+    ids = {e.get("id") for e in root.iter() if e.get("id")}
+    for state in TILES[found[-1]]:
+        missing = [p for p in PIECES if f"{state}-{p}" not in ids]
+        assert not missing, f"{path}: {state} lacks {missing}"
     open(path, "w").write(text)
-    print(f"{path}: removed {removed} old pieces, generated {len(out) - 2}")
+    print(f"{path}: {found[-1]} variant, {len(TILES[found[-1]])} tiles")
 
 
 for p in sys.argv[1:]:

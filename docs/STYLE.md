@@ -27,7 +27,7 @@ look-and-feel package.
 | Token | Hex | Usage |
 |---|---|---|
 | Window/panel background | `#202020` | Aurorae window decoration bg |
-| Panel background (opaque) | `#1C1C1C` | Taskbar / panel fill when solid |
+| Panel background (opaque) | `#101010` | Taskbar / panel fill when solid (Windows 10's dark taskbar) |
 | Acrylic/popup background | `#2C2C2C` | Tooltips, flyouts, applet popups |
 | Surface border (active) | `#3F3F3F` | Window borders, popup borders |
 | Surface border (inactive) | `#2A2A2A` | Inactive window borders |
@@ -86,7 +86,7 @@ Based on the Win11OS-dark plasma theme by yeyushengfan258, with all
 
 #### Panel layout template (`plasma/layout-templates/org.kde.windowsmodern.panel/`)
 
-A Plasma 6 layout-template package that builds a Win11-style taskbar
+A Plasma 6 layout-template package that builds a Windows 10-style taskbar
 when selected from **Add Panels** in the desktop context menu, or
 applied via `kpackagetool6`. Installed to
 `~/.local/share/plasma/layout-templates/` (or `/usr/share/` as root)
@@ -94,8 +94,8 @@ by `install.sh`.
 
 The `contents/layout.js` creates:
 
-- Bottom panel, 48px tall (resizable after adding; 30-32px also works
-  well), `alignment=center`, `lengthMode=fill`, no auto-hide.
+- Bottom panel, 40px tall (the Windows 10 taskbar at 100% scale;
+  resizable after adding), `lengthMode=fill`, no auto-hide.
 - Panel docked to screen edge (`floating=false`). "Applets Only"
   floating (applets inset, panel docked) cannot be set from a layout
   script — the `floatingApplets` PanelView property is not exposed in
@@ -105,20 +105,17 @@ The `contents/layout.js` creates:
 - Opaque background (`panel.opacity="opaque"`) — no adaptive
   translucency toggling when windows touch the panel.
 - Widgets left→right:
-  1. **Left expanding spacer** — `org.kde.plasma.panelspacer`. Pushes
-     the Start + tasks group to the horizontal center of the panel,
-     matching Win11's centered taskbar.
+  1. *(No left spacer: Windows 10's taskbar starts at the left edge.)*
   2. **Start** — `org.kde.windowsmodern.startmenu` (falls back to
      `org.kde.plasma.kickoff`; icon `start-here`). A custom Windows-logo
      icon is provided, with both a scalable version and a fixed
      `48/apps/start-here.svg` that draws the logo at 30px so it matches
      the app-icon size on a 48px panel.
   3. **Icon-only task manager** — `org.kde.plasma.icontasks` (grouped
-     by app, sits immediately to the right of Start in the centered
-     group)
-  4. **Right expanding spacer** — `org.kde.plasma.panelspacer`. Separates
-     the centered Start + tasks group from the system tray on the far
-     right.
+     by app, immediately right of Start). Pinned: the browser, the file
+     manager, Discover (Windows 10's Edge, File Explorer, Store).
+  4. **Right expanding spacer** — `org.kde.plasma.panelspacer`. Keeps
+     the system tray on the far right.
   5. **System tray** — `org.kde.windowsmodern.systemtray`. The overflow
      chevron (`^`) sits *right* of the tray icons, next to the clock (a
      deliberate choice; Windows 11 puts it on the left).
@@ -337,27 +334,57 @@ exactly (14 px margins at 100% scale).
 #### Icon Tasks applet (`plasma/applets/org.kde.windowsmodern.icontasks/`)
 
 A C++ fork of the upstream `org.kde.plasma.taskmanager` (from
-plasma-desktop), restyled with Windows 11 tooltip visuals. The C++ backend is preserved
+plasma-desktop), restyled as the Windows 10 taskbar. The C++ backend is preserved
 unchanged (jump lists, places, recent docs, app categories, smart
 launcher badges, audio stream matching). The QML UI is forked from
-upstream with minimal Win11 refinements:
+upstream with small Windows 10 changes:
 
 - **Always icons-only** — `iconsOnly` hardcoded to `true`.
+- **Button and icon size** — tiles are 1.2 × the taskbar's height wide,
+  1 px apart, and icons 0.6 × down to a size icon themes draw (16, 22,
+  24, 32, 48…: any other size is a blurry scaled copy): 48 × 40 px tiles
+  on a 49 px pitch and 24 px icons on a 40 px taskbar, measured on
+  Windows 10 at 100%, and 24 px up to a 53 px taskbar;
+  `LayoutMetrics.js` (`tileGap`, `taskIconSize`; Task.qml keeps the tile
+  off the button's last pixel and centres the icon on the tile, on whole
+  pixels).
+- **Running bar** — `TaskIndicator.qml` (local file, not upstream): 2 px
+  along the panel's screen edge; inset by 1/12 of the button at each end
+  while the app is in the background, full width when it is active or
+  hovered, animated between the two. An app with several windows looks
+  like a stack: with the bar full, the last 1/16 of the tile (3 px) is
+  the back button behind a 1 px seam; with the bar inset 4 px, the seam
+  is 35 px into a 48 px tile (an 8 px back segment on the bar; measured
+  on Windows 10 for an active and a background app). Seam and back
+  are shaded on the lit tile and on the bar by their own elements.
+  Colours come from `widgets/tasks.svg` (below).
 - **Hidden subtext in thumbnail mode** — desktop/activity info ("On
   Desktop 2") is hidden when a window thumbnail is visible (Win11
   behavior — it's noise when the preview already shows the window).
-- **Subtle close button** — replaces the upstream `PlasmaComponents3.ToolButton`
-  with a minimal X icon pinned to the far right of the header row. Background is
-  transparent by default and turns Win11 red `#C42B1C` on hover; pressed is
-  `#9E1B1B`.
-- **Rounded thumbnail corners** — PipeWire thumbnail clipped to 8px
-  rounded corners via `OpacityMask` (Win11 thumbnails are rounded).
-- **Preview cards** — measured against Windows 11 at 100%: 9 px between
-  a thumbnail and its card's edges on every side; the hovered card is lit
-  with 4% of the text colour right up to the popup's edge (only its 1 px
-  border stays), with the popup's 7px inner corners where the card meets
-  them; cards side by side meet edge to edge. Checked live by
-  `tests/panel/preview_hover.py`.
+- **Close button** — replaces the upstream `PlasmaComponents3.ToolButton`
+  with a 32 px square flush in the lit card's top-right corner, shown on
+  card hover, with a thin 12 px cross. It sits in the popup's
+  `contentItem` above the cards, not in the title row: part of it lies in
+  the popup's frame margin, where a layout's children get no pointer
+  events.
+  Transparent by default, `#E81123` at 80% under the pointer (`#C61A28`
+  on a dark card, `#E93D4B` on a light one), `#F1707A` pressed.
+- **Preview cards** (measured on Windows 10 at 100%) — thumbnails up to
+  192 × 108 px, shaped like the window's picture (its stream size, once
+  it plays); the title is centred in the card's top 32 px (icon at
+  8 px, text at 32 px), the thumbnail starts 1 px below that band (33 px
+  from the card's top), with 8 px to the card's other edges. The popup
+  is Windows 10's own grey (`#282828` dark, `#E4E4E4` light) and has no
+  border. Cards are lit with white: hovered 10% dark / 19% light (×1.6
+  pressed), the active window's card half that even when not hovered (no
+  bold title), right up to the popup's edge; cards are 1 px apart. The
+  whole card is clickable (left: activate, middle: close, right: menu),
+  not just its thumbnail. The popup sits on the taskbar with no frame or
+  shadow on that side (`setRemoveBorderStrategy` in
+  `floatingtooltipdialog.cpp`). A group's cards sit in a plain
+  `ListView` that clips, scrolls and shows a scroll bar only when the
+  windows do not fit on the screen (decided from the content, never from
+  geometry). Checked live by `tests/icontasks/e2e.py win10`.
 
 No font is forced — the global `Kirigami.Theme.defaultFont` is used
 throughout, matching the rest of the desktop.
@@ -453,30 +480,35 @@ no knob shadow.
 
 #### Taskbar (`widgets/tasks.svg`)
 
-Rendered by the upstream `org.kde.plasma.icontasks` applet (the panel
-layout template uses it). The SVG supplies the hover/focus background
- visuals:
+Generated, in full, by `scripts/theme/tasks-frames.py` (`verify-all.sh`
+fails on a hand edit). Windows 10 tiles, measured in a Windows 10 22H2
+VM at 100%: flat, square, filling the task button's tile; the same on
+every panel edge (no `north-`/`west-`/`east-` frames). The taskbar is
+`#101010` dark and `#EEEEEE` light (`solid/` and `translucent/`
+`panel-background.svg`).
 
-| State | Dark | Light |
+| State | Dark (white over `#101010`) | Light (white over `#EEEEEE`) |
 |---|---|---|
-| Hover fill | `#0FFFFFFF` (~6% white) | `#09000000` (~3.5% black) |
-| Hover border | `#08FFFFFF` (~3% white) | `#08000000` (~3% black) |
-| Focus/pressed fill | `#17FFFFFF` (9% white) | `#17000000` (9% black) |
-| Corner radius | 4 px | 4 px |
-| Border thickness | 1 px | 1 px |
+| Running, in the background / minimized | no tile | no tile |
+| Hover (also a hovered pinned app) | 10% (39) | 41% (245) |
+| Active | 15% (51) | 59% (248) |
+| Active + hover | 23.5% (71) | 82% (252) |
+| Wants attention | `#995219` (`#A35C23` hovered) | `#FCB57C` (`#FDB67D` hovered) |
+| Progress (fills from the left) | `#06B025` at 45% | 35% (not measured) |
 
-- **Group expander removed** — the `group-expander-*` groups (white
-  circle with `+` icon) are emptied. Windows 11 does not show a plus
-  indicator on grouped taskbar buttons.
-- **Inactive app indicator `#858585`** — the running-indicator strip
-  under normal/minimized task buttons uses solid `#858585` at full
-  opacity in both dark and light variants. Active/hover indicators
-  use the per-variant accent (`#4CC2FF` dark / `#0067C0` light).
+The running bar is drawn by Icon Tasks (`TaskIndicator.qml`) with
+colours from elements here:
 
-> Note: upstream `icontasks` is now a compiled C++ plugin, so exact
-> 40×40 px hover-box sizing and a separate mouse-down pressed state can
-> only be controlled from the SVG/theme level. The values above are the
-> closest match using the Plasma desktop theme.
+| Element | Dark | Light |
+|---|---|---|
+| `indicator` (the bar) | `#76B9ED` | `#0078D7` |
+| `indicator-hover` | `#83C0EF` (lit like the tile) | `#0078D7` (not lit) |
+| `indicator-attention` | `#FF7200` | `#FF7200` |
+| `stack-back` / `stack-seam` (on the tile) | black 20% / 40% | none / black 10.6% |
+| `stack-bar-back` / `stack-bar-seam` (on the bar) | black 20% / 40% | white 40% / black 7.5% |
+
+- **No group expander** — the `group-expander-*` groups are empty;
+  Windows shows no plus on grouped buttons.
 
 #### Icons
 

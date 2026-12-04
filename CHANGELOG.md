@@ -6,6 +6,26 @@ the `Version` field shared by every component's metadata.
 
 ## [Unreleased]
 
+### Changed
+
+- Windows 10 port, part 1: the taskbar, measured against Windows 10 at
+  100%. Task buttons are 48 × 40 px flat tiles 1 px apart with 24 px
+  icons, on a `#101010` / `#EEEEEE` taskbar; a running app has a 2 px blue bar that
+  is inset while the app is in the background and stretches to the
+  whole button when it is active or hovered (hover lights tile and bar);
+  an app with several windows looks like a stack of buttons (a darker
+  back button behind a seam); an app asking for attention turns orange;
+  progress fills the button in green. Icons keep a size icon themes
+  draw (24 px on a 40–53 px taskbar), so they stay sharp. Window
+  previews: Windows 10's borderless grey popup, 192 × 108 px thumbnails
+  shaped like the window, the active window's card lit, the whole card
+  clickable, the 32 px red close button flush in its corner, no shadow
+  on the taskbar; all tooltips have square corners. A group's previews
+  no longer show a stray scroll bar or an unclickable strip below the
+  cards.
+  The panel layout is 40 px tall and starts at the left edge, pinned
+  with the browser, the file manager and Discover.
+
 ## [1.2.5] - 2026-12-01
 
 ### Fixed

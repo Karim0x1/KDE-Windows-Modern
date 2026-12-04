@@ -40,8 +40,10 @@ Item {
     property int orientation: ListView.Vertical
 
     readonly property bool thumbnailMode: toolTipDelegate.isWin && Plasmoid.configuration.showToolTips
+    readonly property bool isActiveWindow: toolTipDelegate.isWin && (toolTipDelegate.parentTask?.model.IsActive ?? false)
+        && (!toolTipDelegate.isGroup || root.index === tasksModel.activeTask.row)
 
-    // Thumbnail mode, as on Windows 11: every preview has the same height and
+    // Thumbnail mode: every preview has the same height and
     // the window's own shape, so a card is as wide as its thumbnail (up to
     // 16:9), and its content has the same padding on all four sides of the
     // hover highlight.
@@ -57,12 +59,23 @@ Item {
     readonly property bool touchesRight: !groupView || groupVertical || (groupMirrored ? isFirst : isLast)
     readonly property bool touchesTop: !groupView || !groupVertical || isFirst
     readonly property bool touchesBottom: !groupView || !groupVertical || isLast
-    readonly property int padLeft: cardPadding - (root.thumbnailMode && touchesLeft ? toolTipDelegate.frameInset : 0)
-    readonly property int padRight: cardPadding - (root.thumbnailMode && touchesRight ? toolTipDelegate.frameInset : 0)
-    readonly property int padTop: cardPadding - (root.thumbnailMode && touchesTop ? toolTipDelegate.frameInset : 0)
-    readonly property int padBottom: cardPadding - (root.thumbnailMode && touchesBottom ? toolTipDelegate.frameInset : 0)
+    // Windows 10's popup has no border: a card touching the popup's side is
+    // lit, and padded, from the popup's very edge, across the frame's
+    // margin (none on the side touching the taskbar or the screen's edge:
+    // FloatingToolTipDialog's removeBorderStrategy).
+    readonly property var popupWindow: root.Window.window
+    function frameInset(padding: real): int {
+        return Math.round(padding);
+    }
+    readonly property int padLeft: cardPadding - (root.thumbnailMode && touchesLeft ? frameInset(popupWindow?.leftPadding ?? 0) : 0)
+    readonly property int padRight: cardPadding - (root.thumbnailMode && touchesRight ? frameInset(popupWindow?.rightPadding ?? 0) : 0)
+    readonly property int padTop: cardPadding - (root.thumbnailMode && touchesTop ? frameInset(popupWindow?.topPadding ?? 0) : 0)
+    readonly property int padBottom: cardPadding - (root.thumbnailMode && touchesBottom ? frameInset(popupWindow?.bottomPadding ?? 0) : 0)
     readonly property real thumbnailAspect: {
-        const stream = (pipeWireLoader.item as Item)?.streamSize;   // the real picture, once it plays
+        // The real picture, once it plays. (Read through its own type: as
+        // an Item, compiled QML finds no streamSize and the card kept the
+        // window's geometry, letterboxing a picture of another shape.)
+        const stream = (pipeWireLoader.item as PipeWireThumbnail)?.streamSize;
         if (stream && stream.width > 0 && stream.height > 0) {
             return stream.width / stream.height;
         }
@@ -119,26 +132,30 @@ Item {
     // ToolTipWindowMouseArea clicks/hover pass through untouched. Drives the
     // close button visibility so the X only shows when hovering this tile.
     HoverHandler { id: tileHover }
+    // The card is hovered anywhere it is lit: over this item, over the lit
+    // frame margin around it (edgeHover), or over the part of the close
+    // button that reaches into that margin (closeHover).
+    readonly property bool cardHovered: tileHover.hovered || edgeHover.hovered || closeHover.hovered
 
     // The preview under the pointer is lit as a whole card, title included,
-    // and, as on Windows 11, right up to the popup's edge: where the card
-    // meets the popup's frame, the frame's margin is lit too, with the
-    // popup's own rounded corners (no ring of popup background around it).
-    // Cards side by side meet edge to edge. It lives in the popup's
-    // contentItem, above the frame and below the cards (the tooltip delegate
-    // has z: 1), so the group's scroll view does not clip it.
+    // and right up to the popup's edge: where the card meets the popup's
+    // frame, the frame's margin is lit too. Windows 10: square corners and
+    // no border, like the popup; cards 1 px apart. The whole lit card is
+    // clickable (cardMouseArea). It lives in the popup's contentItem, above
+    // the frame and below the cards (the tooltip delegate has z: 1), so
+    // clicks on a card's title or padding fall through to it.
     Rectangle {
         id: cardHighlight
 
         readonly property var popup: root.Window.window
-        // widgets/tooltip.svg: 8 px corners and a 1 px border, kept visible.
-        readonly property int frameBorder: 1
-        readonly property int cornerRadius: 8 - frameBorder
-        readonly property bool pressed: (hoverHandler.item as MouseArea)?.containsPress ?? false
+        // Lit to the popup's edge: no border is kept, and square corners.
+        readonly property int frameBorder: 0
+        readonly property int cornerRadius: 0
+        readonly property bool pressed: cardMouseArea.containsPress
         readonly property rect area: {
             // Recomputed whenever the card moves, scrolls or is hovered.
             const view = root.ListView.view;
-            const deps = [root.x, root.y, root.width, root.height, tileHover.hovered,
+            const deps = [root.x, root.y, root.width, root.height, root.cardHovered,
                           view?.contentX, view?.contentY, popup?.width, popup?.height];
             if (!popup || !popup.contentItem) {
                 return Qt.rect(0, 0, root.width, root.height);
@@ -146,12 +163,15 @@ Item {
             const p = root.mapToItem(popup.contentItem, 0, 0);
             const w = popup.width, h = popup.height;
             let l = p.x, t = p.y, r = p.x + root.width, b = p.y + root.height;
-            if (l <= popup.leftPadding + 1) l = frameBorder;
-            if (t <= popup.topPadding + 1) t = frameBorder;
-            if (r >= w - popup.rightPadding - 1) r = w - frameBorder;
-            if (b >= h - popup.bottomPadding - 1) b = h - frameBorder;
-            l = Math.max(l, frameBorder); t = Math.max(t, frameBorder);
-            r = Math.min(r, w - frameBorder); b = Math.min(b, h - frameBorder);
+            // The border each side keeps (none where the frame is removed).
+            const bl = popup.leftPadding > 0 ? frameBorder : 0, bt = popup.topPadding > 0 ? frameBorder : 0;
+            const br = popup.rightPadding > 0 ? frameBorder : 0, bb = popup.bottomPadding > 0 ? frameBorder : 0;
+            if (l <= popup.leftPadding + 1) l = bl;
+            if (t <= popup.topPadding + 1) t = bt;
+            if (r >= w - popup.rightPadding - 1) r = w - br;
+            if (b >= h - popup.bottomPadding - 1) b = h - bb;
+            l = Math.max(l, bl); t = Math.max(t, bt);
+            r = Math.min(r, w - br); b = Math.min(b, h - bb);
             return Qt.rect(l, t, Math.max(0, r - l), Math.max(0, b - t));
         }
 
@@ -162,21 +182,101 @@ Item {
         width: area.width
         height: area.height
         visible: root.thumbnailMode && root.visible && root.width > 0
-        opacity: tileHover.hovered || edgeHover.hovered ? 1 : 0
-        // Windows 11's hovered card is only slightly lighter than the popup.
-        color: Qt.alpha(Kirigami.Theme.textColor, pressed ? 0.03 : 0.04)
+        readonly property bool hovered: root.cardHovered
+        opacity: hovered || root.isActiveWindow ? 1 : 0
+        // Windows 10 lights cards with white, over its own popup grey
+        // (ToolTipDelegate.qml): hovered 10% dark / 19% light, the active
+        // window's card half that even when not hovered (measured dark).
+        readonly property real strength: toolTipDelegate.lightTheme ? 0.185 : 0.10
+        color: Qt.alpha("white", pressed ? strength * 1.6 : hovered ? strength : strength / 2)
 
         readonly property bool atLeft: popup ? area.x <= frameBorder : false
         readonly property bool atTop: popup ? area.y <= frameBorder : false
         readonly property bool atRight: popup ? area.x + area.width >= popup.width - frameBorder : false
         readonly property bool atBottom: popup ? area.y + area.height >= popup.height - frameBorder : false
+        // (Corners are square, so these only matter to a theme with radii.)
         topLeftRadius: atLeft && atTop ? cornerRadius : 0
         topRightRadius: atRight && atTop ? cornerRadius : 0
         bottomLeftRadius: atLeft && atBottom ? cornerRadius : 0
         bottomRightRadius: atRight && atBottom ? cornerRadius : 0
 
-        // The lit frame margin counts as the card, as on Windows 11.
+        // The lit frame margin counts as the card.
         HoverHandler { id: edgeHover }
+
+        // Click, middle-click or right-click anywhere on the card, as on
+        // Windows 10 (upstream: only the thumbnail).
+        ToolTipWindowMouseArea {
+            id: cardMouseArea
+            anchors.fill: parent
+            rootTask: toolTipDelegate.parentTask
+            modelIndex: root.submodelIndex
+            winId: thumbnailSourceItem.winId
+        }
+    }
+
+    // Close button, Windows 10: a 32 px square flush in the lit card's
+    // top-right corner, shown while the card is hovered (width 0 otherwise,
+    // so the title spans the row). Transparent, red under the pointer, light
+    // red pressed; a thin 12 px cross. It lives in the popup's contentItem
+    // above the cards, placed from cardHighlight: inside the title row it
+    // reached into the popup's frame, where Qt delivers no events to a
+    // layout's children (the top and right 8 px ignored the pointer).
+    Item {
+        id: closeButton
+        parent: cardHighlight.parent
+        z: 2
+        x: cardHighlight.x + cardHighlight.width - width
+        y: cardHighlight.y
+        width: root.cardHovered ? toolTipDelegate.headerBand : 0
+        height: toolTipDelegate.headerBand
+        visible: cardHighlight.visible
+        enabled: root.cardHovered
+        clip: true
+
+        HoverHandler { id: closeHover }
+
+        property bool hovered: closeMouseArea.containsMouse
+        property bool pressed: closeMouseArea.containsPress
+
+        MouseArea {
+            id: closeMouseArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.ArrowCursor
+            onClicked: {
+                tasks.cancelHighlightWindows();
+                tasksModel.requestClose(root.submodelIndex);
+            }
+            PlasmaComponents3.ToolTip.text: i18nc("@info:tooltip Close this window", "Close window")
+            PlasmaComponents3.ToolTip.visible: closeMouseArea.containsMouse
+            PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            // #E81123 at 80%: #C61A28 over a dark card, #E93D4B
+            // over a light one, as measured.
+            color: closeButton.pressed
+                ? "#F1707A"
+                : closeButton.hovered
+                    ? Qt.alpha("#E81123", 0.8)
+                    : "transparent"
+        }
+
+        Repeater {
+            model: [45, -45]
+            Rectangle {
+                required property int modelData
+                anchors.centerIn: parent
+                width: Math.round(12 * Math.SQRT2)
+                height: 1
+                rotation: modelData
+                antialiasing: true
+                color: closeButton.hovered || closeButton.pressed
+                    ? "white"
+                    : Kirigami.Theme.textColor
+            }
+        }
     }
 
     // Make the header clickable if image tooltips are disabled. These overlay
@@ -215,7 +315,7 @@ Item {
         anchors.rightMargin: root.padRight
         anchors.topMargin: root.padTop
         anchors.bottomMargin: root.padBottom
-        spacing: Kirigami.Units.smallSpacing
+        spacing: root.thumbnailMode ? 0 : Kirigami.Units.smallSpacing
 
         // ── Header: title spans full width, icon/close buttons positioned inside it ──
         RowLayout {
@@ -224,10 +324,14 @@ Item {
             Layout.maximumWidth: toolTipDelegate.tooltipInstanceMaximumWidth
             Layout.alignment: Qt.AlignVCenter
             Layout.margins: root.thumbnailMode ? 0 : Kirigami.Units.gridUnit / 2
-            // Windows 11 at 100%: the thumbnail starts 38 px below the popup's edge.
-            Layout.bottomMargin: root.thumbnailMode ? 2 : Kirigami.Units.gridUnit / 2
-            Layout.minimumHeight: root.thumbnailMode ? Kirigami.Units.iconSizes.smallMedium : 0
-            spacing: root.thumbnailMode ? Kirigami.Units.smallSpacing : 0
+            // Windows 10 at 100%: the title is centred in the card's top
+            // 32 px (the close button's height): cardPadding above this
+            // 16 px row, cardPadding below it, and the thumbnail starts 1 px
+            // below that band (33 px from the card's top).
+            Layout.bottomMargin: root.thumbnailMode ? root.cardPadding + 1 : Kirigami.Units.gridUnit / 2
+            Layout.preferredHeight: root.thumbnailMode ? toolTipDelegate.headerBand - 2 * root.cardPadding : -1
+            Layout.maximumHeight: root.thumbnailMode ? toolTipDelegate.headerBand - 2 * root.cardPadding : -1
+            spacing: root.thumbnailMode ? Kirigami.Units.smallSpacing * 2 : 0
 
             // App icon — shown in thumbnail mode
             Kirigami.Icon {
@@ -254,8 +358,11 @@ Item {
                         left: parent.left
                         right: parent.right
                         verticalCenter: parent.verticalCenter
-                        rightMargin: (closeButton.visible ? closeButton.width : (countBadge.visible ? countBadge.width : 0))
-                                    + ((closeButton.visible || countBadge.visible) ? Kirigami.Units.smallSpacing : 0)
+                        // The close button covers the band's last 32 px, cardPadding
+                        // of which lie past this row's end.
+                        rightMargin: closeButton.visible
+                            ? (closeButton.width > 0 ? closeButton.width - root.cardPadding + Kirigami.Units.smallSpacing * 2 : 0)
+                            : (countBadge.visible ? countBadge.width + Kirigami.Units.smallSpacing : 0)
                     }
                     spacing: 0
 
@@ -296,7 +403,8 @@ Item {
                         text: (!root.thumbnailMode && root.title === appNameHeading.text && somethingVisible)
                               ? "" : root.title
                         color: Kirigami.Theme.textColor
-                        font.bold: toolTipDelegate.isGroup && toolTipDelegate.parentTask.model.IsActive && root.index == tasksModel.activeTask.row
+                        // Windows 10 marks the active window's card (cardHighlight), not its title.
+                        font.bold: !root.thumbnailMode && root.isActiveWindow && toolTipDelegate.isGroup
                         visible: root.orientation === ListView.Horizontal || text.length !== 0
                         textFormat: Text.PlainText
                     }
@@ -336,68 +444,6 @@ Item {
                     }
                 }
 
-                // Win11 close button: collapses to width 0 when idle (title
-                // spans full width); expands + fades in at the far right on
-                // tile hover. Bg transparent by default, red on hover, darker
-                // red on press.
-                Item {
-                    id: closeButton
-                    anchors {
-                        right: parent.right
-                        verticalCenter: parent.verticalCenter
-                    }
-                    width: tileHover.hovered ? Kirigami.Units.iconSizes.smallMedium : 0
-                    height: Kirigami.Units.iconSizes.smallMedium
-                    visible: root.thumbnailMode
-                    opacity: tileHover.hovered ? 1 : 0
-                    enabled: tileHover.hovered
-                    clip: true
-
-                    Behavior on opacity {
-                        NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutQuad }
-                    }
-                    Behavior on width {
-                        NumberAnimation { duration: Kirigami.Units.shortDuration; easing.type: Easing.OutQuad }
-                    }
-
-                    property bool hovered: closeMouseArea.containsMouse
-                    property bool pressed: closeMouseArea.containsPress
-
-                    MouseArea {
-                        id: closeMouseArea
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.ArrowCursor
-                        onClicked: {
-                            tasks.cancelHighlightWindows();
-                            tasksModel.requestClose(root.submodelIndex);
-                        }
-                        PlasmaComponents3.ToolTip.text: i18nc("@info:tooltip Close this window", "Close window")
-                        PlasmaComponents3.ToolTip.visible: closeMouseArea.containsMouse
-                        PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
-                    }
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: Kirigami.Units.smallSpacing
-                        color: closeButton.pressed
-                            ? "#9E1B1B"
-                            : closeButton.hovered
-                                ? "#C42B1C"
-                                : "transparent"
-                        Behavior on color { ColorAnimation { duration: 150 } }
-                    }
-
-                    Kirigami.Icon {
-                        anchors.centerIn: parent
-                        width: Kirigami.Units.iconSizes.small
-                        height: Kirigami.Units.iconSizes.small
-                        source: "window-close"
-                        color: closeButton.hovered || closeButton.pressed
-                            ? "white"
-                            : Kirigami.Theme.textColor
-                    }
-                }
             }
         }
 
@@ -433,7 +479,7 @@ Item {
 
             Loader {
                 id: pipeWireLoader
-                anchors.fill: hoverHandler
+                anchors.fill: thumbnailArea
                 anchors.margins: 0
 
                 active: Plasmoid.configuration.showToolTips
@@ -451,13 +497,13 @@ Item {
                     && root.index !== -1
                 asynchronous: true
                 visible: active
-                anchors.centerIn: hoverHandler
+                anchors.centerIn: thumbnailArea
 
                 sourceComponent: ShaderEffect {
                     id: albumArtBackground
                     readonly property Image source: albumArtImage
 
-                    readonly property real scaleFactor: Math.max(hoverHandler.width / source.paintedWidth, hoverHandler.height / source.paintedHeight)
+                    readonly property real scaleFactor: Math.max(thumbnailArea.width / source.paintedWidth, thumbnailArea.height / source.paintedHeight)
                     width: Math.round(source.paintedWidth * scaleFactor)
                     height: Math.round(source.paintedHeight * scaleFactor)
                     layer.enabled: true
@@ -475,7 +521,7 @@ Item {
                 readonly property bool available: (status === Image.Ready || status === Image.Loading)
                     && (!(toolTipDelegate.isGroup || backend.applicationCategories(launcherUrl).includes("WebBrowser")) || root.titleIncludesTrack)
 
-                anchors.fill: hoverHandler
+                anchors.fill: thumbnailArea
                 anchors.margins: 1
                 sourceSize: Qt.size(parent.width, parent.height)
 
@@ -486,15 +532,10 @@ Item {
                 visible: available
             }
 
-            Loader {
-                id: hoverHandler
-                active: root.index !== -1
+            // The picture's area (clicks go to the card's cardMouseArea).
+            Item {
+                id: thumbnailArea
                 anchors.fill: parent
-                sourceComponent: ToolTipWindowMouseArea {
-                    rootTask: toolTipDelegate.parentTask
-                    modelIndex: root.submodelIndex
-                    winId: thumbnailSourceItem.winId
-                }
             }
         }
 

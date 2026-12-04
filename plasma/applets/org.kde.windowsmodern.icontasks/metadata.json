@@ -12,7 +12,7 @@
         ],
         "BugReportUrl": "https://github.com/Jeysef/KDE-Windows-Modern/issues",
         "Category": "Windows and Tasks",
-        "Description": "Windows 11-style icons-only task manager",
+        "Description": "Windows 10-style icons-only task manager",
         "EnabledByDefault": true,
         "Icon": "preferences-system-windows",
         "License": "GPL-2.0-or-later",

@@ -265,9 +265,8 @@
        height="32"
        width="8.0000181"
        id="rect4152"
-       style="color:#eff0f1;opacity:0.6;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:1.1547"
-       transform="matrix(0,-1,-1,0,0,0)"
-       class="ColorScheme-Background" />
+       style="color:#eff0f1;opacity:0.6;fill:#EEEEEE;fill-opacity:1;stroke:none;stroke-width:1.1547"
+       transform="matrix(0,-1,-1,0,0,0)" />
     <rect
        class="ColorScheme-Background"
        transform="matrix(0,-1,-1,0,0,0)"
@@ -282,9 +281,8 @@
      id="topleft"
      transform="translate(31,-904.36218)">
     <path
-       class="ColorScheme-Background"
        sodipodi:nodetypes="cccc"
-       style="opacity:0.6;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:2.66667"
+       style="opacity:0.6;fill:#EEEEEE;fill-opacity:1;stroke:none;stroke-width:2.66667"
        d="m 29,910.36218 c -8.863965,0 -16,7.13604 -16,16 h 16 z"
        id="rect4159"
        inkscape:connector-curvature="0" />
@@ -295,13 +293,12 @@
        id="path71" />
   </g>
   <rect
-     class="ColorScheme-Background"
      y="22"
      x="59.999954"
      height="12.000099"
      width="12.000099"
      id="center"
-     style="color:#eff0f1;opacity:0.6;fill:currentColor;fill-opacity:1;stroke:none;stroke-width:0.3750031" />
+     style="color:#eff0f1;opacity:0.6;fill:#EEEEEE;fill-opacity:1;stroke:none;stroke-width:0.3750031" />
   <rect
      style="fill:#ff00ff;fill-opacity:1;stroke:none;stroke-width:0.7070992"
      id="hint-top-margin"
