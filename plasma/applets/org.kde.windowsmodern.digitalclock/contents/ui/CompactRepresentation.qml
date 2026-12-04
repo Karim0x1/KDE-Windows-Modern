@@ -10,8 +10,6 @@ import QtQuick
 import QtQuick.Layouts
 
 import org.kde.plasma.plasmoid
-import org.kde.plasma.core as PlasmaCore
-import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.clock as PlasmaClock
 import org.kde.plasma.private.digitalclock as DigitalClockPrivate
 import org.kde.kirigami as Kirigami
@@ -32,17 +30,53 @@ MouseArea {
 
     readonly property real panelHeight: parent ? parent.height : height
 
+    // The panel insets applets from its edges; Windows 10's clock spans
+    // the taskbar's whole height. The applet container tells how far.
+    readonly property var containerMargins: {
+        for (let item = main.parent; item; item = item.parent) {
+            if (item.isAppletContainer) {
+                return item.getMargins;
+            }
+        }
+        return undefined;
+    }
+    readonly property real insetTop: containerMargins ? containerMargins("top", true) : 0
+    readonly property real insetBottom: containerMargins ? containerMargins("bottom", true) : 0
+    // The taskbar's height, and where it starts above this item.
+    readonly property real barHeight: panelHeight + insetTop + insetBottom
+
+    // Plasma marks an open applet with the theme's active-tab frame (a
+    // blue line); Windows 10 only keeps the clock lit (below).
+    readonly property Item appletWrapper: {
+        for (let item = main.parent; item; item = item.parent) {
+            if (item.expandedFeedback !== undefined) {
+                return item;
+            }
+        }
+        return null;
+    }
+    Binding {
+        target: main.appletWrapper ? main.appletWrapper.expandedFeedback : null
+        when: target !== null
+        property: "visible"
+        value: false
+    }
+
     // The panel sizes applets from their Layout hints; without them the
-    // clock got a square cell and a full-year date overflowed it.
-    implicitWidth: contentLayout.implicitWidth + 2 * Kirigami.Units.largeSpacing
+    // clock got a square cell and a full-year date overflowed it. As on
+    // Windows 10, 6 px either side of the widest line's ink (70 px for
+    // "04/12/2026").
+    implicitWidth: Math.max(timeLabel.inkWidth, dateLabel.visible ? dateLabel.inkWidth : 0,
+                            timeZoneLabel.visible ? timeZoneLabel.inkWidth : 0) + 12
     implicitHeight: panelHeight
     Layout.minimumWidth: implicitWidth
     Layout.preferredWidth: implicitWidth
 
-    // Font configured by the user or theme defaults.
+    // Font configured by the user, or the system font's family at the
+    // regular weight, as Windows 10 draws the clock.
     readonly property font baseFont: {
         if (Plasmoid.configuration.autoFontAndSize || Plasmoid.configuration.fontFamily.length === 0) {
-            return Kirigami.Theme.defaultFont;
+            return Qt.font({ family: Kirigami.Theme.defaultFont.family });
         } else {
             return Qt.font({
                 family: Plasmoid.configuration.fontFamily,
@@ -79,27 +113,23 @@ MouseArea {
 
     readonly property int lineCount: 1 + (showDate ? 1 : 0) + (showTimezone ? 1 : 0)
 
-    // Like the Windows taskbar clock, every line uses the normal UI font
-    // size (the time is not bigger than the date). The text only shrinks
-    // when the panel is too thin to stack the lines at that size.
+    // Windows 10's taskbar clock (measured at 100%): Segoe UI 12 px,
+    // regular, laid out on whole pixels; lines 19 px apart, centred on the
+    // taskbar (baselines on rows 15 and 34 of a 40 px taskbar). The text
+    // only shrinks when the panel is too thin to stack the lines.
     readonly property int linePixelSize: {
         const wanted = Plasmoid.configuration.autoFontAndSize
-            ? (baseFont.pixelSize > 0 ? baseFont.pixelSize : pointToPixel(baseFont.pointSize))
+            ? 12
             : pointToPixel(Plasmoid.configuration.fontSize);
-        const minMargin = 2;
-        const fits = Math.floor((panelHeight - 2 * minMargin) / lineCount / lineHeightFactor);
+        // The lines' ink (19/12 px apart, about 1.1 px of ink per px of
+        // font for the last line) must fit the taskbar with 1 px to spare.
+        const fits = Math.floor((barHeight - 2) / ((lineCount - 1) * 19 / 12 + 1.1));
         return Math.max(6, Math.min(wanted, fits));
     }
-    // Line height / pixel size of the font, measured once at a large size.
-    readonly property real lineHeightFactor: Math.max(1.1, probeMetrics.height / 100)
-
-    FontMetrics {
-        id: probeMetrics
-        font {
-            family: main.baseFont.family
-            pixelSize: 100
-        }
-    }
+    readonly property real lineSpacing: Math.round(linePixelSize * 19 / 12)
+    // Centred on the taskbar, not on this item.
+    readonly property real firstBaseline: Math.round(barHeight / 2 + linePixelSize * 4.5 / 12
+                                                     - (lineCount - 1) / 2 * lineSpacing) - insetTop
 
     function pointToPixel(pointSize: int): int {
         const pixelsPerInch = Screen.pixelDensity * 25.4;
@@ -130,81 +160,98 @@ MouseArea {
         }
     }
 
+    // Windows 10 closes the flyout on any click outside it. Plasma closes
+    // it only when another window takes focus, and the panel never does:
+    // while the flyout is open, presses anywhere on our panel (other than
+    // on the clock, which toggles it) close it, and go on to whatever is
+    // under them.
+    readonly property var panelWindow: Window.window
+    MouseArea {
+        parent: main.panelWindow ? main.panelWindow.contentItem : main
+        anchors.fill: parent
+        z: 1000000
+        enabled: main.plasmoidItem.expanded
+        visible: enabled
+        acceptedButtons: Qt.AllButtons
+        onPressed: mouse => {
+            if (!main.contains(mapToItem(main, mouse.x, mouse.y))) {
+                main.plasmoidItem.expanded = false;
+            }
+            mouse.accepted = false;
+        }
+    }
+
     PlasmaClock.Clock {
         id: clock
         timeZone: Plasmoid.configuration.lastSelectedTimezone
         trackSeconds: Plasmoid.configuration.showSeconds === 2 // Always
     }
 
-    ColumnLayout {
-        id: contentLayout
-        anchors.centerIn: parent
-        width: parent.width
-        spacing: 0
+    // Windows 10's taskbar light, over the taskbar's colour: hovered, and
+    // while the flyout is open (#272727 on #101010 dark, #F5F5F5 on
+    // #EEEEEE light).
+    Rectangle {
+        anchors.fill: parent
+        anchors.topMargin: -main.insetTop
+        anchors.bottomMargin: -main.insetBottom
+        readonly property bool isDark: {
+            const bg = Kirigami.Theme.backgroundColor;
+            return (bg.r * 0.299 + bg.g * 0.587 + bg.b * 0.114) < 0.5;
+        }
+        color: isDark ? Qt.rgba(1, 1, 1, 0.098) : Qt.rgba(1, 1, 1, 0.41)
+        visible: main.containsMouse || main.plasmoidItem.expanded || main.activeFocus
+    }
 
-        PlasmaComponents.Label {
-            id: timeLabel
+    // One line of the clock, placed by its baseline.
+    component ClockLine: Text {
+        id: line
+        required property int lineIndex
+        readonly property real inkWidth: Math.ceil(inkMetrics.tightBoundingRect.width)
 
-            Layout.fillWidth: true
-
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            textFormat: Text.PlainText
-
-            text: Qt.locale().toString(clock.dateTime, Plasmoid.configuration.showSeconds === 2 ? root.timeFormatWithSeconds : root.timeFormat)
-
-            font {
-                family: main.baseFont.family
-                weight: main.baseFont.weight
-                italic: main.baseFont.italic
-                styleName: main.baseFont.styleName
-                pixelSize: main.linePixelSize
-                features: { "tnum": 1 }
-            }
+        width: main.width
+        y: main.firstBaseline + lineIndex * main.lineSpacing - baselineOffset
+        horizontalAlignment: Text.AlignHCenter
+        textFormat: Text.PlainText
+        color: Kirigami.Theme.textColor
+        // Rasterised by FreeType at the screen's own pixel size, fully
+        // hinted as on Windows: sharp at any scale. Curve and distance-field
+        // rendering are never pixel-snapped (soft). Plasma's text is
+        // greyscale, like Windows 10's shell, by fontconfig
+        // (scripts/install-fonts.sh), not here.
+        renderType: Text.NativeRendering
+        font {
+            family: main.baseFont.family
+            weight: main.baseFont.weight
+            italic: main.baseFont.italic
+            styleName: main.baseFont.styleName
+            pixelSize: main.linePixelSize
+            hintingPreference: Font.PreferFullHinting
         }
 
-        PlasmaComponents.Label {
-            id: dateLabel
-
-            visible: main.showDate
-            Layout.fillWidth: true
-
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            textFormat: Text.PlainText
-
-            text: main.dateFormatter(clock.dateTime)
-
-            font {
-                family: main.baseFont.family
-                weight: main.baseFont.weight
-                italic: main.baseFont.italic
-                styleName: main.baseFont.styleName
-                pixelSize: main.linePixelSize
-                features: { "tnum": 1 }
-            }
+        TextMetrics {
+            id: inkMetrics
+            font: line.font
+            text: line.text
         }
+    }
 
-        PlasmaComponents.Label {
-            id: timeZoneLabel
+    ClockLine {
+        id: timeLabel
+        lineIndex: 0
+        text: Qt.locale().toString(clock.dateTime, Plasmoid.configuration.showSeconds === 2 ? root.timeFormatWithSeconds : root.timeFormat)
+    }
 
-            visible: main.showTimezone
-            Layout.fillWidth: true
+    ClockLine {
+        id: dateLabel
+        visible: main.showDate
+        lineIndex: 1
+        text: main.dateFormatter(clock.dateTime)
+    }
 
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            textFormat: Text.PlainText
-
-            text: main.timezoneString
-
-            font {
-                family: main.baseFont.family
-                weight: main.baseFont.weight
-                italic: main.baseFont.italic
-                styleName: main.baseFont.styleName
-                pixelSize: main.linePixelSize
-                features: { "tnum": 1 }
-            }
-        }
+    ClockLine {
+        id: timeZoneLabel
+        visible: main.showTimezone
+        lineIndex: main.showDate ? 2 : 1
+        text: main.timezoneString
     }
 }

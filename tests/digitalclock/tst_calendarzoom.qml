@@ -20,7 +20,8 @@ Item {
 
     CalendarView {
         id: view
-        width: 320
+        width: 360
+        height: 495
         focus: true
     }
 
@@ -49,9 +50,8 @@ Item {
             return true;
         }
 
-        // The only bold text in the calendar.
         function headerTitle() {
-            return findAll(view, it => it.contentWidth !== undefined && it.font !== undefined && it.font.bold)[0];
+            return findAll(view, it => it.objectName === "calendarTitle")[0];
         }
 
         function navButton(up) {
@@ -68,7 +68,7 @@ Item {
         }
 
         function days() {
-            return findAll(view, it => it.dayData !== undefined && shown(it));
+            return findAll(view, it => it.modelData !== undefined && it.modelData.isCurrentMonth !== undefined && shown(it));
         }
 
         // Waits until the zoom transition has finished.
@@ -77,6 +77,8 @@ Item {
             compare(levels.length, 3);
             tryVerify(() => levels.every(l => l.opacity === (l.active ? 1 : 0)
                                               && l.scale === (l.active ? 1 : (view.zoom > l.level ? 0.9 : 1.1))));
+            // ...and the grid has slid to its new page.
+            tryVerify(() => !view.sliding);
         }
 
         function clickHeader() {
@@ -119,24 +121,22 @@ Item {
             compare(months.filter(t => t.modelData.isCurrent).map(t => t.modelData.text),
                     [Qt.locale().standaloneMonthName(10, Locale.ShortFormat)]);
             compare(months.filter(t => t.modelData.isDimmed).length, 4);
-            // Each January is captioned with its year, like Windows.
-            compare(months.map(t => t.modelData.caption).filter(c => c), ["2026", "2027"]);
-            compare(labels("2027").length, 1);
             compare(String(headerTitle().color), titleColor);
             compare(view.height, monthHeight, "zooming out must not resize the calendar");
 
             clickHeader();
             compare(view.zoom, CalendarView.Zoom.Decade);
-            compare(headerTitle().text, "2020 – 2029");
+            compare(headerTitle().text, "2020 - 2029");
             const years = tiles();
-            compare(years.map(t => t.modelData.text)[0], "2017");
-            compare(years.map(t => t.modelData.text)[15], "2032");
+            // As on Windows 10: two years before the decade, four after it.
+            compare(years.map(t => t.modelData.text)[0], "2018");
+            compare(years.map(t => t.modelData.text)[15], "2033");
             compare(years.filter(t => t.modelData.isCurrent).map(t => t.modelData.text), ["2026"]);
             compare(years.filter(t => t.modelData.isDimmed).map(t => t.modelData.text),
-                    ["2017", "2018", "2019", "2030", "2031", "2032"]);
+                    ["2018", "2019", "2030", "2031", "2032", "2033"]);
 
-            // The decade view is the last level: the header is greyed and does nothing.
-            verify(String(headerTitle().color) !== titleColor, "title should be greyed");
+            // The decade view is the last level: the title does nothing.
+            compare(String(headerTitle().color), titleColor);
             clickHeader();
             compare(view.zoom, CalendarView.Zoom.Decade);
             compare(view.height, monthHeight);
@@ -187,10 +187,10 @@ Item {
 
             clickHeader();
             wheel(1);
-            compare(headerTitle().text, "2030 – 2039");
+            compare(headerTitle().text, "2030 - 2039");
             wheel(-1);
             wheel(-1);
-            compare(headerTitle().text, "2010 – 2019");
+            compare(headerTitle().text, "2010 - 2019");
             compare(view.zoom, CalendarView.Zoom.Decade);
         }
 
@@ -207,7 +207,7 @@ Item {
 
             clickHeader();
             mouseClick(navButton(true));
-            compare(headerTitle().text, "2010 – 2019");
+            compare(headerTitle().text, "2010 - 2019");
         }
 
         function test_dimmedYearOpensIt() {
@@ -224,10 +224,14 @@ Item {
             clickHeader();
             clickHeader();
             wheel(1);
-            compare(headerTitle().text, "2030 – 2039");
+            compare(headerTitle().text, "2030 - 2039");
+            // Back to this month as the flyout closes, without sliding,
+            // so it opens on it straight away.
             root.expanded = false;
-            compare(view.zoom, CalendarView.Zoom.Decade);
+            compare(view.zoom, CalendarView.Zoom.Month);
+            verify(!view.sliding);
             root.expanded = true;
+            verify(!view.sliding);
             settle();
             compare(view.zoom, CalendarView.Zoom.Month);
             compare(view.displayedYear, 2026);

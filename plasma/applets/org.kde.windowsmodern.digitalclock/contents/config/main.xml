@@ -11,7 +11,7 @@
       <default>false</default>
     </entry>
     <entry name="showSeconds" type="Enum">
-      <label>How seconds should be shown in the clock.</label>
+      <label>Seconds on the taskbar: Never or Always (ToolTip is kept for old settings and reads as Never).</label>
       <choices>
         <choice name="Never" />
         <choice name="ToolTip" />
@@ -39,10 +39,6 @@
       <label>Font family. e.g "arial". The system font is used if this is not set.</label>
       <default>Segoe UI</default>
     </entry>
-    <entry name="boldText" type="Bool">
-      <label>Sets the font to bold.</label>
-      <default>false</default>
-    </entry>
     <entry name="italicText" type="Bool">
       <label>Sets the font to italic.</label>
       <default>false</default>
@@ -56,11 +52,8 @@
       <default>Regular</default>
     </entry>
     <entry name="fontSize" type="Int">
-      <label>Sets font size.</label>
-      <default>10</default>
-    </entry>
-    <entry name="timeFormat" type="string">
-      <default>default</default>
+      <label>Font size in points, when the text is set by hand (Windows 10: 9, 12 px at 100%).</label>
+      <default>9</default>
     </entry>
     <entry name="selectedTimeZones" type="StringList">
       <label>A list of the configured time zones. Format is "Europe/London". Special entry "Local" indicates system time zone.</label>
@@ -69,10 +62,6 @@
     <entry name="lastSelectedTimezone" type="String">
       <label>When multiple time zones are configured, this is the one shown on widget restore. Typically the system's current time zone.</label>
       <default>Local</default>
-    </entry>
-    <entry name="wheelChangesTimezone" type="Bool">
-      <label>Whether the mouse wheel switches between the time zones configured in selectedTimeZones.</label>
-      <default>false</default>
     </entry>
     <entry name="displayTimezoneFormat" type="Enum">
       <label>Whether the time zone is displayed as a code i.e. "GMT", full text i.e. "London" or UTC offset "+1".</label>
@@ -83,10 +72,6 @@
       </choices>
       <default>0</default>
     </entry>
-    <entry name="showWeekNumbers" type="Bool">
-      <label>Whether the calendar should show week numbers.</label>
-      <default>false</default>
-    </entry>
     <entry name="use24hFormat" type="UInt">
       <label>Force the clock to use 12/24 hour time, instead of following the user locale.</label>
       <default>1</default>
@@ -94,29 +79,6 @@
     <entry name="firstDayOfWeek" type="Int">
       <label>Force the calendar to use a specific week day as first day of a week. -1 means follow user locale, 0 is Sunday, 1 is Monday, etc.</label>
       <default>-1</default>
-    </entry>
-    <entry name="enabledCalendarPlugins" type="StringList">
-      <label>A list of plugins where additional calendar event data can be sourced.</label>
-      <!-- Public holidays of your region (from your locale) out of the box. -->
-      <default>holidaysevents</default>
-    </entry>
-    <entry name="pin" type="Bool">
-      <label>Whether the popup should remain open when another window is activated</label>
-      <default>false</default>
-    </entry>
-    <entry name="dateDisplayFormat" type="Enum">
-      <label>Whether the date should be shown below or beside the time</label>
-      <choices name="Settings::dateDisplayFormat">
-        <choice name="Adaptive" />
-        <choice name="BesideTime" />
-        <choice name="BelowTime" />
-      </choices>
-      <default>2</default>
-    </entry>
-    <!-- Windows Modern custom keys -->
-    <entry name="expandedWidth" type="Int">
-      <label>Width of the expanded clock popup in pixels.</label>
-      <default>320</default>
     </entry>
   </group>
 </kcfg>

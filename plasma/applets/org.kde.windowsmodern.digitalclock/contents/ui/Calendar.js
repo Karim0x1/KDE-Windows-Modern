@@ -9,13 +9,13 @@ function daysInMonth(year, month) {
     return new Date(year, month + 1, 0).getDate();
 }
 
-function isoWeekNumber(date) {
-    // ISO-8601 week number for a given date.
-    const tmp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-    const dayNum = tmp.getUTCDay() || 7;
-    tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
-    const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
-    return Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+function gridStart(year, month, firstDayOfWeek) {
+    // The first day shown in a month's 6-week grid.
+    let daysFromPreviousMonth = new Date(year, month, 1).getDay() - firstDayOfWeek;
+    if (daysFromPreviousMonth < 0) {
+        daysFromPreviousMonth += 7;
+    }
+    return new Date(year, month, 1 - daysFromPreviousMonth);
 }
 
 function generateMonthGrid(year, month, today, selectedDate, firstDayOfWeek) {
@@ -67,8 +67,8 @@ function generateMonthGrid(year, month, today, selectedDate, firstDayOfWeek) {
 
 function generateYearGrid(year, today, monthNames) {
     // The year view's 16 tiles: the 12 months of the year, then the first
-    // four months of the next year (dimmed). monthNames holds 12 names.
-    // Each January is captioned with its year.
+    // four months of the next year (dimmed), as on Windows 10. monthNames
+    // holds 12 names.
     const result = [];
     for (let i = 0; i < 16; i++) {
         const tileYear = year + Math.floor(i / 12);
@@ -77,7 +77,6 @@ function generateYearGrid(year, today, monthNames) {
             year: tileYear,
             month: month,
             text: monthNames[month],
-            caption: month === 0 ? String(tileYear) : "",
             isCurrent: tileYear === today.getFullYear() && month === today.getMonth(),
             isDimmed: tileYear !== year,
         });
@@ -86,12 +85,12 @@ function generateYearGrid(year, today, monthNames) {
 }
 
 function generateDecadeGrid(year, today) {
-    // The decade view's 16 tiles: the decade containing year, with the
-    // three years before and after it (dimmed).
+    // The decade view's 16 tiles, as on Windows 10: the decade containing
+    // year, the two years before it and the four after it (dimmed).
     const decadeStart = Math.floor(year / 10) * 10;
     const result = [];
     for (let i = 0; i < 16; i++) {
-        const tileYear = decadeStart - 3 + i;
+        const tileYear = decadeStart - 2 + i;
         result.push({
             year: tileYear,
             text: String(tileYear),

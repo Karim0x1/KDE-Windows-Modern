@@ -13,7 +13,7 @@
         ],
         "BugReportUrl": "https://github.com/Jeysef/KDE-Windows-Modern/issues",
         "Category": "Windows and Tasks",
-        "Description": "Windows 11 style show-desktop sliver. Minimizes all windows on click.",
+        "Description": "Windows 10 Show desktop button at the end of the taskbar: minimizes every window, and a second click restores them.",
         "EnabledByDefault": true,
         "FormFactors": [
             "desktop"

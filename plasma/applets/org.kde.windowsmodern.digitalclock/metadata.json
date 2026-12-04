@@ -9,7 +9,7 @@
         ],
         "BugReportUrl": "https://github.com/Jeysef/KDE-Windows-Modern/issues",
         "Category": "Date and Time",
-        "Description": "Windows 11 style digital clock with calendar popup for Plasma 6.",
+        "Description": "Windows 10 taskbar clock with its date and calendar flyout, for Plasma 6.",
         "EnabledByDefault": true,
         "FormFactors": [
             "desktop"

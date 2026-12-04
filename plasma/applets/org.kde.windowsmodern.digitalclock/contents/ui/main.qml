@@ -23,7 +23,8 @@ PlasmoidItem {
 
     Plasmoid.backgroundHints: PlasmaCore.Types.ShadowBackground | PlasmaCore.Types.ConfigurableBackground
 
-    toolTipMainText: i18n("Clock")
+    // As on Windows 10, hovering the clock shows the long date.
+    toolTipMainText: Qt.formatDate(currentTime, Qt.locale(), Locale.LongFormat)
     toolTipSubText: ""
 
     readonly property string currentTimeZone: currentClock.timeZone
@@ -41,7 +42,7 @@ PlasmoidItem {
         id: currentClock
         timeZone: Plasmoid.configuration.lastSelectedTimezone
         // Second-by-second only while seconds are on screen: the flyout's
-        // large clock shows them (it showed :00 with minute updates).
+        // big clock shows them (it showed :00 with minute updates).
         trackSeconds: root.expanded || Plasmoid.configuration.showSeconds === 2
     }
 
@@ -165,7 +166,8 @@ PlasmoidItem {
     fullRepresentation: fullRep
 
     activationTogglesExpanded: true
-    hideOnWindowDeactivate: !Plasmoid.configuration.pin
+    // Closes when focus goes elsewhere; there is no pin, as on Windows 10.
+    hideOnWindowDeactivate: true
 
     Connections {
         target: Plasmoid.configuration

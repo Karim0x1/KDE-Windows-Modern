@@ -14,6 +14,8 @@
 #                   picked your own fixed-width font.
 #    Smoothing      Greyscale text, as Windows 11's UI (no sub-pixel colour
 #                   fringes), unless you chose a sub-pixel layout.
+#                   Plasma's shell is greyscale either way, as Windows
+#                   10's shell.
 #
 #  Previous settings are backed up; ./uninstall.sh fonts restores them.
 # ───────────────────────────────────────────────────────────────────
@@ -163,5 +165,29 @@ EOF
 else
     step "Text smoothing: keeping your sub-pixel setting ($subpixel)"
 fi
+
+# ── Shell text: greyscale, sharp, as Windows 10's shell draws it ──
+# Windows 10 draws its shell (taskbar, Start, flyouts) in greyscale even
+# when apps use ClearType. Plasma's own text then stays sharp: applets use
+# native (FreeType, hinted) rendering, and only the colour fringes go.
+# For plasmashell only, whatever you chose for apps: a target="font" edit
+# runs after every target="pattern" one, so it wins over KDE's own
+# fonts.conf (read after this file). Applies when plasmashell restarts.
+SHELL_FC="$HOME/.config/fontconfig/conf.d/21-windows-modern-shell-greyscale.conf"
+ensure_dir "$(dirname "$SHELL_FC")"
+cat > "$SHELL_FC" <<'EOF'
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<!-- Windows Modern: Plasma's shell text in greyscale, like Windows 10's
+     shell; apps keep your setting. ./uninstall.sh fonts removes this file. -->
+<fontconfig>
+  <match target="font">
+    <test name="prgname" target="pattern"><string>plasmashell</string></test>
+    <edit name="rgba" mode="assign"><const>none</const></edit>
+    <edit name="lcdfilter" mode="assign"><const>lcdnone</const></edit>
+  </match>
+</fontconfig>
+EOF
+step "Shell text: greyscale"
 
 info "Fonts set up."

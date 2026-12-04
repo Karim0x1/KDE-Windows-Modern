@@ -26,28 +26,22 @@ KCMUtils.SimpleKCM {
     property alias cfg_autoFontAndSize: autoFontAndSizeRadioButton.checked
 
     property alias cfg_fontFamily: fontDialog.fontChosen.family
-    property alias cfg_boldText: fontDialog.fontChosen.bold
     property alias cfg_italicText: fontDialog.fontChosen.italic
     property alias cfg_fontWeight: fontDialog.fontChosen.weight
     property alias cfg_fontStyleName: fontDialog.fontChosen.styleName
     property alias cfg_fontSize: fontDialog.fontChosen.pointSize
 
-    property string cfg_timeFormat: ""
     property alias cfg_showLocalTimezone: showLocalTimeZone.checked
     property alias cfg_displayTimezoneFormat: displayTimeZoneFormat.currentIndex
-    property alias cfg_showSeconds: showSecondsComboBox.currentIndex
+    property int cfg_showSeconds
 
     property alias cfg_showDate: showDate.checked
     property string cfg_dateFormat: "shortDate"
     property alias cfg_customDateFormat: customDateFormat.text
     property alias cfg_use24hFormat: use24hFormat.currentIndex
-    property alias cfg_dateDisplayFormat: dateDisplayFormat.currentIndex
 
-    property alias cfg_expandedWidth: expandedWidthSpinBox.value
 
-    property real comboBoxWidth: Math.max(dateDisplayFormat.implicitWidth,
-                                          showSecondsComboBox.implicitWidth,
-                                          displayTimeZoneFormat.implicitWidth,
+    property real comboBoxWidth: Math.max(displayTimeZoneFormat.implicitWidth,
                                           use24hFormat.implicitWidth,
                                           dateFormat.implicitWidth)
 
@@ -57,22 +51,10 @@ KCMUtils.SimpleKCM {
             Kirigami.FormData.label: i18n("Information:")
             spacing: Kirigami.Units.smallSpacing
 
+            // The date is always under the time, as on Windows 10.
             QQC2.CheckBox {
                 id: showDate
                 text: i18n("Show date")
-            }
-
-            QQC2.ComboBox {
-                id: dateDisplayFormat
-                enabled: showDate.checked
-                visible: Plasmoid.formFactor !== PlasmaCore.Types.Vertical
-                Layout.preferredWidth: appearancePage.comboBoxWidth
-                model: [
-                    i18n("Adaptive location"),
-                    i18n("Always beside time"),
-                    i18n("Always below time"),
-                ]
-                onActivated: appearancePage.cfg_dateDisplayFormat = currentIndex
             }
         }
 
@@ -80,16 +62,14 @@ KCMUtils.SimpleKCM {
             Kirigami.FormData.isSection: true
         }
 
-        QQC2.ComboBox {
-            id: showSecondsComboBox
-            Layout.preferredWidth: appearancePage.comboBoxWidth
+        // Windows 10's tooltip shows only the date: seconds are on the
+        // taskbar or nowhere ("ToolTip", 1, reads as Never).
+        QQC2.CheckBox {
+            id: showSecondsCheckBox
             Kirigami.FormData.label: i18n("Show seconds:")
-            model: [
-                i18nc("@option:check", "Never"),
-                i18nc("@option:check", "Only in the tooltip"),
-                i18n("Always"),
-            ]
-            onActivated: appearancePage.cfg_showSeconds = currentIndex;
+            text: i18nc("@option:check", "On the taskbar")
+            checked: appearancePage.cfg_showSeconds === 2
+            onToggled: appearancePage.cfg_showSeconds = checked ? 2 : 0
         }
 
         Item {
@@ -259,28 +239,6 @@ KCMUtils.SimpleKCM {
             Kirigami.FormData.isSection: true
         }
 
-        RowLayout {
-            Kirigami.FormData.label: i18nc("@label:spinbox", "Popup width:")
-            spacing: Kirigami.Units.smallSpacing
-
-            QQC2.SpinBox {
-                id: expandedWidthSpinBox
-                from: 200
-                to: 800
-                stepSize: 10
-                textFromValue: function(value, locale) {
-                    return value + " px";
-                }
-                valueFromText: function(text, locale) {
-                    return parseInt(text) || 200;
-                }
-            }
-        }
-
-        Item {
-            Kirigami.FormData.isSection: true
-        }
-
         QQC2.ButtonGroup {
             buttons: [autoFontAndSizeRadioButton, manualFontAndSizeRadioButton]
         }
@@ -296,7 +254,7 @@ KCMUtils.SimpleKCM {
             }
 
             QQC2.Label {
-                text: i18nc("@label", "Text will follow the system font and expand to fill the available space.")
+                text: i18nc("@label", "The system font's family at Windows 10's size (12 px at 100%).")
                 Layout.leftMargin: autoFontAndSizeRadioButton.indicator.width + autoFontAndSizeRadioButton.spacing
                 textFormat: Text.PlainText
                 Layout.fillWidth: true

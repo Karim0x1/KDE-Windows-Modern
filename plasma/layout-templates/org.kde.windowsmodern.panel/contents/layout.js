@@ -79,7 +79,8 @@ var tray = panel.addWidget(pick("org.kde.windowsmodern.systemtray", "org.kde.pla
 //    autoFontAndSize = true lets the clock follow the system font.
 //    use24hFormat = 1 lets the clock follow the user's locale/region
 //    defaults instead of forcing 12- or 24-hour time.
-//    dateDisplayFormat = 2 forces the date below the time (BelowTime).
+//    dateDisplayFormat = 2 puts the upstream clock's date below the time
+//    (BelowTime); ours always does, as Windows 10.
 var clock = panel.addWidget(pick("org.kde.windowsmodern.digitalclock", "org.kde.plasma.digitalclock"));
 clock.currentConfigGroup = new Array("Appearance");
 clock.writeConfig("autoFontAndSize", "true");
@@ -87,12 +88,11 @@ clock.writeConfig("showDate", "true");
 clock.writeConfig("dateDisplayFormat", "2");
 clock.writeConfig("showSeconds", "0");
 clock.writeConfig("use24hFormat", "1");
-clock.writeConfig("expandedWidth", "320");
 
-// 7. Show Desktop — custom Win11-style thin sliver, or fall back to stock.
+// 7. Show Desktop — Windows 10's 5 px button (minimize all), or fall back to stock.
 var peek = panel.addWidget(pick("org.kde.windowsmodern.showdesktop", "org.kde.plasma.showdesktop"));
 peek.currentConfigGroup = new Array("General");
-peek.writeConfig("size", "6");
+peek.writeConfig("size", "5");
 
 // No .index assignments: addWidget order is the panel order, and setting
 // index afterwards swapped the clock and Show desktop (Plasma 6.8).

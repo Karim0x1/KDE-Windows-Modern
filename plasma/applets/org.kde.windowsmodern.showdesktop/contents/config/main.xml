@@ -7,12 +7,8 @@
 
   <group name="General">
     <entry name="size" type="int">
-      <label>Width of the sliver in pixels.</label>
-      <default>6</default>
-    </entry>
-    <entry name="edgeColor" type="string">
-      <label>Color of the hover line. Empty = theme text color at 50% alpha.</label>
-      <default></default>
+      <label>Width of the button in pixels: its 1 px line and the area beside it (Windows 10: 5).</label>
+      <default>5</default>
     </entry>
   </group>
 </kcfg>

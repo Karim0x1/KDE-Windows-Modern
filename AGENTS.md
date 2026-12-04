@@ -115,6 +115,12 @@ loads. Verify in the live session:
 - **`dnf autoremove` removes the user's own leftovers** (wine, mercurial,
   f44-backgrounds…): never run it after installing build deps; the dolphin
   build's `-devel` packages are meant to stay.
+- **Soft text comes from the render type**: `Text.CurveRendering` and
+  `Text.QtRendering` are never pixel-snapped, so small text looks blurred.
+  Use `Text.NativeRendering` with `Font.PreferFullHinting` (sharp at any
+  scale). Colour fringes on native text are fontconfig's sub-pixel
+  setting; plasmashell's is made greyscale by `install-fonts.sh`, not by
+  per-applet tricks (no shaders, no layers).
 - **Headless renders use the software scene graph**: shader effects
   (`MultiEffect`) draw nothing there. Render inside the Wayland session to
   see the GPU path, and give shader-only visuals a software fallback.

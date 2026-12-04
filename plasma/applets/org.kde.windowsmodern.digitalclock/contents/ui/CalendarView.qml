@@ -1,5 +1,6 @@
 /*
     SPDX-FileCopyrightText: 2026 Jeysef
+    SPDX-FileCopyrightText: 2026 Windows Modern contributors
 
     SPDX-License-Identifier: GPL-2.0-or-later
 */
@@ -7,21 +8,23 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Layouts
 
 import org.kde.plasma.plasmoid
-import org.kde.plasma.components as PlasmaComponents
-import org.kde.plasma.workspace.calendar as PlasmaCalendar
 import org.kde.kirigami as Kirigami
 
 import "Calendar.js" as Calendar
 
-ColumnLayout {
+// Windows 10's calendar, under the flyout's header: the month title with
+// its two paging chevrons, then the month, year or decade grid. Every
+// position is the flyout's own (x from its left edge, y from its top),
+// measured in a Windows 10 VM at 100%; ExpandedRepresentation.qml places
+// this item over the whole flyout.
+Item {
     id: calendarView
 
-    Win11Palette { id: palette }
+    Win10Palette { id: win10 }
 
-    // Zoom levels: clicking the header zooms out, picking a tile zooms in.
+    // Zoom levels: clicking the title zooms out, picking a tile zooms in.
     enum Zoom { Month, Year, Decade }
 
     // The applet root (main.qml): the clock and the popup's expanded state.
@@ -40,53 +43,43 @@ ColumnLayout {
         ? Plasmoid.configuration.firstDayOfWeek
         : Qt.locale().firstDayOfWeek
 
-    readonly property bool showWeekNumbers: Plasmoid.configuration.showWeekNumbers
+    // ── Measured layout ──
+    // Title: Segoe UI 15 px, 24 px from the left, its baseline on row 144.
+    readonly property int titleBaseline: 144
+    // Chevrons: 16 x 9 px glyphs at x 268 and 316, rows 133-141.
+    readonly property int chevronTop: 133
+    // Month: 7 x 6 cells of 46 x 40 px, 2 px apart, from (13, 197); the
+    // day names (12 px) have their baseline on row 182, the days (15 px)
+    // 24 px below their cell's top.
+    readonly property int cellLeft: 13
+    readonly property int dayTop: 197
+    readonly property int dayWidth: 46
+    readonly property int dayHeight: 40
+    readonly property int dayNameBaseline: 182
+    readonly property int dayBaseline: 24
+    // Year and decade: 4 x 4 tiles of 82 x 70 px, 2 px apart, from
+    // (13, 160); text (15 px) 41 px below a tile's top.
+    readonly property int tileTop: 160
+    readonly property int tileWidth: 82
+    readonly property int tileHeight: 70
+    readonly property int tileBaseline: 41
+    readonly property int gap: 2
+    readonly property int rowStep: dayHeight + gap
+    readonly property int tileStep: tileHeight + gap
 
-    readonly property PlasmaCalendar.EventPluginsManager eventPluginsManager: PlasmaCalendar.EventPluginsManager {
-        enabledPlugins: Plasmoid.configuration.enabledCalendarPlugins
-    }
-
-    readonly property PlasmaCalendar.Calendar calendarBackend: PlasmaCalendar.Calendar {
-        days: 7
-        weeks: 6
-        firstDayOfWeek: calendarView.firstDayOfWeek
-        today: calendarView.today
-        displayedDate: new Date(calendarView.displayedYear, calendarView.displayedMonth, 1)
-
-        Component.onCompleted: {
-            calendarBackend.daysModel.setPluginsManager(calendarView.eventPluginsManager);
-        }
-    }
-
-    // Plugins (holidays, your calendars) deliver events asynchronously; the
-    // day model announces each batch. Bindings that read events depend on
-    // this counter so they refresh when events arrive.
-    property int eventsRevision: 0
-    Connections {
-        target: calendarView.calendarBackend.daysModel
-        function onAgendaUpdated() { calendarView.eventsRevision++; }
-    }
-
-    // Events of the picked day, for the agenda under the calendar.
-    readonly property var selectedDayEvents: {
-        calendarView.eventsRevision;
-        const model = calendarView.calendarBackend.daysModel;
-        return model ? model.eventsForDate(calendarView.selectedDate) : [];
-    }
-
-    // First date shown in the 6-week grid.
-    readonly property date gridStartDate: {
-        const firstDayOfMonth = new Date(calendarView.displayedYear, calendarView.displayedMonth, 1);
-        const startDayOfWeek = firstDayOfMonth.getDay();
-        let daysFromPreviousMonth = startDayOfWeek - calendarView.firstDayOfWeek;
-        if (daysFromPreviousMonth < 0) {
-            daysFromPreviousMonth += 7;
-        }
-        return new Date(calendarView.displayedYear, calendarView.displayedMonth, 1 - daysFromPreviousMonth);
-    }
-
-    spacing: Kirigami.Units.smallSpacing
     focus: true
+
+    // Back to today without sliding there.
+    function showTodayAtOnce() {
+        const pagers = [monthPager, yearPager, decadePager];
+        for (const pager of pagers) {
+            pager.jump = true;
+        }
+        resetToToday();
+        for (const pager of pagers) {
+            pager.sync();
+        }
+    }
 
     function resetToToday() {
         selectDate(today);
@@ -99,26 +92,10 @@ ColumnLayout {
         selectedDate = date;
     }
 
-    function previousMonth() {
-        let newMonth = calendarView.displayedMonth - 1;
-        let newYear = calendarView.displayedYear;
-        if (newMonth < 0) {
-            newMonth = 11;
-            newYear--;
-        }
-        calendarView.displayedMonth = newMonth;
-        calendarView.displayedYear = newYear;
-    }
-
-    function nextMonth() {
-        let newMonth = calendarView.displayedMonth + 1;
-        let newYear = calendarView.displayedYear;
-        if (newMonth > 11) {
-            newMonth = 0;
-            newYear++;
-        }
-        calendarView.displayedMonth = newMonth;
-        calendarView.displayedYear = newYear;
+    function shiftMonth(step) {
+        const d = new Date(displayedYear, displayedMonth + step, 1);
+        displayedYear = d.getFullYear();
+        displayedMonth = d.getMonth();
     }
 
     // The chevrons, Page Up/Down and the wheel page by month, year or
@@ -126,19 +103,13 @@ ColumnLayout {
     function page(step) {
         switch (zoom) {
         case CalendarView.Zoom.Month:
-            if (step < 0) {
-                previousMonth();
-            } else {
-                nextMonth();
-            }
+            shiftMonth(step);
             break;
         case CalendarView.Zoom.Year:
             displayedYear += step;
-            yearGrid.crossfade();
             break;
         case CalendarView.Zoom.Decade:
             displayedYear += 10 * step;
-            decadeGrid.crossfade();
             break;
         }
     }
@@ -152,15 +123,15 @@ ColumnLayout {
     // Like Windows, the flyout always opens on today's month.
     Connections {
         target: calendarView.applet
+        // Each time it opens, the flyout shows this month, straight away
+        // (set on closing too, so it is ready before it shows).
         function onExpandedChanged() {
-            if (calendarView.applet.expanded) {
-                calendarView.resetToToday();
-            }
+            calendarView.showTodayAtOnce();
         }
     }
 
-    onDisplayedMonthChanged: calendarGrid.crossfade()
-    onDisplayedYearChanged: calendarGrid.crossfade()
+    // True while a grid slides to its next page (tests wait for it).
+    readonly property bool sliding: monthPager.sliding || yearPager.sliding || decadePager.sliding
 
     Keys.onPressed: event => {
         if (event.key === Qt.Key_PageUp || event.key === Qt.Key_PageDown) {
@@ -168,37 +139,148 @@ ColumnLayout {
             event.accepted = true;
             return;
         }
-        // The arrow keys move the selected day, so only the month view uses them.
-        if (calendarView.zoom !== CalendarView.Zoom.Month && event.key !== Qt.Key_Home) {
-            return;
-        }
-        const d = new Date(calendarView.selectedDate);
-        switch (event.key) {
-        case Qt.Key_Left:
-            d.setDate(d.getDate() - 1);
-            calendarView.selectDate(d);
-            event.accepted = true;
-            break;
-        case Qt.Key_Right:
-            d.setDate(d.getDate() + 1);
-            calendarView.selectDate(d);
-            event.accepted = true;
-            break;
-        case Qt.Key_Up:
-            d.setDate(d.getDate() - 7);
-            calendarView.selectDate(d);
-            event.accepted = true;
-            break;
-        case Qt.Key_Down:
-            d.setDate(d.getDate() + 7);
-            calendarView.selectDate(d);
-            event.accepted = true;
-            break;
-        case Qt.Key_Home:
+        if (event.key === Qt.Key_Home) {
             calendarView.resetToToday();
             event.accepted = true;
-            break;
+            return;
         }
+        // The arrow keys move the selected day, so only the month view uses them.
+        if (calendarView.zoom !== CalendarView.Zoom.Month) {
+            return;
+        }
+        const steps = { [Qt.Key_Left]: -1, [Qt.Key_Right]: 1, [Qt.Key_Up]: -7, [Qt.Key_Down]: 7 };
+        if (event.key in steps) {
+            const d = new Date(calendarView.selectedDate);
+            d.setDate(d.getDate() + steps[event.key]);
+            calendarView.selectDate(d);
+            event.accepted = true;
+        }
+    }
+
+    // Text placed by its baseline and, when left-aligned, by its first
+    // pixel of ink (as measured), not by Qt's line box.
+    component FlyoutText: Text {
+        id: flyoutText
+        property int baselineY
+        property int inkLeft: -1
+        y: baselineY - baselineOffset
+        x: inkLeft >= 0 ? inkLeft - Math.round(inkMetrics.tightBoundingRect.x) : 0
+        textFormat: Text.PlainText
+        // Rasterised by FreeType at the screen's own pixel size, fully
+        // hinted as on Windows: sharp at any scale. Curve and distance-field
+        // rendering are never pixel-snapped (soft). Plasma's text is
+        // greyscale, like Windows 10's shell, by fontconfig
+        // (scripts/install-fonts.sh), not here.
+        renderType: Text.NativeRendering
+        font.family: Kirigami.Theme.defaultFont.family
+        font.hintingPreference: Font.PreferFullHinting
+        TextMetrics {
+            id: inkMetrics
+            font: flyoutText.font
+            text: flyoutText.text
+        }
+    }
+
+    // A 2 px ring around a cell (hovered day or tile, selected day).
+    component Ring: Rectangle {
+        anchors.fill: parent
+        color: "transparent"
+        border.width: 2
+    }
+
+    // ── Title: zooms out when clicked ──
+    FlyoutText {
+        id: headerTitle
+        objectName: "calendarTitle"
+        baselineY: calendarView.titleBaseline
+        inkLeft: 24
+        font.pixelSize: 15
+        text: {
+            switch (calendarView.zoom) {
+            case CalendarView.Zoom.Year:
+                return String(calendarView.displayedYear);
+            case CalendarView.Zoom.Decade:
+                return calendarView.decadeStart + " - " + (calendarView.decadeStart + 9);
+            }
+            return Qt.locale().standaloneMonthName(calendarView.displayedMonth, Locale.LongFormat)
+                   + " " + calendarView.displayedYear;
+        }
+        color: titleArea.containsPress ? win10.textMedium
+             : titleArea.containsMouse ? win10.text : win10.title
+
+        Accessible.role: titleArea.enabled ? Accessible.Button : Accessible.StaticText
+        Accessible.name: text
+        Accessible.onPressAction: calendarView.zoomOut()
+
+        MouseArea {
+            id: titleArea
+            anchors.fill: parent
+            anchors.margins: -6
+            // The decade is the last level.
+            enabled: calendarView.zoom !== CalendarView.Zoom.Decade
+            hoverEnabled: true
+            onClicked: calendarView.zoomOut()
+        }
+    }
+
+    // ── Paging chevrons: previous (up) and next (down) ──
+    component Chevron: MouseArea {
+        id: chevron
+        property bool up
+        // The glyph's left edge; the button is 32 px square around it.
+        property int glyphLeft
+        x: glyphLeft - 8
+        y: calendarView.chevronTop - 12
+        width: 32
+        height: 32
+        hoverEnabled: true
+        Accessible.role: Accessible.Button
+
+        readonly property color glyphColor: containsPress ? win10.textMedium
+                                          : containsMouse ? win10.text : win10.chevron
+        onGlyphColorChanged: glyph.requestPaint()
+
+        // Windows 10's chevron: two 45° strokes, 16 px wide and 9 px tall.
+        Canvas {
+            id: glyph
+            x: 8
+            y: 12
+            width: 16
+            height: 9
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                ctx.strokeStyle = chevron.glyphColor;
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                if (chevron.up) {
+                    ctx.moveTo(0.5, 8.5);
+                    ctx.lineTo(8, 1);
+                    ctx.lineTo(15.5, 8.5);
+                } else {
+                    ctx.moveTo(0.5, 0.5);
+                    ctx.lineTo(8, 8);
+                    ctx.lineTo(15.5, 0.5);
+                }
+                ctx.stroke();
+            }
+        }
+    }
+
+    Chevron {
+        up: true
+        glyphLeft: 268
+        Accessible.name: i18n("Previous")
+        Accessible.onPressAction: calendarView.page(-1)
+        onClicked: calendarView.page(-1)
+    }
+
+    Chevron {
+        up: false
+        glyphLeft: 316
+        Accessible.name: i18n("Next")
+        Accessible.onPressAction: calendarView.page(1)
+        onClicked: calendarView.page(1)
     }
 
     // A zoom level's content: the active level is shown at full size, the
@@ -207,6 +289,7 @@ ColumnLayout {
         required property int level
         readonly property bool active: calendarView.zoom === level
 
+        anchors.fill: parent
         visible: opacity > 0
         enabled: active
         opacity: active ? 1 : 0
@@ -226,213 +309,340 @@ ColumnLayout {
         }
     }
 
-    // Month/year navigation header. The title zooms out when clicked.
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Kirigami.Units.smallSpacing
+    // ── Year and decade: 4 x 4 tiles, placed from the pager's top ──
+    component Tiles: Repeater {
+        id: tiles
+        signal picked(var tile)
 
-        PlasmaComponents.Label {
-            id: headerTitle
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignLeft
-            verticalAlignment: Text.AlignVCenter
-            textFormat: Text.PlainText
-            text: {
-                switch (calendarView.zoom) {
-                case CalendarView.Zoom.Year:
-                    return String(calendarView.displayedYear);
-                case CalendarView.Zoom.Decade:
-                    return calendarView.decadeStart + " – " + (calendarView.decadeStart + 9);
-                }
-                return Qt.locale().standaloneMonthName(calendarView.displayedMonth, Locale.LongFormat)
-                       + " " + calendarView.displayedYear;
+        delegate: MouseArea {
+            id: tile
+
+            required property var modelData
+            required property int index
+
+            x: calendarView.cellLeft + (index % 4) * (calendarView.tileWidth + calendarView.gap)
+            y: Math.floor(index / 4) * (calendarView.tileHeight + calendarView.gap)
+            width: calendarView.tileWidth
+            height: calendarView.tileHeight
+            hoverEnabled: true
+
+            Accessible.role: Accessible.Button
+            Accessible.name: modelData.text
+            Accessible.onPressAction: tiles.picked(modelData)
+            onClicked: tiles.picked(modelData)
+
+            // The current month or year: filled, in semibold.
+            Rectangle {
+                anchors.fill: parent
+                visible: tile.modelData.isCurrent
+                color: win10.accent
             }
-            // The decade is the last level: greyed like the dimmed years.
-            color: headerButton.enabled ? palette.text : palette.textDisabled
-            font {
-                weight: Font.Bold
-                pixelSize: Kirigami.Units.gridUnit
+            Ring {
+                visible: !tile.modelData.isCurrent && tile.containsMouse
+                border.color: win10.hoverRing
             }
 
-            Accessible.role: headerButton.enabled ? Accessible.Button : Accessible.StaticText
-            Accessible.onPressAction: calendarView.zoomOut()
-
-            // Hover/press background around the title text, behind it; the
-            // decade level is the last one, so there it is plain text.
-            MouseArea {
-                id: headerButton
-                z: -1
-                x: -Kirigami.Units.smallSpacing
-                anchors.verticalCenter: parent.verticalCenter
-                width: headerTitle.contentWidth + 2 * Kirigami.Units.smallSpacing
-                height: Kirigami.Units.gridUnit * 1.5
-                enabled: calendarView.zoom !== CalendarView.Zoom.Decade
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: calendarView.zoomOut()
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 4
-                    color: headerButton.containsPress ? palette.pressed
-                                                      : (headerButton.containsMouse ? palette.hover : "transparent")
-
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: Kirigami.Units.shortDuration
-                            easing.type: Easing.InOutQuad
-                        }
-                    }
-                }
+            FlyoutText {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                baselineY: calendarView.tileBaseline
+                font.pixelSize: 15
+                font.weight: tile.modelData.isCurrent ? Font.DemiBold : Font.Normal
+                text: tile.modelData.text
+                color: tile.modelData.isCurrent ? win10.accentText
+                     : tile.modelData.isDimmed ? win10.textDim : win10.text
             }
-        }
-
-        CalendarNavButton {
-            up: true
-            glyphColor: palette.text
-            hoverColor: palette.hover
-            pressedColor: palette.pressed
-            onClicked: calendarView.page(-1)
-            Accessible.name: i18n("Previous")
-        }
-
-        CalendarNavButton {
-            up: false
-            glyphColor: palette.text
-            hoverColor: palette.hover
-            pressedColor: palette.pressed
-            onClicked: calendarView.page(1)
-            Accessible.name: i18n("Next")
         }
     }
 
-    // The month view, or the year/decade view zoomed out in its place.
-    Item {
-        id: zoomHost
-        Layout.fillWidth: true
-        Layout.preferredHeight: monthView.implicitHeight
+    // A grid that pages as Windows 10's does: like a list scrolled by
+    // whole rows, the new page slides in from below (next) or above
+    // (previous) while the old one slides out, under the fixed title and
+    // day names. Rows both pages share line up, so it reads as one scroll.
+    component Pager: Item {
+        id: pager
+
+        // What the grid shows ({year, month} or {year}), and the rows the
+        // grid scrolls by from one key to another.
+        property var key
+        property var rowsBetween: (from, to) => 0
+        required property int rowHeight
+        required property Component page
+        // Only the level on screen slides; zooming changes it at once.
+        property bool active: true
+
+        readonly property bool sliding: slide.running
+        property var shownKey
+        property bool jump: true
+
         clip: true
 
-        ZoomLevel {
-            anchors.fill: parent
-            level: CalendarView.Zoom.Month
+        onKeyChanged: Qt.callLater(sync)
+        onActiveChanged: {
+            jump = true;
+            Qt.callLater(sync);
+        }
+        Component.onCompleted: sync()
 
-            ColumnLayout {
-                id: monthView
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    top: parent.top
+        function sync() {
+            const key = pager.key;
+            if (JSON.stringify(key) === JSON.stringify(shownKey)) {
+                jump = false;
+                return;
+            }
+            slide.complete();
+            const rows = shownKey === undefined ? 0 : rowsBetween(shownKey, key);
+            const animate = active && !jump && rows !== 0 && Math.abs(rows) <= 12;
+            jump = false;
+            if (animate) {
+                outgoing.pageKey = shownKey;
+                outgoing.y = 0;
+                outgoing.visible = true;
+                incoming.y = rows * rowHeight;
+                slideOut.to = -rows * rowHeight;
+            }
+            incoming.pageKey = key;
+            shownKey = key;
+            if (animate) {
+                slide.restart();
+            } else {
+                incoming.y = 0;
+            }
+        }
+
+        Loader {
+            id: outgoing
+            property var pageKey
+            width: pager.width
+            visible: false
+            enabled: false
+            sourceComponent: pager.page
+        }
+
+        Loader {
+            id: incoming
+            property var pageKey
+            width: pager.width
+            sourceComponent: pager.page
+        }
+
+        ParallelAnimation {
+            id: slide
+            NumberAnimation {
+                target: incoming
+                property: "y"
+                to: 0
+                duration: calendarView.slideDuration
+                easing.type: Easing.OutCubic
+            }
+            NumberAnimation {
+                id: slideOut
+                target: outgoing
+                property: "y"
+                duration: calendarView.slideDuration
+                easing.type: Easing.OutCubic
+            }
+            onFinished: outgoing.visible = false
+        }
+    }
+
+    readonly property int slideDuration: 300
+
+    // ── Month ──
+    ZoomLevel {
+        level: CalendarView.Zoom.Month
+
+        Repeater {
+            model: 7
+            delegate: FlyoutText {
+                required property int index
+                x: calendarView.cellLeft + index * (calendarView.dayWidth + calendarView.gap)
+                width: calendarView.dayWidth
+                horizontalAlignment: Text.AlignHCenter
+                baselineY: calendarView.dayNameBaseline
+                font.pixelSize: 12
+                color: win10.text
+                // Two letters, as Windows 10 shows them ("Mo", "lu", "po").
+                text: Qt.locale().standaloneDayName((calendarView.firstDayOfWeek + index) % 7, Locale.ShortFormat)
+                      .replace(/\.$/, "").slice(0, 2)
+            }
+        }
+
+        Pager {
+            id: monthPager
+            y: calendarView.dayTop
+            width: parent.width
+            height: 6 * calendarView.rowStep - calendarView.gap
+            rowHeight: calendarView.rowStep
+            active: calendarView.zoom === CalendarView.Zoom.Month
+            key: ({ year: calendarView.displayedYear, month: calendarView.displayedMonth })
+            // The weeks between the two grids' first days.
+            rowsBetween: (from, to) => Math.round((Calendar.gridStart(to.year, to.month, calendarView.firstDayOfWeek)
+                                                   - Calendar.gridStart(from.year, from.month, calendarView.firstDayOfWeek))
+                                                  / (7 * 86400000))
+            page: Item {
+                id: monthPage
+                readonly property var pageKey: parent ? parent.pageKey : undefined
+                height: 6 * calendarView.rowStep
+
+                // Opaque, so the page sliding in hides the rows it shares
+                // with the one sliding out.
+                Rectangle {
+                    anchors.fill: parent
+                    color: win10.background
                 }
-                spacing: calendarView.spacing
 
-                // Day-of-week header.
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 0
+                Repeater {
+                    model: monthPage.pageKey
+                        ? Calendar.generateMonthGrid(monthPage.pageKey.year, monthPage.pageKey.month,
+                                                     calendarView.today, calendarView.selectedDate,
+                                                     calendarView.firstDayOfWeek)
+                        : []
 
-                    PlasmaComponents.Label {
-                        visible: calendarView.showWeekNumbers
-                        Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        textFormat: Text.PlainText
-                        text: i18nc("@label week number column header", "Wk")
-                        color: palette.textSecondary
-                        font.pixelSize: Kirigami.Theme.smallFont.pixelSize
-                    }
+                    delegate: MouseArea {
+                        id: day
 
-                    Repeater {
-                        model: 7
-                        delegate: PlasmaComponents.Label {
-                            required property int index
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                            textFormat: Text.PlainText
-                            text: Qt.locale().standaloneDayName((calendarView.firstDayOfWeek + index) % 7, Locale.ShortFormat)
-                            color: palette.textSecondary
-                            font.pixelSize: Kirigami.Theme.smallFont.pixelSize
-                        }
-                    }
-                }
+                        required property var modelData
+                        required property int index
 
-                // Calendar grid with optional week number column.
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 0
+                        x: calendarView.cellLeft + (index % 7) * (calendarView.dayWidth + calendarView.gap)
+                        y: Math.floor(index / 7) * calendarView.rowStep
+                        width: calendarView.dayWidth
+                        height: calendarView.dayHeight
+                        hoverEnabled: true
 
-                    ColumnLayout {
-                        visible: calendarView.showWeekNumbers
-                        spacing: calendarGrid.spacing
-                        Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
+                        Accessible.role: Accessible.Button
+                        Accessible.name: Qt.locale().toString(modelData.date, Locale.LongFormat)
+                            + (modelData.isToday ? i18n(", today") : "")
+                            + (modelData.isSelected ? i18n(", selected") : "")
+                        Accessible.onPressAction: calendarView.selectDate(modelData.date)
+                        onClicked: calendarView.selectDate(modelData.date)
 
-                        Repeater {
-                            model: 6
-                            delegate: PlasmaComponents.Label {
-                                required property int index
-                                Layout.preferredHeight: calendarGrid.cellHeight
-                                Layout.fillWidth: true
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                                textFormat: Text.PlainText
-                                text: Calendar.isoWeekNumber(new Date(calendarView.gridStartDate.getTime() + index * 7 * 86400000))
-                                color: palette.textSecondary
-                                font.pixelSize: Kirigami.Theme.smallFont.pixelSize
+                        // Today: filled; also selected: ring, 2 px gap, fill.
+                        Rectangle {
+                            anchors.fill: parent
+                            visible: day.modelData.isToday
+                            color: win10.accent
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: 2
+                                visible: day.modelData.isSelected
+                                color: win10.accentGap
+                                Rectangle {
+                                    anchors.fill: parent
+                                    anchors.margins: 2
+                                    color: win10.accent
+                                }
                             }
                         }
+                        Ring {
+                            visible: !day.modelData.isToday && (day.modelData.isSelected || day.containsMouse)
+                            border.color: day.modelData.isSelected ? win10.accent : win10.hoverRing
+                        }
+
+                        FlyoutText {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignHCenter
+                            baselineY: calendarView.dayBaseline
+                            font.pixelSize: 15
+                            // Today is semibold; a selected day is not.
+                            font.weight: day.modelData.isToday ? Font.DemiBold : Font.Normal
+                            text: day.modelData.day
+                            color: day.modelData.isToday ? win10.accentText
+                                 : day.modelData.isCurrentMonth ? win10.text : win10.textDim
+                        }
                     }
+                }
+            }
+        }
+    }
 
-                    CalendarGrid {
-                        id: calendarGrid
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: calendarGrid.cellHeight * 6 + calendarGrid.spacing * 5
+    // ── Year: a year is three rows of months ──
+    ZoomLevel {
+        level: CalendarView.Zoom.Year
+
+        Pager {
+            id: yearPager
+            y: calendarView.tileTop
+            width: parent.width
+            height: 4 * calendarView.tileStep - calendarView.gap
+            rowHeight: calendarView.tileStep
+            active: calendarView.zoom === CalendarView.Zoom.Year
+            key: ({ year: calendarView.displayedYear })
+            rowsBetween: (from, to) => 3 * (to.year - from.year)
+            page: Item {
+                id: yearPage
+                readonly property var pageKey: parent ? parent.pageKey : undefined
+                height: 4 * calendarView.tileStep
+
+                // Opaque, so the page sliding in hides the rows it shares
+                // with the one sliding out.
+                Rectangle {
+                    anchors.fill: parent
+                    color: win10.background
+                }
+                Tiles {
+                    model: yearPage.pageKey
+                        ? Calendar.generateYearGrid(yearPage.pageKey.year, calendarView.today,
+                              [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(m => Qt.locale().standaloneMonthName(m, Locale.ShortFormat)))
+                        : []
+                    onPicked: tile => {
+                        calendarView.displayedYear = tile.year;
+                        calendarView.displayedMonth = tile.month;
+                        calendarView.zoom = CalendarView.Zoom.Month;
                     }
                 }
             }
         }
+    }
 
-        ZoomLevel {
-            anchors.fill: parent
-            level: CalendarView.Zoom.Year
+    // ── Decade: a whole page of years ──
+    ZoomLevel {
+        level: CalendarView.Zoom.Decade
 
-            CalendarZoomGrid {
-                id: yearGrid
-                anchors.fill: parent
-                tiles: Calendar.generateYearGrid(calendarView.displayedYear, calendarView.today,
-                    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(m => Qt.locale().standaloneMonthName(m, Locale.ShortFormat)))
-                onPicked: index => {
-                    const tile = tiles[index];
-                    calendarView.displayedYear = tile.year;
-                    calendarView.displayedMonth = tile.month;
-                    calendarView.zoom = CalendarView.Zoom.Month;
+        Pager {
+            id: decadePager
+            y: calendarView.tileTop
+            width: parent.width
+            height: 4 * calendarView.tileStep - calendarView.gap
+            rowHeight: calendarView.tileStep
+            active: calendarView.zoom === CalendarView.Zoom.Decade
+            key: ({ year: calendarView.decadeStart })
+            rowsBetween: (from, to) => 4 * Math.sign(to.year - from.year)
+            page: Item {
+                id: decadePage
+                readonly property var pageKey: parent ? parent.pageKey : undefined
+                height: 4 * calendarView.tileStep
+
+                // Opaque, so the page sliding in hides the rows it shares
+                // with the one sliding out.
+                Rectangle {
+                    anchors.fill: parent
+                    color: win10.background
+                }
+                Tiles {
+                    model: decadePage.pageKey
+                        ? Calendar.generateDecadeGrid(decadePage.pageKey.year, calendarView.today)
+                        : []
+                    onPicked: tile => {
+                        calendarView.displayedYear = tile.year;
+                        calendarView.zoom = CalendarView.Zoom.Year;
+                    }
                 }
             }
         }
+    }
 
-        ZoomLevel {
-            anchors.fill: parent
-            level: CalendarView.Zoom.Decade
-
-            CalendarZoomGrid {
-                id: decadeGrid
-                anchors.fill: parent
-                tiles: Calendar.generateDecadeGrid(calendarView.displayedYear, calendarView.today)
-                onPicked: index => {
-                    calendarView.displayedYear = tiles[index].year;
-                    calendarView.zoom = CalendarView.Zoom.Year;
-                }
-            }
-        }
-
-        // Scroll wheel over the grid pages at the current zoom level.
-        MouseArea {
-            anchors.fill: parent
-            acceptedButtons: Qt.NoButton
-            onWheel: wheel => {
-                calendarView.page(wheel.angleDelta.y > 0 ? -1 : 1);
-                wheel.accepted = true;
-            }
+    // The wheel over the grid pages at the current zoom level.
+    MouseArea {
+        x: 0
+        y: calendarView.tileTop
+        width: parent.width
+        height: calendarView.dayTop + 6 * (calendarView.dayHeight + calendarView.gap) - y
+        acceptedButtons: Qt.NoButton
+        onWheel: wheel => {
+            calendarView.page(wheel.angleDelta.y > 0 ? -1 : 1);
+            wheel.accepted = true;
         }
     }
 }

@@ -127,15 +127,13 @@ The `contents/layout.js` creates:
      attention or is set to "Always shown" (`calculateEffectiveStatus` in
      `systemtraymodel.cpp`).
   6. **Digital clock** — `org.kde.windowsmodern.digitalclock` (with a
-      fallback to `org.kde.plasma.digitalclock`). Stacked date below the
-      time, no seconds by default, `use24hFormat=1` so it follows the
-      user's locale. Time and date use the same, normal UI font size, as on
-      Windows; the text shrinks only if the panel is too thin for it. The expanded popup is a dark rounded
-      Windows 11 calendar with month navigation, current-day blue circle,
-      hover highlights, and optional KDE calendar event dots.
-  7. **Show Desktop** — `org.kde.windowsmodern.showdesktop`, a custom
-      forked applet (see below). Renders as a 6px-wide bare sliver with
-      no icon. Click minimizes all windows; click again restores.
+      fallback to `org.kde.plasma.digitalclock`). Windows 10's taskbar
+      clock: the time over the date, no seconds by default,
+      `use24hFormat=1` so it follows the user's locale. Clicking it opens
+      Windows 10's flat clock and calendar flyout (see below).
+  7. **Show Desktop** — `org.kde.windowsmodern.showdesktop`, Windows 10's
+      5 px button at the end of the taskbar (see below). Click minimizes
+      every window; click again restores them.
 
 The template does not replace an existing panel automatically; users add it
 via right-click desktop → Add Panels → "Windows Modern Panel".
@@ -150,28 +148,45 @@ automatically.
 
 #### Show Desktop applet (`plasma/applets/org.kde.windowsmodern.showdesktop/`)
 
+Windows 10's Show desktop button, measured in a Windows 10 VM at 100%.
 A simplified fork of [Zren's plasma-applet-win7showdesktop](https://github.com/Zren/plasma-applet-win7showdesktop)
-(which itself forks KDE's `org.kde.plasma.showdesktop`). Stripped to
-the essentials for the Win11 look:
+(itself a fork of KDE's `org.kde.plasma.showdesktop`).
 
-- **Thin sliver** — `Layout.maximumWidth` is driven by the `size`
-  config key (default 6px), overriding the upstream 22px floor.
-- **No icon** — the `Kirigami.Icon` is only visible in edit mode.
-- **Show desktop** — `ShowDesktopController` toggles KWin's show-desktop
-  mode (`KWindowSystem.showingDesktop`), the same state as Win+D: click to
-  show the desktop, click again to restore the windows.
-- **Win11 hover indicator** — invisible by default. On hover, a 1px
-  vertical line (50% of panel height, centered) fades in at 50% text
-  color alpha. No background fill, no separator line — matches Win11
-  exactly.
-- **No active indicator** — no overlay when windows are minimized.
+- **Look** — 5 px wide, the taskbar's full height: a 1 px line on its
+  left (`#707070` on the dark `#101010` taskbar, `#BEBEBE` on the light
+  `#EEEEEE` one: white at 40% / black at 20%), and the 4 px beside it lit
+  while hovered, pressed or focused (`#272727` / `#F5F5F5`: white at
+  9.8% / 41%); the line does not change. No icon (only in edit mode), no
+  tooltip, no peek.
+- **Screen edge** — the panel leaves a margin (7 px here) after its last
+  applet. The button is still the screen's last 5 px: the applet
+  measures the distance to the panel window's end, takes only what the
+  margin does not cover (at least 1 px) and draws the line and the lit
+  area into the margin. Plasma delivers no pointer events past an
+  applet's bounds, but the panel moves events from its margin onto the
+  nearest applet, so the click area covers the applet itself and the
+  screen's last pixel, the pointer pushed into the corner included, hits
+  the button.
+- **Behaviour (Windows 10's, checked in the VM)** —
+  `MinimizeAllController.qml` minimizes every window of the current
+  desktop and activity, on every screen, and remembers them; the next
+  click restores exactly those, least recently used first, then gives
+  focus back to the window that had it. Once any window is back on
+  screen (restored from the taskbar, or a new one), the next click
+  minimizes again and only what it minimized comes back. The state is
+  read from the windows themselves when clicked, not tracked from focus
+  changes: an earlier controller reset itself when KWin focused the next
+  window while they were being minimized, so its second click restored
+  nothing.
+- **Not KWin's show-desktop mode** (`KWindowSystem.showingDesktop`,
+  Plasma's own Show Desktop): there windows are only hidden and
+  activating any one brings them all back, like Windows' "Peek at
+  desktop", which is not what this button does.
+- Hovering a drag over the button shows the desktop (250 ms), so the
+  drag can be dropped there.
 
-Removed from the upstream fork: command controller, mousewheel volume,
-peek-on-hover, openSUSE qdbus detection, `Plasma5Support.DataSource`.
-
-Config keys (`contents/config/main.xml`): `size` (int, default 6),
-`edgeColor` (string, empty = theme text color @ 50% alpha for the hover
-line). Installed to `~/.local/share/plasma/plasmoids/` (or
+Config key (`contents/config/main.xml`): `size` (int, default 5, the
+button's width). Installed to `~/.local/share/plasma/plasmoids/` (or
 `/usr/share/plasma/plasmoids/` as root) by `install.sh`.
 
 #### Search and Task View buttons (`org.kde.windowsmodern.search`, `org.kde.windowsmodern.taskview`)
@@ -259,58 +274,108 @@ Author `Jeysef`.
 #### Digital Clock applet (`plasma/applets/org.kde.windowsmodern.digitalclock/`)
 
 A pure-QML fork of the upstream `org.kde.plasma.digitalclock`, rebranded
-as `org.kde.windowsmodern.digitalclock` and redrawn with Windows 11
-visuals. It reuses the upstream Plasma clock and calendar backends
-(`org.kde.plasma.clock`, `org.kde.plasma.private.digitalclock`,
-`org.kde.plasma.workspace.calendar`) so all KDE functionality is
-preserved: time/date formatting, time zones, calendar events, week
-numbers, and calendar plugins.
+as `org.kde.windowsmodern.digitalclock` and redrawn as Windows 10's clock,
+measured in a Windows 10 VM at 100% in dark and light mode. It reuses
+the Plasma clock and calendar backends (`org.kde.plasma.clock`,
+`org.kde.plasma.private.digitalclock`) for time and date formats and
+time zones.
 
-Win11 refinements over upstream:
+**Text, clock and flyout**: sharp and greyscale, as Windows 10's shell
+draws it. Every text uses native rendering (`Text.NativeRendering`,
+`Font.PreferFullHinting`): FreeType rasterises and hints each glyph at the
+screen's own pixel size, so it stays sharp at any scale. Curve and
+distance-field rendering (`CurveRendering`, `QtRendering`) are never
+snapped to pixels and look soft at these sizes: don't use them. Native
+text follows fontconfig's smoothing, which on most KDE systems is
+sub-pixel (coloured fringes); `./install.sh fonts` installs a fontconfig
+rule that makes plasmashell's text greyscale
+(`~/.config/fontconfig/conf.d/21-windows-modern-shell-greyscale.conf`),
+whatever apps use, as Windows 10 does for its shell. QML cannot ask for
+greyscale per text (`QFont::NoSubpixelAntialias` is C++ only).
 
-- **Windows-sized compact clock** — every line (time, date, time zone)
-  uses the same font size: the system UI font in Automatic mode, the
-  chosen size in Manual mode. It never grows with the panel; it shrinks
-  only when the lines would not fit (2 px margin). The default date is
-  the locale's short date with a four-digit year (`11.11.2026` in
-  cs_CZ), via `shortDateFullYear` in `code/dateformat.js`.
-- **Theme-aware rounded popup** — the popup fill, border and shadow are
-  supplied by the Plasma theme's `dialogs/background.svg`
-  (`#2C2C2C`/`#F9F9F9` fill with `#3F3F3F`/`#E5E5E5` border), 8px corner
-  radius, sized by `expandedWidth` (default 320px). Text colors come
-  from the Win11 palette via `Win11Palette`.
-- **Win11 time header** — large seconds-capable time with AM/PM rendered
-  smaller and raised, plus a locale-aware "dddd, MMMM d" date line.
-- **Win11 calendar grid** — month/year header with custom chevron
-  buttons, localized day-of-week header, 6-week grid, current day as a
-  solid accent circle (`#4CC2FF` dark / `#0067C0` light), hover/pressed
-  rounded rectangles (`#3F3F3F`/`#E9E9E9`), selected day as a subtle
-  rounded rectangle (`#2C2C2C`/`#F3F3F3`), and previous/next month days
-  dimmed. Days scale slightly when pressed and colors animate.
-- **Event dots** — small colored dots under days that have events from
-  enabled KDE calendar plugins; hovering a day with events shows a
-  tooltip with the event summaries.
-- **Dynamic navigation** — mouse wheel over the grid flips months, arrow
-  keys move the selection, Page Up/Down flips months, Home jumps to
-  today, and clicking a day from the previous/next month jumps to that
-  month. Month changes cross-fade.
-- **Zoom levels** — clicking the "Month Year" title zooms out to the year
-  (4x4 months, next year's first four dimmed, each January captioned
-  with its year at 0.8x the tile text), clicking it again to the decade
-  (`2020 – 2029`, 4x4 years from 2017 to 2032, the three years on either
-  side dimmed); picking a tile zooms back in. At the decade the title is
-  greyed (`textDisabled`), as it cannot zoom further. The chevrons, Page
-  Up/Down and the wheel page by month, year or decade. The current
-  month/year is an accent circle like today. Levels change with a quick
-  scale and fade, and the flyout always opens on today's month.
-- **Time zone list** — shown in the popup when multiple time zones are
-  configured.
+**Taskbar clock** (`CompactRepresentation.qml`):
 
-Removed interactions: pin on middle-click, calendar launch,
-clipboard time copy, and wheel-to-switch-timezone.
+- Segoe UI (the system font's family) 12 px, regular, laid out on whole
+  pixels (`PreferFullHinting`): Windows' text there has hinted advances,
+  so "04/12/2026" is 58 px of ink, not 61. Set by hand, the size
+  defaults to 9 pt, Windows 10's. Lines are 19 px apart and centred on the
+  taskbar's full height, not the applet's (the panel insets applets by
+  its margins; `getMargins` of the applet container), so baselines fall
+  on rows 15 and 34 of a 40 px taskbar. The text only shrinks when the
+  taskbar is too thin for the lines' ink.
+  The default date is the locale's short date with a four-digit year
+  (`shortDateFullYear` in `code/dateformat.js`).
+- 6 px either side of the widest line's ink (70 px for "04/12/2026").
+- Lit while hovered and while the flyout is open, over the taskbar's
+  full height: `#272727` on the dark taskbar, `#F5F5F5` on the light one
+  (white at 9.8% / 41%). Plasma's own open-applet mark (the theme's
+  active-tab frame, a blue line: the desktop shell's
+  `CompactApplet.expandedFeedback`) is hidden for this applet.
+- Hovering shows the long date as its tooltip.
 
-Config keys are the same as upstream plus `expandedWidth` (int). Build and install with
-`./install.sh digitalclock`.
+**Flyout** (`ExpandedRepresentation.qml`, `CalendarView.qml`, colours in
+`Win10Palette.qml`): 360 × 495 px, flat `#1F1F1F` / `#E4E4E4`, square,
+against the taskbar, with a 1 px border on the sides away from the
+taskbar and the screen's edge (left and top, corner included, outside
+the 360 × 495): translucent grey, `#646464` at 44% in both modes, over
+whatever is behind. Plasma's popup draws the theme's frame as an item
+(`PlasmaQuick::DialogBackground`) in a transparent window: the flyout
+hides it, so the border shows the desktop, and is put in the popup
+window's `contentItem` over the whole window (KWin still draws the
+theme's shadow). The popup is told to drop the frame on the sides
+touching the taskbar and the screen (`removeBorderStrategy`). The shell
+also puts a 1 px line between a panel and its popups (an `SvgItem`, and
+that row added to the popup, `extraHeight`): hidden too, and taken off
+our size, so the window is exactly 361 × 496 px, border included.
+Windows 10 closes the flyout on any click outside it; Plasma only when
+another window takes focus, which the panel never does. While the flyout
+is open, the clock puts a mouse area over its whole panel window that
+closes it on a press anywhere but the clock and passes the press on
+(`mouse.accepted = false`), so the click still does what it does.
+Positions are the flyout's own, measured (text by its baseline and its
+first pixel of ink):
+
+| Element | Measured |
+|---|---|
+| Time with seconds | Segoe UI Light 46 px, tabular figures, x 24, baseline 60 |
+| Long date (link: back to today) | 14 px, x 24, baseline 87, `#A6D8FF` / `#004275` |
+| Line under the header | row 111, `#4C4C4C` / `#B6B6B6` |
+| Month title (zooms out) | 15 px, x 24, baseline 144, `#DFDFDF` / `#212121`, base colour when hovered |
+| Chevrons (page) | 16 × 9 px at x 268 and 316, rows 133-141, `#CDCDCD` / `#3A3A3A` |
+| Day names | 12 px, two letters, baseline 182 |
+| Days | 7 × 6 cells of 46 × 40 px, 2 px apart, from (13, 197); 15 px digits, baseline 24 px into the cell; other months `#797979` / `#898989` |
+| Today | filled `#0078D7`, white semibold digits (a selected day stays regular); when also selected: 2 px ring, 2 px black / white gap, fill |
+| Selected day | 2 px `#0078D7` ring |
+| Hovered day or tile | 2 px ring, `#797979` / `#F4F4F4` |
+| Year and decade | 4 × 4 tiles of 82 × 70 px, 2 px apart, from (13, 160); 15 px text, baseline 41 px into the tile; the current one filled, semibold |
+| Date and time settings | 15 px link, x 24, baseline 477; opens System Settings' Date & Time page |
+
+Links are the accent's shade, base at 60% when hovered and 40% pressed.
+The accent is Windows 10's `#0078D7` (the colour schemes still carry
+Windows 11's light blue). The year view shows the year's 12 months and
+the next year's first four (dimmed); the decade view (`2020 - 2029`)
+shows 2018 to 2033, outside the decade dimmed. The title zooms out
+month → year → decade; picking a tile zooms back in. The chevrons, Page
+Up/Down and the wheel page by month, year or decade, and the grid
+slides as on Windows 10, like a list scrolled by whole rows: the next
+page comes up from below (the previous one down from above) in 300 ms
+while the title and day names stay; a month scrolls by the weeks between
+the two grids, a year by three rows of months, a decade by a whole page.
+Pages are opaque, so the rows two pages share do not show twice. The
+flyout always opens on this month, at once: the calendar goes back to
+today without sliding as the flyout closes (and again as it opens). The
+arrow keys move
+the selected day, Home goes back to today; the flyout always opens on
+today's month. Additional clocks (Time Zones settings) are listed under
+the date, 20 px a row, and push the rest down.
+
+Left out: Windows 10's agenda (later Windows 10 versions show "Configure
+agenda" at the bottom; early ones had the settings link that is there
+instead), calendar events, week numbers, and the popup width setting.
+
+Config keys are upstream's but `showWeekNumbers`,
+`enabledCalendarPlugins` and the former `expandedWidth`. Build and
+install with `./install.sh digitalclock`.
 
 #### System Tray applet (`plasma/applets/org.kde.windowsmodern.systemtray/`)
 
@@ -1030,7 +1095,7 @@ windows_modern2/
 │   └── windows-modern/                   # Curated Win11 icon theme (gitignored)
 ├── plasma/
 │   ├── applets/
-│   │   ├── org.kde.windowsmodern.showdesktop/     # Win11 thin-show-desktop sliver
+│   │   ├── org.kde.windowsmodern.showdesktop/     # Windows 10 Show desktop button
 │   │   ├── org.kde.windowsmodern.startmenu/       # Win11 Start Menu
 │   │   └── org.kde.windowsmodern.systemtray/      # Win11 system tray
 │   ├── desktoptheme/

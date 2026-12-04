@@ -37,6 +37,28 @@ the `Version` field shared by every component's metadata.
   as on Windows 10; button hover fades in and out. Window titles use
   Segoe UI 9 pt, as on Windows 10 (applies at next login; a font you
   chose yourself is kept).
+- Windows 10 port, part 3: the clock and Show desktop, measured against
+  Windows 10 at 100%. The taskbar clock is Windows 10's two lines of
+  12 px text, lit while hovered or open, with the long date as its
+  tooltip. Its flyout is Windows 10's: flat and square against the
+  taskbar, the time with seconds and the long date over a month, year
+  or decade calendar (today filled blue and semibold, the selected day ringed), and
+  a "Date and time settings" link at the bottom left; paging slides the
+  grid up or down under the day names, as on Windows 10. It has Windows
+  10's thin translucent border, closes on any click on the taskbar, and
+  always opens on this month. Its text and the clock's are sharp and
+  greyscale: `./install.sh fonts` now makes Plasma's shell text greyscale
+  even when apps use sub-pixel smoothing, as Windows 10 does. The
+  agenda, event dots, week numbers and the settings the clock no longer follows are
+  gone: popup width, date beside the time, seconds only in the tooltip
+  (the tooltip shows the date), bold text, pinning the popup open and
+  the wheel changing time zone.
+  Show desktop is Windows 10's 5 px button (a line, lit beside it on
+  hover), the screen's last 5 px whatever margin the panel keeps, and
+  now minimizes every window; the next click restores
+  exactly those, and once a window is back on screen the next click
+  minimizes again. It no longer uses Plasma's show-desktop mode, where
+  activating one window brought them all back.
 
 ### Added
 

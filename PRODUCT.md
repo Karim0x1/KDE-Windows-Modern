@@ -126,7 +126,9 @@ surface is ported it keeps the Windows 11 look of `main`.
 | Done | Panel layout | 40 px, left-aligned, pinned browser / file manager / Store. |
 | Done | Tooltip frame | Square corners (all Plasma tooltips). |
 | To do | Start menu | Windows 10 Start: app list and tiles area (no live tiles, see slop). |
-| To do | System tray, clock, Show Desktop | Windows 10 flyouts and sizes on the 40 px taskbar. |
+| Done | Clock | Measured against a Windows 10 VM at 100%: two-line Segoe UI 12 px taskbar clock, lit while hovered or open; Windows 10's flat 360 × 495 px flyout (time with seconds, long date, month / year / decade calendar) with a "Date and time settings" link where early Windows 10 had it (no agenda). |
+| Done | Show Desktop | Windows 10's 5 px button: a 1 px line, the rest lit on hover, reaching the screen's edge; minimizes every window and restores them on the next click, as Windows 10 does (not Plasma's peek-like show-desktop mode). |
+| To do | System tray | Windows 10 flyouts and sizes on the 40 px taskbar. |
 | Done | Taskbar background | `#101010` dark, `#EEEEEE` light, measured. |
 | To do | Accent colour | Windows 10's `#0078D7` accent (hardcoded in ~47 theme files); the taskbar's bar already uses Windows 10's colours. |
 | Done | Window decoration | Measured: 1 px translucent border, 29 px caption (22 maximized), 46 × 29 buttons lit but for their first column, 10 px glyphs, close `#E81123` and an antialiased cross, Windows 10's shadow pixel for pixel, a 150 ms hover fade, Segoe UI 9 pt title. |
