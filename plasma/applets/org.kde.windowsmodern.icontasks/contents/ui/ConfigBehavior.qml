@@ -36,6 +36,8 @@ KCMUtils.SimpleKCM {
     property alias cfg_minimizeActiveTaskOnClick: minimizeActive.checked
     property alias cfg_unhideOnAttention: unhideOnAttention.checked
     property alias cfg_reverseMode: reverseMode.checked
+    property alias cfg_jumpListShowMore: jumpListShowMore.checked
+    property alias cfg_jumpListShowMoveToDesktop: jumpListShowMoveToDesktop.checked
 
     headerPaddingEnabled: false
     header: ColumnLayout {
@@ -196,6 +198,18 @@ KCMUtils.SimpleKCM {
                 i18nc("@item:inlistbox Part of a sentence: 'Middle-clicking any task toggles grouping'", "Toggles grouping"),
                 i18nc("@item:inlistbox Part of a sentence: 'Middle-clicking any task brings it to the current virtual desktop'", "Brings it to the current virtual desktop")
             ]
+        }
+
+        // Windows Modern: Plasma's own entries in the jump list.
+        QQC2.CheckBox {
+            id: jumpListShowMore
+            Kirigami.FormData.label: i18nc("@label for checkbox group, completes sentence like: … shows More", "Right-click menu:")
+            text: i18nc("@option:check", "Show “More” (window actions, grouping, settings)")
+        }
+
+        QQC2.CheckBox {
+            id: jumpListShowMoveToDesktop
+            text: i18nc("@option:check", "Show “Move to Desktop”")
         }
 
         Item {

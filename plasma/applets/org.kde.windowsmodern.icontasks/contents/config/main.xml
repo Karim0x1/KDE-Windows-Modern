@@ -151,6 +151,14 @@
       <label>Whether to grow the tasks in according to system configuration or opposite to system configuration.</label>
       <default>false</default>
     </entry>
+    <entry name="jumpListShowMore" type="Bool">
+      <label>Windows Modern: whether the right-click menu shows "More" (window actions, grouping, settings).</label>
+      <default>true</default>
+    </entry>
+    <entry name="jumpListShowMoveToDesktop" type="Bool">
+      <label>Windows Modern: whether the right-click menu shows "Move to Desktop" (with more than one virtual desktop).</label>
+      <default>true</default>
+    </entry>
     <entry name="iconSpacing" type="Int">
       <label> Spacing between icons in task manager. Margin is multiplied by this value.</label>
       <default>0</default>

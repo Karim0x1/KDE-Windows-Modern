@@ -149,14 +149,18 @@ JumpListWindow {
         const taskRows = [];
         taskRows.push(...mediaRows(launcherUrl));
 
-        taskRows.push({
-            text: i18nc("item:inmenu opens submenu", "More"),
-            icon: "view-more-symbolic",
-            iconMask: true,
-            submenu: () => moreSections(),
-        });
+        // Both can be hidden in the Behavior settings. Without More, the
+        // applet's settings are still reached in the panel's edit mode.
+        if (Plasmoid.configuration.jumpListShowMore) {
+            taskRows.push({
+                text: i18nc("item:inmenu opens submenu", "More"),
+                icon: "view-more-symbolic",
+                iconMask: true,
+                submenu: () => moreSections(),
+            });
+        }
 
-        if (virtualDesktopInfo.numberOfDesktops > 1 && isWindowTask() && get(TaskManager.AbstractTasksModel.IsVirtualDesktopsChangeable)) {
+        if (Plasmoid.configuration.jumpListShowMoveToDesktop && virtualDesktopInfo.numberOfDesktops > 1 && isWindowTask() && get(TaskManager.AbstractTasksModel.IsVirtualDesktopsChangeable)) {
             taskRows.push({
                 text: plainText(i18nc("action:inmenu", "Move to &Desktop")),
                 icon: "virtual-desktops",

@@ -133,7 +133,12 @@ PlasmaCore.PopupPlasmaWindow {
         : (Plasmoid.location === PlasmaCore.Types.Floating
             ? PlasmaCore.AppletPopup.AtScreenEdges
             : PlasmaCore.AppletPopup.AtScreenEdges | PlasmaCore.AppletPopup.AtPanelEdges)
-    margin: (!parentList && (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersFloatingApplets))
+    // A submenu overlaps its parent by two pixels, as Windows lays a
+    // submenu over its menu's edge: its border lies on the parent's last
+    // opaque pixel and its body covers the parent's border. Side by side,
+    // the two translucent borders made a see-through slit between them.
+    margin: parentList ? -1
+        : (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersFloatingApplets)
         ? Kirigami.Units.largeSpacing : 0
     popupDirection: {
         if (parentList) {

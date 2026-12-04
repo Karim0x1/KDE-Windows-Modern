@@ -485,9 +485,13 @@ upstream with small Windows 10 changes:
   pinned, another window when running), pin / unpin and close; Plasma's
   entries go above them: media controls, More (window actions,
   grouping, the applet's and the panel's settings), Move to Desktop,
-  Show in Activities. Each places group (Remote, Recent…) is a heading
+  Show in Activities (More and Move to Desktop can be hidden: Behavior
+  settings, "Right-click menu"). Each places group (Remote, Recent…) is a heading
   of its own, like Windows' Pinned and Frequent (`Backend::
-  subMenuActions`). Submenus open to the side in the list style and
+  subMenuActions`). Submenus open to the side in the list style,
+  overlapping the menu by 1 px (`margin: -1`) so their borders lie on
+  the same pixel: one line, not two translucent ones side by side (at
+  −2 the submenu covered a pixel of the menu's content), and
   leave keyboard focus with the menu (Up/Down, Return, Right/Left, Esc).
   A checked row shows a check mark in the icon's place; text always
   starts at x 42, icon or not. An app action without an icon of its own
