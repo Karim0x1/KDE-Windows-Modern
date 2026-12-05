@@ -210,7 +210,7 @@ PlasmaComponents.ScrollView {
 
                 x: 8
                 width: tile.width - 16
-                y: tile.height - 8 - favoriteLabel.baselineOffset
+                y: Math.round(tile.height - 8 - favoriteLabel.baselineOffset)
                 visible: favoriteDelegate.labelVisible
                 color: w10Colors.text
                 text: favoriteDelegate.itemModel?.display ?? ""

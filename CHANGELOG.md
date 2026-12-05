@@ -8,6 +8,12 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- Plasma's own text (clock, calendar, jump lists, Start) follows System
+  Settings > Text & Fonts like every app: `./install.sh fonts` no longer
+  forces it to greyscale (and removes the rule an earlier install wrote),
+  and the applets no longer force full hinting. Their text sits on whole
+  pixels.
+
 - Windows 10 port: the Start menu is Karim's W10 launcher, with its
   behaviour unchanged (applications list with recent additions, KRunner
   search, favourites with drag and drop), drawn as Windows 10's Start,

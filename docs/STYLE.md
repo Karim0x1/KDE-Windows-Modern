@@ -308,24 +308,23 @@ the Plasma clock and calendar backends (`org.kde.plasma.clock`,
 `org.kde.plasma.private.digitalclock`) for time and date formats and
 time zones.
 
-**Text, clock and flyout**: sharp and greyscale, as Windows 10's shell
-draws it. Every text uses native rendering (`Text.NativeRendering`,
-`Font.PreferFullHinting`): FreeType rasterises and hints each glyph at the
-screen's own pixel size, so it stays sharp at any scale. Curve and
-distance-field rendering (`CurveRendering`, `QtRendering`) are never
-snapped to pixels and look soft at these sizes: don't use them. Native
-text follows fontconfig's smoothing, which on most KDE systems is
-sub-pixel (coloured fringes); `./install.sh fonts` installs a fontconfig
-rule that makes plasmashell's text greyscale
-(`~/.config/fontconfig/conf.d/21-windows-modern-shell-greyscale.conf`),
-whatever apps use, as Windows 10 does for its shell. QML cannot ask for
-greyscale per text (`QFont::NoSubpixelAntialias` is C++ only).
+**Text, clock and flyout**: native text, like the rest of Plasma
+(`Text.NativeRendering`): FreeType rasterises each glyph at the screen's
+own pixel size, with the smoothing and hinting set in System Settings >
+Text & Fonts (sub-pixel colour or greyscale, slight or full hinting), and
+each line sits on whole pixels. Nothing here overrides those settings.
+Curve and distance-field rendering (`CurveRendering`, `QtRendering`) are
+never snapped to pixels and look soft at these sizes: don't use them.
+It is not Windows' text pixel for pixel: FreeType ignores Segoe UI's
+horizontal hints, so some stems fall between two pixels, and Windows 10's
+shell is greyscale where Fedora's KDE default is sub-pixel. Hinting: Full
+in System Settings gives the crispest result.
 
 **Taskbar clock** (`CompactRepresentation.qml`):
 
-- Segoe UI (the system font's family) 12 px, regular, laid out on whole
-  pixels (`PreferFullHinting`): Windows' text there has hinted advances,
-  so "04/12/2026" is 58 px of ink, not 61. Set by hand, the size
+- Segoe UI (the system font's family) 12 px, regular; with the system's
+  hinting, widths can differ from Windows' by a few pixels ("04/12/2026"
+  is 58 px of ink there). Set by hand, the size
   defaults to 9 pt, Windows 10's. Lines are 19 px apart and centred on the
   taskbar's full height, not the applet's (the panel insets applets by
   its margins; `getMargins` of the applet container), so baselines fall

@@ -471,19 +471,17 @@ PlasmaCore.PopupPlasmaWindow {
                         id: label
                         readonly property int inkLeft: rowItem.row.header ? 13 : 42
                         x: inkLeft - Math.round(metrics.tightBoundingRect.x)
-                        y: (rowItem.row.header ? jumpList.headerBaseline : jumpList.textBaseline) - baselineOffset
+                        y: Math.round((rowItem.row.header ? jumpList.headerBaseline : jumpList.textBaseline) - baselineOffset)
                         width: (rowItem.row.submenu ? 224 : 248) - x
                         text: rowItem.row.text
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         color: rowItem.row.header ? jumpList.headerColor
                              : rowItem.enabledRow ? jumpList.textColor : jumpList.disabledColor
-                        // Sharp at any scale; Plasma's shell text is greyscale
-                        // (scripts/install-fonts.sh).
+                        // Native text, smoothed and hinted as the user set it.
                         renderType: Text.NativeRendering
                         font.family: Kirigami.Theme.defaultFont.family
                         font.pixelSize: 12
-                        font.hintingPreference: Font.PreferFullHinting
 
                         TextMetrics {
                             id: metrics

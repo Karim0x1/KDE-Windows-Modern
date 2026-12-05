@@ -129,12 +129,15 @@ loads. Verify in the live session:
 - **`dnf autoremove` removes the user's own leftovers** (wine, mercurial,
   f44-backgrounds…): never run it after installing build deps; the dolphin
   build's `-devel` packages are meant to stay.
-- **Soft text comes from the render type**: `Text.CurveRendering` and
-  `Text.QtRendering` are never pixel-snapped, so small text looks blurred.
-  Use `Text.NativeRendering` with `Font.PreferFullHinting` (sharp at any
-  scale). Colour fringes on native text are fontconfig's sub-pixel
-  setting; plasmashell's is made greyscale by `install-fonts.sh`, not by
-  per-applet tricks (no shaders, no layers).
+- **Soft text comes from the render type and fractional positions**:
+  `Text.CurveRendering` and `Text.QtRendering` are never pixel-snapped,
+  so small text looks blurred. Use `Text.NativeRendering`, and put text
+  placed by its baseline on whole pixels (`Math.round(... -
+  baselineOffset)`). Don't force hinting or smoothing (no
+  `hintingPreference`, no fontconfig rule for plasmashell, no shaders or
+  layers): the shell's text follows System Settings > Text & Fonts like
+  every app. FreeType never hints like Windows (it ignores Segoe UI's
+  horizontal hints), so it cannot match Windows' text pixel for pixel.
 - **Don't type QML properties with a C++ applet's own types** when
   another file passes the object in (`required property
   TaskManagerApplet.Backend backend`): removing the applet and adding it

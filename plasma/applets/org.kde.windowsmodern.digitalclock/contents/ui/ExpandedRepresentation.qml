@@ -152,16 +152,12 @@ Item {
         property int baselineY
         property int inkLeft: 24
         x: inkLeft - Math.round(inkMetrics.tightBoundingRect.x)
-        y: baselineY - baselineOffset
+        y: Math.round(baselineY - baselineOffset)
         textFormat: Text.PlainText
-        // Rasterised by FreeType at the screen's own pixel size, fully
-        // hinted as on Windows: sharp at any scale. Curve and distance-field
-        // rendering are never pixel-snapped (soft). Plasma's text is
-        // greyscale, like Windows 10's shell, by fontconfig
-        // (scripts/install-fonts.sh), not here.
+        // Native (FreeType) text, like the rest of Plasma: smoothing and
+        // hinting are the user's (System Settings > Text & Fonts).
         renderType: Text.NativeRendering
         font.family: Kirigami.Theme.defaultFont.family
-        font.hintingPreference: Font.PreferFullHinting
         TextMetrics {
             id: inkMetrics
             font: headerText.font

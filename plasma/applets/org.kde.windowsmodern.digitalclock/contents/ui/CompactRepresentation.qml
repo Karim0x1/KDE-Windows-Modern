@@ -209,15 +209,13 @@ MouseArea {
         readonly property real inkWidth: Math.ceil(inkMetrics.tightBoundingRect.width)
 
         width: main.width
-        y: main.firstBaseline + lineIndex * main.lineSpacing - baselineOffset
+        // On whole pixels: a fractional position softens native text.
+        y: Math.round(main.firstBaseline + lineIndex * main.lineSpacing - baselineOffset)
         horizontalAlignment: Text.AlignHCenter
         textFormat: Text.PlainText
         color: Kirigami.Theme.textColor
-        // Rasterised by FreeType at the screen's own pixel size, fully
-        // hinted as on Windows: sharp at any scale. Curve and distance-field
-        // rendering are never pixel-snapped (soft). Plasma's text is
-        // greyscale, like Windows 10's shell, by fontconfig
-        // (scripts/install-fonts.sh), not here.
+        // Native (FreeType) text, like the rest of Plasma: smoothing and
+        // hinting are the user's (System Settings > Text & Fonts).
         renderType: Text.NativeRendering
         font {
             family: main.baseFont.family
@@ -225,7 +223,6 @@ MouseArea {
             italic: main.baseFont.italic
             styleName: main.baseFont.styleName
             pixelSize: main.linePixelSize
-            hintingPreference: Font.PreferFullHinting
         }
 
         TextMetrics {
