@@ -132,8 +132,15 @@ PlasmaCore.PopupPlasmaWindow {
     readonly property int borderTop: (frameEdges & Qt.TopEdge) ? 1 : 0
     readonly property int borderBottom: (frameEdges & Qt.BottomEdge) ? 1 : 0
 
-    width: contentWidth + borderLeft + borderRight
-    height: bodyHeight + borderTop + borderBottom
+    // The window's size: the body and its borders. Plasma sizes the window
+    // from mainItem's implicit size plus the frame's padding, so mainItem
+    // asks for this minus the padding (below), never for the window's
+    // current size: that loop kept a stale width when Plasma resized the
+    // window before the borders were taken (a menu opened while another
+    // was up came out a column wider: a see-through column and a thick
+    // right border).
+    readonly property int windowWidth: contentWidth + borderLeft + borderRight
+    readonly property int windowHeight: bodyHeight + borderTop + borderBottom
 
     animated: true
     // The theme's solid frame, whose mask (the region KWin blurs behind
@@ -323,8 +330,8 @@ PlasmaCore.PopupPlasmaWindow {
     }
 
     mainItem: Item {
-        implicitWidth: jumpList.width - jumpList.leftPadding - jumpList.rightPadding
-        implicitHeight: jumpList.height - jumpList.topPadding - jumpList.bottomPadding
+        implicitWidth: jumpList.windowWidth - jumpList.leftPadding - jumpList.rightPadding
+        implicitHeight: jumpList.windowHeight - jumpList.topPadding - jumpList.bottomPadding
         focus: true
         Keys.onPressed: event => jumpList.handleKey(event)
     }
@@ -334,7 +341,8 @@ PlasmaCore.PopupPlasmaWindow {
     Item {
         parent: jumpList.contentItem
         z: 1000
-        anchors.fill: parent
+        width: jumpList.windowWidth
+        height: jumpList.windowHeight
 
         // The border, shared with the clock's flyout: "flyout" in the
         // theme's widgets/windowsmodern-surfaces.svg, 1 px on the edges
