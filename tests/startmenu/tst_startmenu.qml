@@ -82,6 +82,14 @@ Item {
                     rail.downloadsButtonItem.mapToItem(rail, 0, 0).y);
         }
 
+        // The glyphs are the icon theme's, asked for by their standard names.
+        function test_glyphsAreThemeIcons() {
+            compare(rail.powerButtonItem.glyph, "system-shutdown-symbolic");
+            compare(rail.settingsButtonItem.glyph, "preferences-system-symbolic");
+            compare(powerMenu().entries.map(e => e.glyph),
+                    ["system-suspend-symbolic", "system-shutdown-symbolic", "system-reboot-symbolic"]);
+        }
+
         function test_railToggles() {
             rail.downloadsButtonVisible = false;
             rail.userButtonVisible = false;

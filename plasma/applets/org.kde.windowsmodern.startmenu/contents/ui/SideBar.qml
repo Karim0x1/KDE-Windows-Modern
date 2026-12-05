@@ -191,7 +191,7 @@ Item {
 
             y: 5
             text: root.expanded ? root.tr("Collapse") : root.tr("Expand")
-            glyph: "menu"
+            glyph: "application-menu-symbolic"
             showLabel: false
             onClicked: {
                 expandTimer.stop();
@@ -220,7 +220,7 @@ Item {
                 id: downloadsButton
 
                 visible: root.downloadsButtonVisible
-                glyph: "download"
+                glyph: "folder-download-symbolic"
                 text: root.tr("Downloads")
                 onClicked: {
                     root.collapse();
@@ -232,7 +232,7 @@ Item {
                 id: homeButton
 
                 visible: root.homeButtonVisible
-                glyph: "folder"
+                glyph: "system-file-manager-symbolic"
                 text: root.tr("Home Folder")
                 onClicked: {
                     root.collapse();
@@ -244,7 +244,7 @@ Item {
                 id: settingsButton
 
                 visible: root.settingsButtonVisible
-                glyph: "settings"
+                glyph: "preferences-system-symbolic"
                 text: root.tr("System Settings")
                 onClicked: {
                     root.collapse();
@@ -255,7 +255,7 @@ Item {
             RailButton {
                 id: powerButton
 
-                glyph: "power"
+                glyph: "system-shutdown-symbolic"
                 text: root.tr("Power")
                 // Toggles the menu, and leaves the rail as it is (open or not).
                 onClicked: {
@@ -272,9 +272,9 @@ Item {
                     x: -powerButton.mapToItem(root, 0, 0).x
                     y: -height - 4
                     entries: [
-                        { text: root.tr("Suspend"), glyph: "sleep", action: "suspend" },
-                        { text: root.tr("Shut Down"), glyph: "power", action: "shutdown" },
-                        { text: root.tr("Restart"), glyph: "restart", action: "reboot" }
+                        { text: root.tr("Suspend"), glyph: "system-suspend-symbolic", action: "suspend" },
+                        { text: root.tr("Shut Down"), glyph: "system-shutdown-symbolic", action: "shutdown" },
+                        { text: root.tr("Restart"), glyph: "system-reboot-symbolic", action: "reboot" }
                     ]
                 }
             }
@@ -364,7 +364,7 @@ Item {
                             color: w10Colors.menuHover
                         }
                         Glyph {
-                            name: row.modelData.glyph
+                            source: row.modelData.glyph
                             x: 22 - 1 - width / 2
                             anchors.verticalCenter: parent.verticalCenter
                             color: w10Colors.text
@@ -416,7 +416,7 @@ Item {
 
         Glyph {
             visible: !button.face
-            name: button.glyph
+            source: button.glyph
             x: 25 - width / 2
             anchors.verticalCenter: parent.verticalCenter
             color: w10Colors.text
@@ -440,9 +440,9 @@ Item {
             Glyph {
                 visible: faceCircle.visible
                 anchors.centerIn: parent
-                width: 12
-                height: 12
-                name: "user"
+                width: 16
+                height: 16
+                source: "user-symbolic"
                 color: w10Colors.dark ? "#1F1F1F" : "#E4E4E4"
             }
             Image {

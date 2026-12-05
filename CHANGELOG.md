@@ -11,9 +11,10 @@ the `Version` field shared by every component's metadata.
 - Windows 10 port: the icon theme carries Windows 10's shell glyphs
   (Segoe MDL2 Assets) under KDE's names: the tray's volume, microphone,
   network, Wi-Fi (bars over the faint full fan, as Windows 10),
-  Bluetooth, battery, notification, brightness, Night Light, clipboard and removable-device icons, media controls, arrows,
-  refresh and pin, padded to KDE's icon margin so they match the size of
-  other icons. Made by `scripts/theme/mdl2-icons.py DIR` from SVGs
+  Bluetooth, battery, notification, brightness, Night Light, clipboard
+  and removable-device icons, media controls, arrows, refresh and pin,
+  padded to KDE's icon margin so they match the size of other icons
+  (the flat battery by its own outline). Made by `scripts/theme/mdl2-icons.py DIR` from SVGs
   exported from a Windows copy.
 - Plasma's own text (clock, calendar, jump lists, Start) follows System
   Settings > Text & Fonts like every app: `./install.sh fonts` no longer
@@ -29,8 +30,8 @@ the `Version` field shared by every component's metadata.
   tall; a 48 px rail of line glyphs (account, Downloads, Home, Settings,
   Power, with Windows 10's power menu) that opens to 256 px with names
   when the pointer rests on it; no blue line over the open Start button;
-  Windows 10's own glyphs where you install them from your Windows copy
-  (`scripts/install-mdl2-glyphs.sh`), drawn ones otherwise;
+  Windows 10's own glyphs (Segoe MDL2) as icons of the icon theme, under
+  standard names, so the rail follows the chosen icon theme;
   the favourites as Windows 10's small, medium or large tiles. It
   replaces the two-column menu; its old settings are gone.
 
