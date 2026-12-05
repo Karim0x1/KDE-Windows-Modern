@@ -27,13 +27,21 @@ PlasmaCore.PopupPlasmaWindow {
     height: grid.implicitHeight
 
     animated: true
-    // The theme's solid frame, hidden below: its mask (the region KWin
-    // blurs behind the window) is square, the others' have Windows 11's
-    // rounded corners.
+    // No shadow and no border, as on Windows 10: the grid is a flat square
+    // on the taskbar. Plasma draws a popup's shadow only along the edges
+    // its frame keeps, and sets those edges each time it places the
+    // window: they are cleared again whenever it does. The theme's solid
+    // frame, hidden, gives the square region KWin blurs behind the window.
     backgroundHints: PlasmaCore.PopupPlasmaWindow.SolidBackground
     removeBorderStrategy: Plasmoid.location === PlasmaCore.Types.Floating
         ? PlasmaCore.AppletPopup.AtScreenEdges
         : PlasmaCore.AppletPopup.AtScreenEdges | PlasmaCore.AppletPopup.AtPanelEdges
+    function clearBorders(): void {
+        if (overflow.borders !== 0) {
+            overflow.borders = 0;
+        }
+    }
+    onBordersChanged: Qt.callLater(clearBorders)
     popupDirection: switch (Plasmoid.location) {
         case PlasmaCore.Types.TopEdge:
             return Qt.BottomEdge;
@@ -48,14 +56,15 @@ PlasmaCore.PopupPlasmaWindow {
 
     onVisibleChanged: {
         if (visible) {
+            Qt.callLater(clearBorders);
             requestActivate();
             grid.layout.forceActiveFocus();
             systemTrayState.oldVisualIndex = systemTrayState.newVisualIndex = -1;
         }
     }
 
-    // The theme's frame is an item in the (transparent) window: hidden, the
-    // grid covers the whole window. KWin still draws the shadow.
+    // Should Plasma still create its frame item, it stays hidden: the grid
+    // covers the whole window.
     readonly property Item themeFrame: {
         for (const child of overflow.contentItem.children) {
             if (String(child).startsWith("PlasmaQuick::DialogBackground")) {
@@ -89,19 +98,6 @@ PlasmaCore.PopupPlasmaWindow {
         imagePath: (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersOpaqueBackground)
             ? "solid/widgets/windowsmodern-surfaces" : "widgets/windowsmodern-surfaces"
         elementId: "hidden-icons"
-
-        // The tray flyouts' 1 px border, on the edges the window keeps
-        // (none against the taskbar).
-        KSvg.FrameSvgItem {
-            z: 1
-            anchors.fill: parent
-            imagePath: parent.imagePath
-            prefix: "flyout"
-            enabledBorders: ((overflow.borders & Qt.TopEdge) ? KSvg.FrameSvg.TopBorder : 0)
-                | ((overflow.borders & Qt.BottomEdge) ? KSvg.FrameSvg.BottomBorder : 0)
-                | ((overflow.borders & Qt.LeftEdge) ? KSvg.FrameSvg.LeftBorder : 0)
-                | ((overflow.borders & Qt.RightEdge) ? KSvg.FrameSvg.RightBorder : 0)
-        }
 
         HiddenItemsView {
             id: grid

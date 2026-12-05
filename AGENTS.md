@@ -65,6 +65,12 @@ loads. Verify in the live session:
   drops when the pointer moves onto a child `MouseArea` stacked above it, so
   anything bound to it flickers. Track hover with a `HoverHandler`, and test
   hover in the live session; QtTest's synthetic hover hides the flicker.
+- **PlasmaWindow flag properties take no QML literal**: `borders: 0`,
+  `removeBorderStrategy: 0` and `PlasmaCore.AppletPopup.Never` are
+  "Invalid property assignment: unknown enumeration", and the whole
+  applet fails to load (the live tray vanished). Assign such values from
+  JavaScript, where a bad value is only a warning, and check the journal
+  after every install.
 - **Plasma's scripting API can crash plasmashell**: `evaluateScript`
   reading panel properties segfaults when a panel has no view (its screen
   is disconnected). Read `~/.config/plasma-org.kde.plasma.desktop-appletsrc`
