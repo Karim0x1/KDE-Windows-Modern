@@ -90,6 +90,19 @@ PlasmaCore.PopupPlasmaWindow {
             ? "solid/widgets/windowsmodern-surfaces" : "widgets/windowsmodern-surfaces"
         elementId: "hidden-icons"
 
+        // The tray flyouts' 1 px border, on the edges the window keeps
+        // (none against the taskbar).
+        KSvg.FrameSvgItem {
+            z: 1
+            anchors.fill: parent
+            imagePath: parent.imagePath
+            prefix: "flyout"
+            enabledBorders: ((overflow.borders & Qt.TopEdge) ? KSvg.FrameSvg.TopBorder : 0)
+                | ((overflow.borders & Qt.BottomEdge) ? KSvg.FrameSvg.BottomBorder : 0)
+                | ((overflow.borders & Qt.LeftEdge) ? KSvg.FrameSvg.LeftBorder : 0)
+                | ((overflow.borders & Qt.RightEdge) ? KSvg.FrameSvg.RightBorder : 0)
+        }
+
         HiddenItemsView {
             id: grid
             anchors.fill: parent

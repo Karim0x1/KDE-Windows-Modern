@@ -54,9 +54,9 @@ ContainmentItem {
     // on #EEEEEE light).
     readonly property color litColor: isDark ? Qt.rgba(1, 1, 1, 0.098) : Qt.rgba(1, 1, 1, 0.41)
     // A hovered cell in the chevron's flyout: white over the flyout's grey
-    // (the theme's "hidden-icons", #282828 / #E4E4E4 opaque), the share
-    // that gives Windows 10's #3D3D3D / #EFEFEF over the opaque grey, and
-    // lightens a translucent one alike.
+    // (the theme's "hidden-icons"), as much as Windows 10 adds to its own
+    // grid (#3D3D3D over #282828, #EFEFEF over #E4E4E4); it lightens a
+    // translucent grey alike.
     readonly property color overflowHoverColor: isDark ? Qt.rgba(1, 1, 1, 0.098) : Qt.rgba(1, 1, 1, 0.41)
 
     // The panel insets applets from its edges; Windows lights a button
@@ -506,12 +506,12 @@ ContainmentItem {
                     visible: false
                 }
 
-                // Draws a line between the applet dialog and the panel
+                // Plasma's line between the applet dialog and the panel.
+                // Off: Windows 10's flyouts sit flush on the taskbar, as
+                // the clock's does.
                 KSvg.SvgItem {
                     id: separator
-                    // Only draw for popups of panel applets, not desktop applets
-                    visible: [PlasmaCore.Types.TopEdge, PlasmaCore.Types.LeftEdge, PlasmaCore.Types.RightEdge, PlasmaCore.Types.BottomEdge]
-                        .includes(Plasmoid.location) && !dialog.margin
+                    visible: false
                     anchors {
                         topMargin: -dialog.topPadding
                         leftMargin: -dialog.leftPadding
