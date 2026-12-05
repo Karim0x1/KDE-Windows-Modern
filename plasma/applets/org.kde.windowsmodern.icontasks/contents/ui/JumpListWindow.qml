@@ -132,15 +132,29 @@ PlasmaCore.PopupPlasmaWindow {
     readonly property int borderTop: (frameEdges & Qt.TopEdge) ? 1 : 0
     readonly property int borderBottom: (frameEdges & Qt.BottomEdge) ? 1 : 0
 
-    // The window's size: the body and its borders. Plasma sizes the window
-    // from mainItem's implicit size plus the frame's padding, so mainItem
-    // asks for this minus the padding (below), never for the window's
-    // current size: that loop kept a stale width when Plasma resized the
-    // window before the borders were taken (a menu opened while another
-    // was up came out a column wider: a see-through column and a thick
-    // right border).
+    // The window's size: the body and its borders; mainItem asks for the
+    // same minus the frame's padding. Plasma also resizes the window
+    // itself (as its borders drop against the screen's edge), which leaves
+    // these bindings' values unchanged, so they never applied again: a
+    // menu opened while another was up kept a width a column too wide (a
+    // see-through column and a thick right border). Any other size is put
+    // back once Plasma is done.
     readonly property int windowWidth: contentWidth + borderLeft + borderRight
     readonly property int windowHeight: bodyHeight + borderTop + borderBottom
+    width: windowWidth
+    height: windowHeight
+    function keepSize(): void {
+        Qt.callLater(() => {
+            if (jumpList.width !== jumpList.windowWidth) {
+                jumpList.width = Qt.binding(() => jumpList.windowWidth);
+            }
+            if (jumpList.height !== jumpList.windowHeight) {
+                jumpList.height = Qt.binding(() => jumpList.windowHeight);
+            }
+        });
+    }
+    onWidthChanged: keepSize()
+    onHeightChanged: keepSize()
 
     animated: true
     // The theme's solid frame, whose mask (the region KWin blurs behind
