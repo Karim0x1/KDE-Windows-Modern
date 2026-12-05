@@ -99,6 +99,30 @@ PlasmaCore.PopupPlasmaWindow {
             ? "solid/widgets/windowsmodern-surfaces" : "widgets/windowsmodern-surfaces"
         elementId: "hidden-icons"
 
+        // The tray flyouts' 1 px border, on every side but the taskbar's
+        // (the window's own borders are cleared above, for the shadow).
+        KSvg.FrameSvgItem {
+            readonly property int panelSide: {
+                switch (Plasmoid.location) {
+                case PlasmaCore.Types.TopEdge:
+                    return KSvg.FrameSvg.TopBorder;
+                case PlasmaCore.Types.LeftEdge:
+                    return KSvg.FrameSvg.LeftBorder;
+                case PlasmaCore.Types.RightEdge:
+                    return KSvg.FrameSvg.RightBorder;
+                case PlasmaCore.Types.BottomEdge:
+                    return KSvg.FrameSvg.BottomBorder;
+                default:
+                    return 0;
+                }
+            }
+            z: 1
+            anchors.fill: parent
+            imagePath: parent.imagePath
+            prefix: "flyout"
+            enabledBorders: KSvg.FrameSvg.AllBorders & ~panelSide
+        }
+
         HiddenItemsView {
             id: grid
             anchors.fill: parent

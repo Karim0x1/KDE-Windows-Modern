@@ -423,9 +423,11 @@ Tray icons stay separate, Windows 10 style: each opens its own page
   from the content plus a frame padding that changes while Plasma places
   it): Windows 10's overflow, a
   flat square centred on the chevron and touching the taskbar, no
-  border, shadow, title or padding (the theme's frame is hidden, and its
+  shadow, title or padding (the theme's frame is hidden, and its
   `borders` are cleared each time Plasma places the window: Plasma draws
-  a popup's shadow only along the edges its frame keeps). 40 px cells, icons centred (22 px, as on the taskbar; Windows'
+  a popup's shadow only along the edges its frame keeps). The tray
+  flyouts' 1 px border ("flyout", `#565656` at 50%) on every side but
+  the taskbar's, drawn by the grid itself. 40 px cells, icons centred (22 px, as on the taskbar; Windows'
   16 px glyphs have no margin), filled left to right and top
   to bottom; as many columns as the square root of the count, rounded up
   (measured: three icons 2 × 2, 80 × 80 px; five icons 3 × 2,
@@ -599,7 +601,7 @@ hand edit), never in an applet:
   showed the desktop blurred along its edges but sharp in its corners.
   `solid/dialogs/background.svg`'s mask is square (its visible frame is
   unchanged). KWin still blurs behind them. The hidden icons' grid (no
-  border, no shadow) and the tray's applet flyouts (network, volume…) do
+  shadow; its border drawn on every side but the taskbar's) and the tray's applet flyouts (network, volume…) do
   the same: Windows 10's
   network and volume flyouts are the clock flyout's surface, and the
   theme's popup frame (`translucent/dialogs/background.svg`, kept for
