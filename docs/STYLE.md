@@ -279,6 +279,11 @@ of its mechanisms come from Kickoff.
   `#414141` / `#F6F6F6`, a 12 px shadow on the list (22% black at its
   edge). It closes when the pointer leaves, a button is used, or the
   launcher closes. No tooltips: the open rail names the buttons.
+- **Glyphs** (`win10/Glyph.qml`): Windows 10's own (Segoe MDL2 Assets)
+  where the user installed them as SVG with `scripts/install-mdl2-glyphs.sh
+  DIR` (into `~/.local/share/windows-modern/glyphs/`, white and black); the
+  font is Microsoft's and is never shipped, like Segoe UI. Otherwise the
+  menu's drawings in `code/glyphs.js`, in the same 1 px line style.
 - **Tiles** (`FavoriteList.qml`): the favourites on a grid of 52, 104 or
   208 px cells (the Favorite tiles setting): Windows 10's small (48 × 48),
   medium (100 × 100) and large (204 × 204) tiles, 4 px apart, six, three

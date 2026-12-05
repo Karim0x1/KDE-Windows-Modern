@@ -16,6 +16,8 @@ the `Version` field shared by every component's metadata.
   tall; a 48 px rail of line glyphs (account, Downloads, Home, Settings,
   Power, with Windows 10's power menu) that opens to 256 px with names
   when the pointer rests on it; no blue line over the open Start button;
+  Windows 10's own glyphs where you install them from your Windows copy
+  (`scripts/install-mdl2-glyphs.sh`), drawn ones otherwise;
   the favourites as Windows 10's small, medium or large tiles. It
   replaces the two-column menu; its old settings are gone.
 
