@@ -8,6 +8,13 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- Windows 10 port: the icon theme carries Windows 10's shell glyphs
+  (Segoe MDL2 Assets) under KDE's names: the tray's volume, microphone,
+  network, Wi-Fi (bars over the faint full fan, as Windows 10),
+  Bluetooth, battery, notification, brightness, Night Light, clipboard and removable-device icons, media controls, arrows,
+  refresh and pin, padded to KDE's icon margin so they match the size of
+  other icons. Made by `scripts/theme/mdl2-icons.py DIR` from SVGs
+  exported from a Windows copy.
 - Plasma's own text (clock, calendar, jump lists, Start) follows System
   Settings > Text & Fonts like every app: `./install.sh fonts` no longer
   forces it to greyscale (and removes the rule an earlier install wrote),

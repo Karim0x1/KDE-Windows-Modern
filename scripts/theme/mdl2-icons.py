@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""Windows 10's shell glyphs (Segoe MDL2 Assets) as icons of our icon theme.
+
+Windows 10 draws its shell's glyphs (the tray, Start's rail and power
+menu…) from the Segoe MDL2 Assets font. Exported one SVG per code point
+(named like uniE7E8_SegoeMDL2Assets.svg, with fill="currentColor"), this
+writes them into icons/windows-modern/ under freedesktop names, as KDE's
+monochrome icons: the colour comes from the current colour scheme
+(ColorScheme-Text), so Plasma draws them white or black with the theme and
+any applet or app asking for the name gets Windows 10's glyph.
+
+A font glyph fills its whole em box; KDE's icons keep a margin (Breeze
+draws 16 px in a 22 px icon, 12 in 16). The em is padded to match, so
+the glyphs sit at the same size as the theme's other icons: a 22 px icon
+holds Windows' 16 px glyph.
+
+Each name is written as given and, unless it already is one, as its
+"-symbolic" variant too, which Plasma asks for when it wants a monochrome
+glyph.
+
+Like Windows 10, a level shown by part of a glyph (Wi-Fi strength) is
+drawn over the whole glyph at 35% (Windows' "background" glyph), and an
+off state (Bluetooth, Night Light) is the whole glyph at 35%.
+
+Usage: scripts/theme/mdl2-icons.py DIR    (e.g. ~/Pictures/icons)
+"""
+import re
+import sys
+from pathlib import Path
+
+THEME = Path(__file__).resolve().parents[2] / "icons/windows-modern"
+
+# A glyph: a code point ("E7E8"), a file of DIR ("audio-volume-muted.svg"),
+# or layers [(glyph, opacity), …] drawn bottom first.
+FAINT = 0.35
+
+WIFI_FULL = "E701"   # Wifi: the full fan Windows draws faintly behind
+
+
+def wifi(level):
+    return [(WIFI_FULL, FAINT)] + ([(level, 1)] if level else [])
+
+
+def faint(code):
+    return [(code, FAINT)]
+
+
+# (folder, names, glyph, the glyph's name in Segoe MDL2 Assets)
+ICONS = [
+    # Start's rail and power menu.
+    ("actions", ["application-menu-symbolic"], "E700", "GlobalNavigationButton"),
+    ("actions", ["folder-download-symbolic", "download"], "E118", "Download"),
+    ("actions", ["system-file-manager-symbolic"], "EC50", "FileExplorer"),
+    ("actions", ["preferences-system-symbolic"], "E115", "Settings"),
+    ("actions", ["system-shutdown-symbolic"], "E7E8", "PowerButton"),
+    ("actions", ["system-shutdown-update"], "F83D", "PowerButtonUpdate"),
+    ("actions", ["system-suspend-symbolic"], "E708", "QuietHours (Start's Sleep)"),
+    ("actions", ["system-reboot-symbolic"], "F83E", "RestartUpdate"),
+    ("actions", ["user-symbolic"], "E77B", "Contact"),
+
+    # Arrows and chevrons.
+    ("actions", ["arrow-up", "go-up"], "E010", "ScrollChevronUpLegacy"),
+    ("actions", ["arrow-down", "go-down"], "E011", "ScrollChevronDownLegacy"),
+    ("actions", ["arrow-left"], "E00E", "ScrollChevronLeftLegacy"),
+    ("actions", ["arrow-right"], "E00F", "ScrollChevronRightLegacy"),
+
+    # Media controls.
+    ("actions", ["media-playback-start"], "E102", "Play"),
+    ("actions", ["media-playback-pause"], "E103", "Pause"),
+    ("actions", ["media-playback-stop"], "E15B", "Stop"),
+    ("actions", ["media-skip-backward"], "E100", "Previous"),
+    ("actions", ["media-skip-forward"], "E101", "Next"),
+    ("status", ["media-playback-playing"], "E102", "Play"),
+    ("status", ["media-playback-paused"], "E103", "Pause"),
+    ("status", ["media-playback-stopped"], "E15B", "Stop"),
+
+    # Other actions.
+    ("actions", ["view-refresh"], "E117", "Refresh"),
+    ("actions", ["help-contextual"], "E11B", "Help"),
+    ("actions", ["window-pin", "pin"], "E141", "Pin"),
+    ("actions", ["window-unpin"], "E196", "Unpin"),
+
+    # Volume.
+    ("status", ["audio-volume-muted", "audio-volume-muted-panel"], "audio-volume-muted.svg", "Mute (the user's drawing)"),
+    ("status", ["audio-volume-low-zero-panel", "audio-volume-off"], "E992", "Volume0"),
+    ("status", ["audio-volume-low", "audio-volume-low-panel"], "E993", "Volume1"),
+    ("status", ["audio-volume-medium", "audio-volume-medium-panel"], "E994", "Volume2"),
+    ("status", ["audio-volume-high", "audio-volume-high-panel"], "E995", "Volume3"),
+    ("status", ["microphone-sensitivity-low", "microphone-sensitivity-medium",
+                "microphone-sensitivity-high"], "EC71", "MicOn"),
+    ("status", ["microphone-sensitivity-muted"], "EC54", "MicOff"),
+
+    # Network.
+    ("status", ["network-wired", "network-wired-activated", "nm-device-wired"], "E839", "Ethernet"),
+    ("status", ["network-offline", "nm-no-connection"], "F384", "NetworkOffline"),
+    ("status", ["network-wireless-hotspot"], "E88A", "WifiHotspot"),
+    # The network popup's toolbar buttons are checkable: one glyph for
+    # both states, as Windows 10's quick-action tiles.
+    ("status", ["network-flightmode-on", "network-flightmode-off"], "EC40", "MobAirplane"),
+    ("status", ["network-wireless-on", "network-wireless-off"], WIFI_FULL, "Wifi"),
+    # Plasma's 0-100 in steps of 20 on Windows 10's four bars; the Wi-Fi
+    # list's secured networks (-locked) and the other naming schemes alike.
+    ("status", ["network-wireless-connected-00", "network-wireless-0", "network-wireless-0-locked",
+                "network-wireless-signal-none", "network-wireless-secure-signal-none",
+                "nm-signal-0", "nm-signal-00", "nm-signal-0-secure", "nm-signal-00-secure"],
+     wifi(None), "Wifi at 35%"),
+    ("status", ["network-wireless-connected-20", "network-wireless-20", "network-wireless-20-locked",
+                "network-wireless-signal-weak", "network-wireless-secure-signal-weak",
+                "network-wireless-signal-low", "network-wireless-secure-signal-low",
+                "nm-signal-25", "nm-signal-25-secure"], wifi("E872"), "Wifi1 over Wifi"),
+    ("status", ["network-wireless-connected-40", "network-wireless-40", "network-wireless-40-locked",
+                "network-wireless-signal-ok", "network-wireless-secure-signal-ok",
+                "nm-signal-50", "nm-signal-50-secure"], wifi("E873"), "Wifi2 over Wifi"),
+    ("status", ["network-wireless-connected-60", "network-wireless-60", "network-wireless-60-locked",
+                "network-wireless-signal-good", "network-wireless-secure-signal-good",
+                "nm-signal-75", "nm-signal-75-secure"], wifi("E874"), "Wifi3 over Wifi"),
+    ("status", ["network-wireless-connected-80", "network-wireless-80", "network-wireless-80-locked",
+                "network-wireless-connected-100", "network-wireless-100", "network-wireless-100-locked",
+                "network-wireless-signal-excellent", "network-wireless-secure-signal-excellent",
+                "nm-signal-100", "nm-signal-100-secure", "network-wireless-connected"], WIFI_FULL, "Wifi"),
+
+    # Bluetooth.
+    ("status", ["network-bluetooth", "network-bluetooth-activated", "bluetooth-active"], "EC41", "MobBluetooth"),
+    ("status", ["network-bluetooth-inactive", "bluetooth-disabled"], faint("EC41"), "MobBluetooth at 35%"),
+
+    # Battery: Plasma's levels in steps of 10 on Windows 10's eleven
+    # (Battery0-9 E850-E859, Battery10 E83F; BatteryCharging0-8
+    # E85A-E862, BatteryCharging9 E83E, also for a full charging battery).
+    *[("status", [f"battery-{n:03d}"], f"E8{0x50 + n // 10:02X}", f"Battery{n // 10}")
+      for n in range(0, 100, 10)],
+    ("status", ["battery-100"], "E83F", "Battery10"),
+    *[("status", [f"battery-{n:03d}-charging"], f"E8{0x5A + n // 10:02X}", f"BatteryCharging{n // 10}")
+      for n in range(0, 90, 10)],
+    ("status", ["battery-090-charging", "battery-100-charging", "battery-100-charged",
+                "battery-full-charged"], "E83E", "BatteryCharging9"),
+    # The applet's own icon (its metadata's battery-full, shown in the
+    # hidden icons) and the GNOME-style level names.
+    ("status", ["battery", "battery-full"], "E83F", "Battery10"),
+    ("status", ["battery-good"], "E857", "Battery7"),
+    ("status", ["battery-medium"], "E855", "Battery5"),
+    ("status", ["battery-low"], "E852", "Battery2"),
+    ("status", ["battery-caution"], "E851", "Battery1"),
+    ("status", ["battery-empty"], "E850", "Battery0"),
+    ("status", ["battery-full-charging"], "E83E", "BatteryCharging9"),
+    ("status", ["battery-good-charging"], "E861", "BatteryCharging7"),
+    ("status", ["battery-medium-charging"], "E85F", "BatteryCharging5"),
+    ("status", ["battery-low-charging"], "E85C", "BatteryCharging2"),
+    ("status", ["battery-caution-charging"], "E85B", "BatteryCharging1"),
+    ("status", ["battery-empty-charging"], "E85A", "BatteryCharging0"),
+    # With a power profile Plasma appends "-profile-<profile>" to the level.
+    *[("status", [f"battery-{n:03d}{c}-profile-{prof}" for prof in ("balanced", "performance", "powersave")],
+       (f"E8{0x50 + n // 10:02X}" if n < 100 else "E83F") if not c else
+       (f"E8{0x5A + n // 10:02X}" if n < 90 else "E83E"), "Battery / BatteryCharging")
+      for n in range(0, 101, 10) for c in ("", "-charging")],
+
+    # Notifications (Windows 10's Action Center).
+    ("status", ["notification-inactive"], "E91C", "ActionCenter"),
+    ("status", ["notification-active"], "E7E7", "ActionCenterNotification"),
+    ("status", ["notification-disabled"], "EE79", "ActionCenterQuiet"),
+
+    # Display and devices.
+    ("status", ["brightness-high", "brightness-low", "display-brightness-high-symbolic",
+                "display-brightness-medium-symbolic", "display-brightness-low-symbolic",
+                "display-brightness-symbolic"], "E706", "Brightness"),
+    ("status", ["keyboard-brightness-symbolic"], "ED39", "KeyboardBrightness"),
+    ("status", ["redshift-status-on"], "F08C", "BlueLight"),
+    ("status", ["redshift-status-off"], faint("F08C"), "BlueLight at 35%"),
+    ("status", ["klipper-symbolic", "klipper", "clipboard"], "F0E3", "ClipboardList"),
+    # Disks & Devices shows the plugged device's own icon.
+    ("status", ["device-notifier", "media-removable", "drive-removable-media",
+                "drive-removable-media-usb", "drive-removable-media-usb-pendrive"], "E88E", "USB"),
+]
+
+# Windows 10's battery is wide and flat (1600 x 768 of the 2048 em,
+# 1728 x 896 with the charging plug): sized by the em it was a 10 px
+# sliver. The battery glyphs are sized by the box around both instead,
+# 20 px wide in the 22 px icon (Breeze's battery is as wide), one scale
+# for every level.
+BATTERY_CODES = {f"E8{v:02X}" for v in range(0x50, 0x63)} | {"E83E", "E83F"}
+BATTERY_BOX = (128, 640, 1856, 1536)   # x0, y0, x1, y1 in font units
+BATTERY_WIDTH = 20                     # px of the 22 px icon
+
+TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="{viewbox}">
+  <!-- Segoe MDL2 Assets {source}: Windows 10's shell glyph.
+       Generated by scripts/theme/mdl2-icons.py. -->
+  <defs>
+    <style type="text/css" id="current-color-scheme">
+      .ColorScheme-Text {{ color:#232629; }}
+    </style>
+  </defs>
+{paths}
+</svg>
+"""
+
+
+def read(src: Path, glyph: str):
+    file = src / (glyph if glyph.endswith(".svg") else f"uni{glyph}_SegoeMDL2Assets.svg")
+    if not file.is_file():
+        return None
+    text = file.read_text()
+    viewbox = re.search(r'viewBox="([^"]+)"', text)
+    paths = re.findall(r'<path\b[^>]*?\bd="([^"]+)"', text, re.S)
+    if not viewbox or not paths:
+        sys.exit(f"{file}: no viewBox or no path")
+    return viewbox.group(1), [" ".join(d.split()) for d in paths]
+
+
+def convert(src: Path, glyph, label: str):
+    layers = glyph if isinstance(glyph, list) else [(glyph, 1)]
+    viewbox, body = None, []
+    for code, opacity in layers:
+        found = read(src, code)
+        if found is None:
+            return None, code
+        viewbox = viewbox or found[0]
+        style = "fill:currentColor" + ("" if opacity == 1 else f";fill-opacity:{opacity}")
+        body += [f'  <path class="ColorScheme-Text" style="{style}" d="{d}"/>' for d in found[1]]
+    if all(code in BATTERY_CODES for code, _ in layers):
+        x0, y0, x1, y1 = BATTERY_BOX
+        side = (x1 - x0) * 22 / BATTERY_WIDTH
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        box = " ".join(f"{v:g}" for v in (cx - side / 2, cy - side / 2, side, side))
+    else:
+        # The glyph's em (the box's height) is 16 of the icon's 22 px.
+        x, y, w, h = (float(v) for v in viewbox.split())
+        pad = h * 3 / 16
+        box = " ".join(f"{v:g}" for v in (x - pad, y - pad, w + 2 * pad, h + 2 * pad))
+    codes = " + ".join(c if c.endswith(".svg") else f"U+{c}" for c, _ in layers)
+    return TEMPLATE.format(viewbox=box, source=f"{codes} {label}", paths="\n".join(body)), None
+
+
+def main(folder: str) -> None:
+    src = Path(folder).expanduser()
+    written, missing = 0, set()
+    for sub, names, glyph, label in ICONS:
+        svg, absent = convert(src, glyph, label)
+        if svg is None:
+            missing.add(f"{absent} ({', '.join(names)})")
+            continue
+        for name in names:
+            for variant in [name] if name.endswith("-symbolic") else [name, name + "-symbolic"]:
+                # Every folder of the theme holding the name (an older
+                # drawing left in devices/ would win over status/), else
+                # the entry's own folder.
+                targets = sorted(THEME.glob(f"*/{variant}.svg")) or [THEME / sub / f"{variant}.svg"]
+                for target in targets:
+                    target.write_text(svg)
+                    written += 1
+    print(f"{written} icons written to {THEME}")
+    for m in sorted(missing):
+        print(f"  not in {src}: {m}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    main(sys.argv[1])
