@@ -75,8 +75,20 @@ JumpListWindow {
         Plasmoid.contextualActionsAboutToShow();
         sections = buildSections();
         opened = true;
+        // Closes for losing focus only once it has had focus: when it
+        // replaces another list (right-click on a second button while one
+        // is open, seen on a virtual desktop other than the apps'), focus
+        // leaves it for a moment as the old list goes, before it is given
+        // focus, and it closed 20 ms after opening.
+        hideOnWindowDeactivate = false;
         visible = true;
         requestActivate();
+    }
+
+    onActiveChanged: {
+        if (active) {
+            hideOnWindowDeactivate = true;
+        }
     }
 
     // "&Close" → "Close" ("&&" is a literal ampersand).

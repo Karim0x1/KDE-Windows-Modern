@@ -86,6 +86,12 @@ loads. Verify in the live session:
 - **The Start button's "Shut down" is a split button**: its left part
   shuts down immediately; only the right-hand chevron opens the menu. Never
   click the left part in a test.
+- **A popup that hides on focus loss can close as it opens**: a
+  `PlasmaCore.PopupPlasmaWindow` with `hideOnWindowDeactivate` shown
+  while another such popup closes (a jump list replacing another) briefly
+  loses focus and hides 20 ms after opening, with no QML in the trace.
+  Turn the flag off when showing it and back on once it is `active`
+  (`ContextMenu.qml`), not with a timer.
 - **Native Qt menus close instantly under uinput input** (e.g. the
   taskbar's right-click menu); a real mouse works. Check those by hand.
 - **`spectacle --output` rewrites the user's settings**: Spectacle stores

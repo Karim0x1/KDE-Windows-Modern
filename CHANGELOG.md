@@ -148,6 +148,9 @@ the `Version` field shared by every component's metadata.
 
 ### Fixed
 
+- Taskbar: right-clicking another button while a jump list is open opens
+  that button's list instead of closing it at once (seen on a virtual
+  desktop other than the apps').
 - Right-clicking a taskbar button works again after switching to
   another task manager and back (nothing opened until Plasma restarted).
 - Taskbar icons no longer shift by a pixel when an app opens or closes
