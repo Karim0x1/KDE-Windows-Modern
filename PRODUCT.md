@@ -95,10 +95,13 @@ Not added, even on request, unless this brief changes:
   shadow, measured. Rounded corners were considered and not wanted.
 - **Lock and login screens look the same in light and dark mode,** as on
   Windows (white text over the wallpaper); there is no light variant.
-- **Start menu:** feature-complete as far as the product is concerned.
-  Changes are bug fixes and polish only. The Phase 2 ideas in
-  `docs/STARTMENU_PLAN.md` (folders, launch tracking, command palette) are
-  not planned.
+- **Start menu:** Karim's W10 launcher, drawn as Windows 10's Start. Its
+  behaviour, applications list and search are the launcher's and are not
+  redesigned here; only the surface, rail, tiles and Start button follow
+  Windows 10. "Recently added" (newly installed apps) stays, with a
+  setting to hide it; "Most used" and launch tracking do not. Tiles are
+  the favourites, small, medium or large, never live and not grouped.
+  Folders in the app list are not planned.
 
 ## Roadmap
 
@@ -126,7 +129,7 @@ surface is ported it keeps the Windows 11 look of `main`.
 | Done | Taskbar buttons (Icon Tasks) | Measured against a Windows 10 VM at 100%: 48 × 40 px flat tiles 1 px apart, 24 px icons, 2 px running bar (inset in the background, full on hover/focus), stacked groups, orange attention, green progress; square window previews with the red close button. |
 | Done | Panel layout | 40 px, left-aligned, pinned browser / file manager / Store. |
 | Done | Tooltip frame | Square corners (all Plasma tooltips). |
-| To do | Start menu | Windows 10 Start: app list and tiles area (no live tiles, see slop). |
+| Done | Start menu | Karim's W10 launcher, its behaviour unchanged, measured against a Windows 10 VM at 100%: 640 px flat menu against the taskbar; 48 px rail of line glyphs that opens on hover; the favourites as small, medium or large tiles. |
 | Done | Clock | Measured against a Windows 10 VM at 100%: two-line Segoe UI 12 px taskbar clock, lit while hovered or open; Windows 10's flat 360 × 495 px flyout (time with seconds, long date, month / year / decade calendar) with a "Date and time settings" link where early Windows 10 had it (no agenda). |
 | Done | Show Desktop | Windows 10's 5 px button: a 1 px line, the rest lit on hover, reaching the screen's edge; minimizes every window and restores them on the next click, as Windows 10 does (not Plasma's peek-like show-desktop mode). |
 | Done | System tray bar | Measured: 22 px buttons 2 px apart with the icon theme's icons at their own 22 px (about Windows' 16 px of ink), lit like the clock; a 24 px chevron with Windows 10's 12 × 7 px glyph, opening the flat overflow grid (40 px cells, `#282828` / `#E4E4E4`, hovered cell lit). |

@@ -25,6 +25,24 @@ KCM.SimpleKCM {
     property alias cfg_applicationIconSize: applicationIconSize.currentIndex
     property alias cfg_favoriteIconSize: favoriteIconSize.currentIndex
 
+    // Plasma sets every entry of main.xml, and its default, on each page:
+    // entries without a control here are declared so that it does not warn.
+    property string cfg_icon
+    property string cfg_iconDefault
+    property bool cfg_showListDescriptionsDefault
+    property bool cfg_showResultDescriptionsDefault
+    property bool cfg_showRecentAdditionsDefault
+    property int cfg_applicationIconSizeDefault
+    property int cfg_favoriteIconSizeDefault
+    property bool cfg_showUserButton
+    property bool cfg_showUserButtonDefault
+    property bool cfg_showDownloadsButton
+    property bool cfg_showDownloadsButtonDefault
+    property bool cfg_showHomeButton
+    property bool cfg_showHomeButtonDefault
+    property bool cfg_showSettingsButton
+    property bool cfg_showSettingsButtonDefault
+
     Kirigami.FormLayout {
         QQC2.CheckBox {
             id: listDescriptions
@@ -53,7 +71,7 @@ KCM.SimpleKCM {
         QQC2.ComboBox {
             id: favoriteIconSize
 
-            Kirigami.FormData.label: i18nc("@label:listbox", "Favorite icons:")
+            Kirigami.FormData.label: i18nc("@label:listbox", "Favorite tiles:")
             model: [
                 i18nc("@item:inlistbox favorite icon size", "Small"),
                 i18nc("@item:inlistbox favorite icon size", "Medium"),

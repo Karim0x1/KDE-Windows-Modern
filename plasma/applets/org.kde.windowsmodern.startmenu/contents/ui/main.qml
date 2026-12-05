@@ -16,22 +16,27 @@ import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.plasmoid
 import org.kde.plasma.private.kicker as Kicker
 
+import "win10"
+
 PlasmoidItem {
     id: root
 
-    // Same default icon as Kickoff (its "icon" config entry and
-    // applets/kickoff/contents/ui/code/tools.js defaultIconName): the symbolic
-    // variant, which follows the theme's text colour like the other panel
-    // buttons.
-    Plasmoid.icon: "start-here-kde-symbolic"
+    // The Start logo (the "icon" config entry, as in Kickoff; the global
+    // theme's layout sets it): Windows Modern's icon theme draws Windows 10's.
+    Plasmoid.icon: root.configValue("icon", "start-here")
     preferredRepresentation: compactRepresentation
+    // Windows 10's Start button: the logo on the taskbar's hover tile.
+    compactRepresentation: CompactRepresentation {
+        launcher: root
+    }
 
     // ---------------------------------------------------------------------
     // Metrics (everything scales with the theme's font metrics / icon sizes)
     // ---------------------------------------------------------------------
     readonly property int contentSpacing: Kirigami.Units.smallSpacing
-    readonly property int contentHeight: Kirigami.Units.gridUnit * 26
-    readonly property int sideBarWidth: Kirigami.Units.iconSizes.medium
+    // Windows 10's Start menu is 640 px tall, its rail 48 px wide.
+    readonly property int contentHeight: 640
+    readonly property int sideBarWidth: 48
 
     // ---------------------------------------------------------------------
     // Configuration (package/contents/config/main.xml)
@@ -59,7 +64,9 @@ PlasmoidItem {
     readonly property int applicationIconSizeIndex: Math.max(0, Math.min(1, root.configValue("applicationIconSize", 0)))
     readonly property int applicationIconSize: [Kirigami.Units.iconSizes.smallMedium, Kirigami.Units.iconSizes.medium][root.applicationIconSizeIndex]
     readonly property int favoriteIconSizeIndex: Math.max(0, Math.min(2, root.configValue("favoriteIconSize", 0)))
-    readonly property int favoriteCellSize: [Kirigami.Units.iconSizes.large, Kirigami.Units.iconSizes.huge, Kirigami.Units.iconSizes.enormous][root.favoriteIconSizeIndex]
+    // Windows 10's small, medium and large tiles (48, 100 and 204 px) and the
+    // 4 px gap after each.
+    readonly property int favoriteCellSize: [52, 104, 208][root.favoriteIconSizeIndex]
 
     // Dragging applications/favorites around is only allowed on a mutable
     // containment, like in Kickoff.
@@ -201,6 +208,131 @@ PlasmoidItem {
 
         anchors.fill: parent
 
+        // ── Windows 10's surface ────────────────────────────────────────
+        // Plasma puts the launcher in an applet popup. Windows 10's Start is
+        // flat and square (#1F1F1F dark, #E4E4E4 light), with no frame against
+        // the taskbar or the screen's edges: the theme's frame is hidden and the
+        // theme's "start-menu" surface fills the whole window instead. It follows
+        // the panel's opacity, as every popup of a panel applet does.
+        readonly property var popup: Window.window && ("removeBorderStrategy" in Window.window) ? Window.window : null
+        readonly property var popupContent: popup ? popup.mainItem : null
+        readonly property bool opaque: (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersOpaqueBackground) !== 0
+        readonly property string surfacesPath: opaque ? "solid/widgets/windowsmodern-surfaces"
+                                                      : "widgets/windowsmodern-surfaces"
+
+        Binding {
+            target: fullRepresentationItem.popup
+            when: fullRepresentationItem.popup !== null
+            property: "removeBorderStrategy"
+            value: 0x1 | 0x2 // AtScreenEdges | AtPanelEdges
+        }
+
+        // The theme's solid frame: its mask (what KWin blurs behind the window)
+        // is square, as the menu is.
+        Binding {
+            target: fullRepresentationItem.popup
+            when: fullRepresentationItem.popup !== null
+            property: "backgroundHints"
+            value: 1 // PlasmaWindow.SolidBackground
+        }
+
+        readonly property Item themeFrame: {
+            if (!popup) {
+                return null;
+            }
+            for (const child of popup.contentItem.children) {
+                if (String(child).startsWith("PlasmaQuick::DialogBackground")) {
+                    return child;
+                }
+            }
+            return null;
+        }
+        Binding {
+            target: fullRepresentationItem.themeFrame
+            when: target !== null
+            property: "visible"
+            value: false
+        }
+
+        // Plasma's line against the panel.
+        readonly property Item panelLine: {
+            if (!popupContent) {
+                return null;
+            }
+            for (const child of popupContent.children) {
+                if (String(child).startsWith("KSvg::SvgItem")) {
+                    return child;
+                }
+            }
+            return null;
+        }
+        Binding {
+            target: fullRepresentationItem.panelLine
+            when: target !== null
+            property: "visible"
+            value: false
+        }
+
+        Style {
+            id: w10Colors
+        }
+
+        // How far this item sits from the window's edges: the popup's
+        // paddings and the gap Plasma keeps for its line against the panel.
+        // The layout below reaches over them, so the rail is flush with the
+        // window's edges, as Windows 10's is.
+        property rect inset: Qt.rect(0, 0, 0, 0)
+        function updateInset() {
+            if (!popup || !popup.contentItem) {
+                inset = Qt.rect(0, 0, 0, 0);
+                return;
+            }
+            const p = fullRepresentationItem.mapToItem(popup.contentItem, 0, 0);
+            inset = Qt.rect(Math.max(0, p.x), Math.max(0, p.y),
+                            Math.max(0, popup.contentItem.width - p.x - fullRepresentationItem.width),
+                            Math.max(0, popup.contentItem.height - p.y - fullRepresentationItem.height));
+        }
+        onWidthChanged: Qt.callLater(updateInset)
+        onHeightChanged: Qt.callLater(updateInset)
+        onPopupChanged: Qt.callLater(updateInset)
+        Connections {
+            target: fullRepresentationItem.popup
+            ignoreUnknownSignals: true
+
+            function onWidthChanged() {
+                Qt.callLater(fullRepresentationItem.updateInset);
+            }
+            function onHeightChanged() {
+                Qt.callLater(fullRepresentationItem.updateInset);
+            }
+            function onVisibleChanged() {
+                Qt.callLater(fullRepresentationItem.updateInset);
+            }
+            function onBordersChanged() {
+                Qt.callLater(fullRepresentationItem.updateInset);
+            }
+        }
+
+        Surface {
+            parent: fullRepresentationItem.popup ? fullRepresentationItem.popup.contentItem : fullRepresentationItem
+            anchors.fill: parent
+            z: -1
+            imagePath: fullRepresentationItem.surfacesPath
+            elementId: "start-menu"
+            fallback: w10Colors.menu
+        }
+
+        // The rail and its power menu close with the launcher.
+        Connections {
+            target: root
+
+            function onExpandedChanged() {
+                if (!root.expanded) {
+                    sideBar.reset();
+                }
+            }
+        }
+
         // Shared drag source, used for application -> favorites drag & drop.
         Item {
             id: dragSource
@@ -261,6 +393,10 @@ PlasmoidItem {
 
         ColumnLayout {
             anchors.fill: parent
+            anchors.leftMargin: -fullRepresentationItem.inset.x
+            anchors.topMargin: -fullRepresentationItem.inset.y
+            anchors.rightMargin: -fullRepresentationItem.inset.width
+            anchors.bottomMargin: -fullRepresentationItem.inset.height
             spacing: 0
 
             RowLayout {
@@ -268,17 +404,17 @@ PlasmoidItem {
                 Layout.fillHeight: true
                 spacing: root.contentSpacing
 
-                // Untouched: the rail keeps its full height, so its buttons
-                // stay aligned at the bottom left.
+                // The rail keeps its full height, so its buttons stay aligned at
+                // the bottom left; it opens over the lists (z).
                 SideBar {
                     id: sideBar
 
+                    z: 10
                     Layout.fillHeight: true
                     userButtonVisible: root.userButtonVisible
                     downloadsButtonVisible: root.downloadsButtonVisible
                     homeButtonVisible: root.homeButtonVisible
                     settingsButtonVisible: root.settingsButtonVisible
-                    Layout.leftMargin: root.contentSpacing
                     Layout.preferredWidth: root.sideBarWidth
                     Layout.minimumWidth: root.sideBarWidth
                     Layout.maximumWidth: root.sideBarWidth

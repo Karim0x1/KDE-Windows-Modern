@@ -239,37 +239,60 @@ Add Widgets. The icon buttons are `TaskbarButton.qml` and their glyphs
 
 #### Start Menu applet (`plasma/applets/org.kde.windowsmodern.startmenu/`)
 
-A Win11-style start menu ported from the reference plasmoid
-`com.jeysef.windowsmodernstartmenu`. The monolithic 3307-line
-`MenuRepresentation.qml` is split into a clean shell (`MenuRepresentation.qml`)
-plus independent pages (`PinnedPage.qml`, `AllAppsPage.qml`, `SearchPage.qml`)
-and shared grid components (see file tree below).
+Karim's W10 launcher (`fr.karim.launch`, kept apart in
+`plasma/applets/w10-launcher/`), under Windows Modern's ID and drawn as
+Windows 10's Start, measured in a Windows 10 VM at 100% (dark and light,
+transparency effects off). **Only its look changed**: what it does — Kicker's
+models, the applications list and its recent additions, the KRunner search
+and its queued Return, the favourites' drag and drop and right-click menu, the
+settings — is the launcher's own, and so are the applications list's and the
+search's looks. `plasma/applets/w10-launcher/docs/upstream.md` says which
+of its mechanisms come from Kickoff.
 
-**Phase 1 (complete):**
-- `PlasmaCore.Dialog` with `Floating` location, positioned relative to the
-  panel button via `parent.mapToGlobal`.
-- Search field with rounded corners (`radius: smallSpacing*3`) and subtle
-  border (12% text color alpha), Segoe UI font.
-- Left column switches between three states (not a `SwipeView`): Pinned
-  (favorites vertical list), All Apps (alphabetical vertical list),
-  Search (filter pills + runner results).
-- Right column with user avatar and a vertical list of system locations
-  (Home, Documents, Pictures, Music, etc.).
-- Compound bottom bar with a search field on the left and a split
-  "Shut down" button on the right that opens a power-options popup.
-- `AToolButton` with rounded corners (`radius: smallSpacing`), gray border,
-  subtle hover (rgba 0.3).
-- Config UI: icon picker, icon sizes, display position, right-column
-  visibility, all-apps sort mode.
+- **Surface:** the popup's theme frame and Plasma's line against the panel
+  are hidden and the theme's `start-menu` surface (`#1F1F1F` dark,
+  `#E4E4E4` light) fills the whole window, flat and square, with no frame
+  against the taskbar or the screen's edges (`removeBorderStrategy`). It
+  follows the panel's opacity, as every popup of a panel applet does.
+  640 px tall; the width is the launcher's (rail, list, tiles).
+- **Start button** (`CompactRepresentation.qml`): the `icon` setting
+  (`start-here`, Windows 10's logo in our icon theme) on the taskbar's
+  hover tile while hovered or open, without Plasma's blue line over an
+  open applet (hidden as the clock hides it).
+- **Rail** (`SideBar.qml`): 48 px flush with the left edge; flat 48 px
+  buttons, 16 px line glyphs (`code/glyphs.js`, Segoe MDL2's style)
+  centred 25 px in, lit white over the menu while hovered (`#353535` /
+  `#EFEFEF`). The menu button at the top; at the bottom the launcher's
+  shortcuts in Windows 10's order: the account (its picture in a 20 px
+  circle, else a grey head; opens Users), Downloads, Home, Settings,
+  Power (Suspend, Shut Down, Restart). Each shortcut but Power can be
+  hidden (Sidebar buttons settings). The power menu is Windows 10's, in the
+  launcher's window 4 px above the button from the menu's left edge: 258 px,
+  1 px border (`#1C1C1C` / `#C5C5C5`) on `start-popup` (`#2B2B2B` /
+  `#E4E4E4`), 4 px above and below 32 px rows, glyph (moon, power,
+  restart) centred 22 px in, 12 px text 42 px in, the hovered row lit
+  (`#404040` / `#F9F9F9`); an action the session does not offer is dimmed.
+  Resting the pointer on it for 600 ms,
+  or the menu button, opens it over the list: 256 px of `start-pane`
+  (`#2C2C2C` / `#E9E9E9`), "START" in bold 15 px, each button named in
+  15 px 50 px in (the account by the user's name), the hovered row
+  `#414141` / `#F6F6F6`, a 12 px shadow on the list (22% black at its
+  edge). It closes when the pointer leaves, a button is used, or the
+  launcher closes. No tooltips: the open rail names the buttons.
+- **Tiles** (`FavoriteList.qml`): the favourites on a grid of 52, 104 or
+  208 px cells (the Favorite tiles setting): Windows 10's small (48 × 48),
+  medium (100 × 100) and large (204 × 204) tiles, 4 px apart, six, three
+  or two columns wide. White over the menu (`#353535` / `#EFEFEF`), a 2 px
+  border inside while hovered (`#9A9A9A` / `#F7F7F7`), the accent while
+  dragged or under a drop. Icon 24, 32 or 48 px, centred (a little above
+  the middle when named); the name, 12 px, 8 px in with its baseline 8 px
+  up, on medium and large tiles. No groups and no live tiles.
 
-**Phase 2 (pending):** pinned folders, all-apps folders, launch-frequency
- tracking, smart context labels, and a `/`-prefix command palette.
- See `docs/STARTMENU_PLAN.md` for the full plan.
-
-**Imports:** Modern Qt6 style (no version numbers except
-`org.kde.plasma.private.kicker 0.1` and `org.kde.kitemmodels 1.0`).
-`KPlugin.Id`: `org.kde.windowsmodern.startmenu`, License `GPL-3.0-or-later`,
-Author `Jeysef`.
+`tests/startmenu/tst_startmenu.qml` checks the rail's buttons, order,
+toggles and opening, and the tiles' sizes, icons, names and columns. The
+launcher's own harnesses (`plasma/applets/w10-launcher/tests/`) check its
+behaviour; run against this package they differ from the original only in
+the checks of the old rail and tile looks.
 
 #### Digital Clock applet (`plasma/applets/org.kde.windowsmodern.digitalclock/`)
 
@@ -1291,7 +1314,7 @@ windows_modern2/
 ├── plasma/
 │   ├── applets/
 │   │   ├── org.kde.windowsmodern.showdesktop/     # Windows 10 Show desktop button
-│   │   ├── org.kde.windowsmodern.startmenu/       # Win11 Start Menu
+│   │   ├── org.kde.windowsmodern.startmenu/       # Start menu (W10 launcher)
 │   │   └── org.kde.windowsmodern.systemtray/      # Win11 system tray
 │   ├── desktoptheme/
 │   │   ├── Windows-modern-dark/         # Dark plasma theme (165 SVGs)

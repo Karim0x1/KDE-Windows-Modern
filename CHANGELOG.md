@@ -8,6 +8,17 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- Windows 10 port: the Start menu is Karim's W10 launcher, with its
+  behaviour unchanged (applications list with recent additions, KRunner
+  search, favourites with drag and drop), drawn as Windows 10's Start,
+  measured against Windows 10 at 100%: a flat menu against the taskbar
+  (`#1F1F1F` dark, `#E4E4E4` light, translucent with the panel), 640 px
+  tall; a 48 px rail of line glyphs (account, Downloads, Home, Settings,
+  Power, with Windows 10's power menu) that opens to 256 px with names
+  when the pointer rests on it; no blue line over the open Start button;
+  the favourites as Windows 10's small, medium or large tiles. It
+  replaces the two-column menu; its old settings are gone.
+
 - Windows 10 port: Alt+Tab, measured against Windows 10 at 100%. Window
   thumbnails on a flat dark backdrop (`#181818` at 85%, no frame or
   corners), centred above the taskbar instead of on the screen; they are

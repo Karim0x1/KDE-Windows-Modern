@@ -254,8 +254,10 @@ A thin 6-pixel sliver at the far right of the panel. Click it to minimize or res
 
 ### Start Menu
 
-Karim's W10 launcher: a rail of shortcuts, the app list with "Recently
-added", KRunner search as you type, and a grid of favourites.
+Windows 10's Start menu, built on Karim's W10 launcher: a rail of shortcuts
+(account, Downloads, Home, Settings, Power) that opens with names when the
+pointer rests on it, the app list with "Recently added", KRunner search as
+you type, and your favourites as small, medium or large tiles.
 
 - Install: `./install.sh startmenu`
 - Add it to the panel and remove the default Plasma menu.

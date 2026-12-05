@@ -1,0 +1,167 @@
+// The Start menu's Windows 10 look (docs/STYLE.md "Start Menu"): the rail
+// (SideBar.qml) and the favourite tiles (FavoriteList.qml). The launcher's
+// behaviour is Karim's W10 launcher, unchanged; its own harnesses
+// (plasma/applets/w10-launcher/tests, when present) check it.
+
+import QtQuick
+import QtTest
+import org.kde.kirigami as Kirigami
+import "../../plasma/applets/org.kde.windowsmodern.startmenu/contents/ui" as Launcher
+import "../../plasma/applets/org.kde.windowsmodern.startmenu/contents/ui/win10" as Win10
+
+Item {
+    id: root
+    width: 360
+    height: 640
+
+    ListModel {
+        id: favorites
+        property var launched: []
+        function trigger(row, actionId, argument) {
+            launched.push(get(row).display);
+            return true;
+        }
+        function moveRow(from, to) { move(from, to, 1); }
+        ListElement { display: "Firefox"; decoration: "firefox"; favoriteId: "firefox.desktop"; url: "" }
+        ListElement { display: "Dolphin"; decoration: "system-file-manager"; favoriteId: "dolphin.desktop"; url: "" }
+        ListElement { display: "Konsole"; decoration: "utilities-terminal"; favoriteId: "konsole.desktop"; url: "" }
+    }
+
+    Win10.Style {
+        id: colours
+    }
+
+    Launcher.SideBar {
+        id: rail
+        height: parent.height
+        width: implicitWidth
+        z: 1
+    }
+
+    Launcher.FavoriteList {
+        id: tiles
+        x: 52
+        width: preferredColumnWidth
+        height: parent.height
+        favoritesModel: favorites
+    }
+
+    TestCase {
+        name: "StartMenuLook"
+        when: windowShown
+
+        function init() {
+            rail.reset();
+            tryCompare(rail.powerButtonItem, "width", 48);
+            rail.userButtonVisible = true;
+            rail.downloadsButtonVisible = true;
+            tiles.cellSize = 52;
+            wait(50);
+        }
+
+        // Kirigami.Theme reads black in an invisible item: the style must
+        // see the theme (an accent, and text matching the theme's).
+        function test_styleReadsTheTheme() {
+            verify(!Qt.colorEqual(colours.accent, "black"), "accent " + colours.accent);
+            compare(colours.dark, Kirigami.Theme.textColor.hslLightness > 0.5);
+            compare(Qt.colorEqual(colours.text, "white"), colours.dark);
+        }
+
+        function test_railButtons() {
+            compare(rail.width, 48);
+            for (const b of [rail.userButtonItem, rail.downloadsButtonItem, rail.homeButtonItem,
+                             rail.settingsButtonItem, rail.powerButtonItem]) {
+                compare(b.width, 48);
+                compare(b.height, 48);
+            }
+            // Windows 10's order: the account first in the group at the bottom,
+            // the power button last.
+            const bottom = rail.powerButtonItem.mapToItem(rail, 0, 0).y + 48;
+            compare(bottom, rail.height);
+            compare(rail.userButtonItem.mapToItem(rail, 0, 0).y + 48,
+                    rail.downloadsButtonItem.mapToItem(rail, 0, 0).y);
+        }
+
+        function test_railToggles() {
+            rail.downloadsButtonVisible = false;
+            rail.userButtonVisible = false;
+            verify(!rail.downloadsButtonItem.visible && !rail.userButtonItem.visible);
+            verify(rail.powerButtonItem.visible);
+        }
+
+        function test_railOpensOverTheList() {
+            rail.expanded = true;
+            tryCompare(rail.powerButtonItem, "width", 256);
+            compare(rail.width, 48, "the rail's slot keeps its width");
+            rail.collapse();
+            tryCompare(rail.powerButtonItem, "width", 48);
+        }
+
+        function test_powerMenu() {
+            mouseClick(rail.powerButtonItem);
+            let popup = null;
+            for (const c of rail.powerButtonItem.data) {
+                if (c.entries !== undefined) popup = c;
+            }
+            verify(popup !== null);
+            tryCompare(popup, "opened", true);
+            compare(popup.width, 258);
+            compare(popup.height, 3 * 32 + 10);
+            const p = popup.contentItem.mapToItem(rail, 0, 0);
+            compare(p.y + popup.height + 4, rail.powerButtonItem.mapToItem(rail, 0, 0).y);
+            popup.close();
+            tryCompare(popup, "visible", false);
+        }
+
+        function powerMenu() {
+            for (const c of rail.powerButtonItem.data) {
+                if (c.entries !== undefined) return c;
+            }
+            return null;
+        }
+
+        // A click on Power toggles its menu; the open rail stays open.
+        function test_powerButtonToggles() {
+            const popup = powerMenu();
+            rail.expanded = true;
+            tryCompare(rail.powerButtonItem, "width", 256);
+            mouseClick(rail.powerButtonItem, 20, 24);
+            tryCompare(popup, "opened", true);
+            verify(rail.expanded, "Power leaves the rail open");
+            mouseClick(rail.powerButtonItem, 20, 24);
+            tryCompare(popup, "visible", false);
+        }
+
+        // Closing the launcher closes the menu: it is not open next time.
+        function test_resetClosesPowerMenu() {
+            const popup = powerMenu();
+            mouseClick(rail.powerButtonItem, 20, 24);
+            tryCompare(popup, "opened", true);
+            rail.reset();
+            tryCompare(popup, "visible", false);
+            verify(!rail.expanded);
+        }
+
+        function test_tileSizes() {
+            const sizes = [[52, 48, 24, false, 6], [104, 100, 32, true, 3], [208, 204, 48, true, 2]];
+            for (const [cell, side, icon, named, columns] of sizes) {
+                tiles.cellSize = cell;
+                wait(20);
+                const t = tiles.gridView.itemAtIndex(0);
+                verify(t !== null);
+                compare(t.width, side);
+                compare(t.height, side);
+                compare(t.iconSize, icon);
+                compare(t.labelVisible, named);
+                compare(tiles.preferredColumns, columns);
+            }
+        }
+
+        function test_tileLaunches() {
+            favorites.launched = [];
+            const t = tiles.gridView.itemAtIndex(1);
+            mouseClick(t, 10, 10);
+            compare(favorites.launched, ["Dolphin"]);
+        }
+    }
+}

@@ -11,7 +11,8 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
-import org.kde.plasma.extras as PlasmaExtras
+
+import "win10"
 
 /**
  * Favorites grid.
@@ -21,6 +22,14 @@ import org.kde.plasma.extras as PlasmaExtras
  * - Applications dragged from the applications list can be dropped on the grid
  *   to be added to the favorites.
  * - Right clicking an entry opens the Kicker action menu.
+ *
+ * Drawn as Windows 10's tiles, measured in a Windows 10 VM at 100%: on a grid
+ * of 52 px cells, 4 px apart, small tiles are 48 x 48, medium 100 x 100 and
+ * large 204 x 204 (the favoriteIconSize setting), white over the menu
+ * (#353535 dark, #EFEFEF light) with a 2 px border inside while hovered. The
+ * icon is 24, 32 or 48 px, centred (a little above the middle when the name
+ * is shown); the name, 12 px, sits 8 px from the left with its baseline 8 px
+ * from the bottom, on medium and large tiles (none on small ones).
  */
 PlasmaComponents.ScrollView {
     id: root
@@ -35,13 +44,14 @@ PlasmaComponents.ScrollView {
     property var plasmoid: null
     property bool dragEnabled: false
 
-    // Reactive metrics: everything scales with the icon size / font metrics.
-    property int cellSize: Kirigami.Units.iconSizes.large
-    property int cellSpacing: Kirigami.Units.smallSpacing
-    property int gridMargins: Kirigami.Units.largeSpacing * 2
+    // A cell: the tile and the 4 px gap after it (52, 104 or 208 px).
+    property int cellSize: 52
+    property int cellSpacing: 4
+    property int gridMargins: 8
     // Target width of the whole grid: the number of columns follows the cell size,
-    // so that a bigger icon size does not make the launcher wider.
-    property int targetWidth: Kirigami.Units.gridUnit * 14
+    // so that a bigger icon size does not make the launcher wider. Windows 10's
+    // tile groups are six small tiles wide.
+    property int targetWidth: 6 * 52
     // Whether each favorite also shows its name under the icon. This is a setting of
     // its own (contents/config/main.xml): it does not depend on the icon size.
     readonly property int preferredColumns: Math.max(2, Math.round(root.targetWidth / root.cellSize))
@@ -76,6 +86,12 @@ PlasmaComponents.ScrollView {
         property int hoveredIndex: -1
         property int dropTargetIndex: -1
 
+        // Inside the grid: a second child of the ScrollView would make it wrap
+        // its content in a Flickable of its own.
+        Style {
+            id: w10Colors
+        }
+
         move: favoriteMoveTransition
         moveDisplaced: favoriteMoveTransition
 
@@ -103,17 +119,12 @@ PlasmaComponents.ScrollView {
             readonly property real labelHeight: favoriteLabel.visible ? favoriteLabel.implicitHeight + Kirigami.Units.smallSpacing : 0
             // The tile is a square, and so is the cell.
             readonly property real tileSide: width
-            // The icon does *not* follow the tile size: it keeps the size it has in
-            // the smallest tile (Kirigami.Units.iconSizes.large is that smallest
-            // cell), like the Windows 10 start menu tiles.
-            readonly property real iconSize: Kirigami.Units.iconSizes.large - Kirigami.Units.smallSpacing * 2
-            // The smallest tile has no room for both the fixed size icon and the
-            // name: like the Windows 10 start menu, it shows the icon only.
-            // No setting for this: the size decides. The two smaller tiles have no
-            // room for both the fixed size icon and a name (as in Windows 10, whose
-            // small tiles show the icon only), so the name appears on the largest
-            // tile only.
-            readonly property bool labelVisible: root.cellSize >= Kirigami.Units.iconSizes.enormous
+            // Windows 10's icons: 24 px on a small tile, 32 px on a medium one,
+            // 48 px on a large one.
+            readonly property real iconSize: root.cellSize >= 208 ? 48 : (root.cellSize >= 104 ? 32 : 24)
+            // No setting for this: the size decides. Small tiles show the icon
+            // only, as in Windows 10; medium and large ones their name too.
+            readonly property bool labelVisible: root.cellSize >= 104
 
             function closeLauncher() {
                 if (root.plasmoid && root.plasmoid.hideOnWindowDeactivate) {
@@ -168,14 +179,14 @@ PlasmaComponents.ScrollView {
                 anchors.fill: parent
                 width: favoriteDelegate.tileSide
                 height: favoriteDelegate.tileSide
-                color: Qt.rgba(64, 64, 64, 0.1)
-                border.color: (dragHandler.active || favoriteDelegate.isDropTarget) ? Kirigami.Theme.highlightColor : "#aaaaaa"
-                border.width: (mouseArea.containsMouse || dragHandler.active || favoriteDelegate.isDropTarget) ? 2 : 0
+                color: w10Colors.tile
 
                 Kirigami.Icon {
                     id: icon
 
-                    anchors.centerIn: parent
+                    x: Math.round((tile.width - width) / 2)
+                    y: favoriteDelegate.labelVisible ? Math.round(tile.height * 0.44 - height / 2)
+                                                     : Math.round((tile.height - height) / 2)
                     width: favoriteDelegate.iconSize
                     height: width
                     animated: false
@@ -184,20 +195,25 @@ PlasmaComponents.ScrollView {
                 }
             }
 
-            PlasmaComponents.Label {
+            // Hovered, dragged or under a drop: a 2 px border inside the tile
+            // (the accent while dragging).
+            Rectangle {
+                anchors.fill: tile
+                color: "transparent"
+                border.width: 2
+                border.color: (dragHandler.active || favoriteDelegate.isDropTarget) ? w10Colors.accent : w10Colors.tileBorder
+                visible: mouseArea.containsMouse || dragHandler.active || favoriteDelegate.isDropTarget
+            }
+
+            Label {
                 id: favoriteLabel
 
-                anchors.left: tile.left
-                anchors.right: tile.right
-                anchors.bottom: tile.bottom
-                anchors.margins: Kirigami.Units.smallSpacing
+                x: 8
+                width: tile.width - 16
+                y: tile.height - 8 - favoriteLabel.baselineOffset
                 visible: favoriteDelegate.labelVisible
+                color: w10Colors.text
                 text: favoriteDelegate.itemModel?.display ?? ""
-                horizontalAlignment: Text.AlignLeft
-                elide: Text.ElideRight
-                wrapMode: Text.Wrap
-                maximumLineCount: 2
-                font: Kirigami.Theme.smallFont
             }
 
             PlasmaComponents.ToolTip.visible: mouseArea.containsMouse && PlasmaComponents.ToolTip.text.length > 0
@@ -246,13 +262,6 @@ PlasmaComponents.ScrollView {
                 yAxis.enabled: false
 
                 onActiveChanged: favoriteDelegate.performDrag(this)
-            }
-
-            // Not using GridView's own highlight to do the tracking ourself.
-            // It prevents scrolling to the item when hovering.
-            PlasmaExtras.Highlight {
-                anchors.fill: parent
-                hovered: gridView.hoveredIndex === favoriteDelegate.itemIndex
             }
         }
 

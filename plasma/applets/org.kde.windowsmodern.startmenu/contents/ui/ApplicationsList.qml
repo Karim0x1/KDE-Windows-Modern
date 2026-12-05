@@ -159,6 +159,9 @@ Item {
             // lists already set this; this one was the only one relying on the default.
             boundsBehavior: Flickable.StopAtBounds
             spacing: Kirigami.Units.smallSpacing
+            // Room after the last application: the list reaches the window's
+            // bottom edge, against the taskbar.
+            bottomMargin: Kirigami.Units.largeSpacing
             model: root.applicationsModel
             focus: true
 

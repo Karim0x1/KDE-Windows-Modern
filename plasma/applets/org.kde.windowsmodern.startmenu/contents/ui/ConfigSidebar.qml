@@ -21,6 +21,25 @@ KCM.SimpleKCM {
     property alias cfg_showHomeButton: homeButton.checked
     property alias cfg_showSettingsButton: settingsButton.checked
 
+    // Plasma sets every entry of main.xml, and its default, on each page:
+    // entries without a control here are declared so that it does not warn.
+    property bool cfg_showUserButtonDefault
+    property bool cfg_showDownloadsButtonDefault
+    property bool cfg_showHomeButtonDefault
+    property bool cfg_showSettingsButtonDefault
+    property string cfg_icon
+    property string cfg_iconDefault
+    property bool cfg_showListDescriptions
+    property bool cfg_showListDescriptionsDefault
+    property bool cfg_showResultDescriptions
+    property bool cfg_showResultDescriptionsDefault
+    property bool cfg_showRecentAdditions
+    property bool cfg_showRecentAdditionsDefault
+    property int cfg_applicationIconSize
+    property int cfg_applicationIconSizeDefault
+    property int cfg_favoriteIconSize
+    property int cfg_favoriteIconSizeDefault
+
     Kirigami.FormLayout {
         QQC2.CheckBox {
             id: userButton

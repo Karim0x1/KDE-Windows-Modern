@@ -11,12 +11,12 @@
             }
         ],
         "Category": "Application Launchers",
-        "Description": "Karim's W10 launcher as Windows Modern's Start menu",
+        "Description": "Windows 10-style Start menu for the Windows Modern theme",
         "Icon": "start-here",
         "Id": "org.kde.windowsmodern.startmenu",
         "License": "GPL-3.0-or-later",
         "Name": "Windows Modern Start Menu",
-        "Version": "3",
+        "Version": "4",
         "Website": "https://github.com/Jeysef/KDE-Windows-Modern",
         "BugReportUrl": "https://github.com/Jeysef/KDE-Windows-Modern/issues",
         "EnabledByDefault": true

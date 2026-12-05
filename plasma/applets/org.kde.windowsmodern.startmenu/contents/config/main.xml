@@ -5,6 +5,10 @@
     http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
     <kcfgfile name=""/>
     <group name="General">
+        <entry name="icon" type="String">
+            <label>The Start button's icon (the global theme's layout sets it)</label>
+            <default>start-here</default>
+        </entry>
         <entry name="showListDescriptions" type="Bool">
             <label>Show the description of applications in the applications list</label>
             <default>false</default>
@@ -34,7 +38,7 @@
             <default>true</default>
         </entry>
         <entry name="favoriteIconSize" type="Int">
-            <label>Size of the favorite icons: 0 = small, 1 = medium, 2 = large</label>
+            <label>Size of the favorite tiles: 0 = small (48 px), 1 = medium (100 px), 2 = large (204 px)</label>
             <default>0</default>
         </entry>
         <entry name="applicationIconSize" type="Int">

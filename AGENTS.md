@@ -61,6 +61,10 @@ loads. Verify in the live session:
   after it gives them back) their window is the panel's. Anything put in
   `Window.window.contentItem` then covers the whole taskbar (blank grey
   strip). Use `toolTipDelegate.popupWindow`, which is null in that case.
+- **Kirigami.Theme reads black in an invisible item**: an `Item {
+  visible: false }` holding colours from `Kirigami.Theme` gets #000000
+  for every colour (white text on a light menu, a black accent). Give
+  such an item no size instead of hiding it.
 - **Hover over interactive children**: a `MouseArea`'s `containsMouse`
   drops when the pointer moves onto a child `MouseArea` stacked above it, so
   anything bound to it flickers. Track hover with a `HoverHandler`, and test

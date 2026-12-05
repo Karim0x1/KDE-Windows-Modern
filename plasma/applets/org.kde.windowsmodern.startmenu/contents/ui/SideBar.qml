@@ -1,25 +1,40 @@
 /*
     SPDX-FileCopyrightText: 2024 Karim
+    SPDX-FileCopyrightText: 2026 Windows Modern contributors
 
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
 import QtQuick
-import QtQuick.Layouts
+import QtQuick.Templates as T
 import Qt.labs.platform as Labs
+import Qt5Compat.GraphicalEffects
+import org.kde.coreaddons as KCoreAddons
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
-import org.kde.plasma.components as PlasmaComponents
-import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.private.kicker as Kicker
+
+import "win10"
 
 /**
  * Narrow vertical rail of shortcuts, on the left hand side of the launcher.
+ *
+ * Windows 10's Start rail, measured in a Windows 10 VM at 100%: 48 px wide,
+ * flat buttons 48 px tall with 16 px line glyphs centred 25 px from the left,
+ * the menu button at the top and the shortcuts at the bottom (the account
+ * first, then Downloads, Home, Settings, Power). Resting the pointer on it
+ * (or clicking the menu button) opens it over the applications list: 256 px,
+ * "START" in bold at the top, each button named in 15 px text 50 px from the
+ * left, a shadow on the list.
+ *
+ * Power opens Windows 10's power menu in the launcher's window, 4 px above the
+ * button from the menu's left edge: at least 258 px with a 1 px border
+ * (#1C1C1C / #C5C5C5) on "start-popup" (#2B2B2B / #E4E4E4), 4 px above and
+ * below the rows, 32 px rows, the glyph centred 22 px in, 12 px text 42 px
+ * in, the hovered row lit (#404040 / #F9F9F9).
  */
-ColumnLayout {
+Item {
     id: root
-
-    spacing: Kirigami.Units.smallSpacing * 2
 
     // One toggle per shortcut (see contents/config/main.xml). The power button has
     // no toggle: it always stays.
@@ -27,6 +42,7 @@ ColumnLayout {
     property bool downloadsButtonVisible: true
     property bool homeButtonVisible: true
     property bool settingsButtonVisible: true
+
 
     // The buttons, exposed for tests/inspection (like `view` in the list
     // components).
@@ -36,11 +52,29 @@ ColumnLayout {
     readonly property alias settingsButtonItem: settingsButton
     readonly property alias powerButtonItem: powerButton
 
+    readonly property int collapsedWidth: 48
+    readonly property int expandedWidth: 256
+    property bool expanded: false
+    readonly property bool open: pane.width > root.collapsedWidth
+
+    implicitWidth: root.collapsedWidth
+
     // i18n() is provided by the Plasma QML environment; fall back to the
     // untranslated string so that the component can also be instantiated
     // outside of plasmashell (tests).
     function tr(message) {
         return typeof i18n === "function" ? i18n(message) : message;
+    }
+
+    function collapse() {
+        expandTimer.stop();
+        root.expanded = false;
+    }
+
+    // The launcher closed: the rail and the power menu close with it.
+    function reset() {
+        powerMenu.close();
+        root.collapse();
     }
 
     function openFolder(location) {
@@ -54,6 +88,14 @@ ColumnLayout {
         const value = String(location);
 
         Qt.openUrlExternally(value.startsWith("file:") ? value : "file://" + value.replace(/ /g, "%20"));
+    }
+
+    Style {
+        id: w10Colors
+    }
+
+    KCoreAddons.KUser {
+        id: kuser
     }
 
     // System actions (suspend, reboot, shutdown) come from the same Kicker
@@ -87,125 +129,360 @@ ColumnLayout {
         }
     }
 
-    PlasmaComponents.ToolButton {
-        id: userButton
-
-        Layout.fillWidth: true
-        visible: root.userButtonVisible
-        // Freedesktop name for the Users settings (the button opens kcm_users):
-        // present in Breeze, Breeze Dark and AdwaitaLegacy, unlike "user" or
-        // "user-identity" (KDE themes only) and "avatar-default" (Adwaita only).
-        icon.name: "system-users"
-        text: root.tr("User Settings")
-        display: PlasmaComponents.ToolButton.IconOnly
-
-        PlasmaComponents.ToolTip.text: text
-        PlasmaComponents.ToolTip.visible: hovered
-        PlasmaComponents.ToolTip.delay: Application.styleHints.mousePressAndHoldInterval
-
-        onClicked: KCM.KCMLauncher.openSystemSettings("kcm_users")
+    // Windows 10 opens the rail once the pointer rests on it.
+    Timer {
+        id: expandTimer
+        interval: 600
+        onTriggered: root.expanded = true
     }
 
+    // The rail itself: as wide as the slot while closed, wider (over the
+    // applications list) while open.
     Item {
-        Layout.fillHeight: true
-    }
+        id: pane
 
-    PlasmaComponents.ToolButton {
-        id: downloadsButton
+        height: parent.height
+        width: root.expanded ? root.expandedWidth : root.collapsedWidth
+        clip: true
 
-        Layout.fillWidth: true
-        visible: root.downloadsButtonVisible
-        // The button opens the Downloads *folder*: "folder-download" is the standard
-        // name for it and exists in every theme, "download" only in KDE themes.
-        icon.name: "folder-download"
-        text: root.tr("Downloads")
-        display: PlasmaComponents.ToolButton.IconOnly
-
-        PlasmaComponents.ToolTip.text: text
-        PlasmaComponents.ToolTip.visible: hovered
-        PlasmaComponents.ToolTip.delay: Application.styleHints.mousePressAndHoldInterval
-
-        onClicked: root.openFolder(Labs.StandardPaths.writableLocation(Labs.StandardPaths.DownloadLocation))
-    }
-
-    PlasmaComponents.ToolButton {
-        id: homeButton
-
-        Layout.fillWidth: true
-        visible: root.homeButtonVisible
-        icon.name: "folder"
-        text: root.tr("Home Folder")
-        display: PlasmaComponents.ToolButton.IconOnly
-
-        PlasmaComponents.ToolTip.text: text
-        PlasmaComponents.ToolTip.visible: hovered
-        PlasmaComponents.ToolTip.delay: Application.styleHints.mousePressAndHoldInterval
-
-        onClicked: root.openFolder(Labs.StandardPaths.writableLocation(Labs.StandardPaths.HomeLocation))
-    }
-
-    PlasmaComponents.ToolButton {
-        id: settingsButton
-
-        Layout.fillWidth: true
-        visible: root.settingsButtonVisible
-        // Freedesktop standard name, present in every theme (Breeze, Adwaita...),
-        // unlike "settings" (no theme at all) or "settings-configure" (KDE themes
-        // only). Symbolic variants exist too, so Plasma picks the monochrome one
-        // when the theme asks for it.
-        icon.name: "preferences-system"
-        text: root.tr("System Settings")
-        display: PlasmaComponents.ToolButton.IconOnly
-
-        PlasmaComponents.ToolTip.text: text
-        PlasmaComponents.ToolTip.visible: hovered
-        PlasmaComponents.ToolTip.delay: Application.styleHints.mousePressAndHoldInterval
-
-        onClicked: KCM.KCMLauncher.openSystemSettings("")
-    }
-
-    PlasmaComponents.ToolButton {
-        id: powerButton
-
-        Layout.fillWidth: true
-        icon.name: "system-shutdown"
-        icon.width: Kirigami.Units.iconSizes.smallMedium
-        icon.height: Kirigami.Units.iconSizes.smallMedium
-        text: root.tr("Power / Session")
-        display: PlasmaComponents.ToolButton.IconOnly
-
-        PlasmaComponents.ToolTip.text: text
-        PlasmaComponents.ToolTip.visible: hovered
-        PlasmaComponents.ToolTip.delay: Application.styleHints.mousePressAndHoldInterval
-
-        onClicked: {
-            powerMenu.visualParent = powerButton;
-            powerMenu.openRelative();
+        // On the rail itself, which widens as it opens: on the slot alone,
+        // moving onto the open part closed it.
+        HoverHandler {
+            id: railHover
+            onHoveredChanged: {
+                if (railHover.hovered) {
+                    expandTimer.restart();
+                } else {
+                    root.collapse();
+                }
+            }
         }
 
-        PlasmaExtras.Menu {
-            id: powerMenu
+        Behavior on width {
+            NumberAnimation {
+                duration: Kirigami.Units.longDuration
+                easing.type: Easing.OutCubic
+            }
+        }
 
-            placement: PlasmaExtras.Menu.PopupPlacement.TopPosedLeftAlignedPopup
+        // Opaque even while the menu is translucent: the list must not show
+        // through the open rail.
+        Surface {
+            anchors.fill: parent
+            visible: root.open
+            imagePath: "solid/widgets/windowsmodern-surfaces"
+            elementId: "start-pane"
+            fallback: w10Colors.pane
+        }
 
-            PlasmaExtras.MenuItem {
-                text: root.tr("Suspend")
-                icon: "system-suspend"
-                enabled: root.systemActionIndexes["suspend"] !== undefined
-                onClicked: systemModel.trigger(root.systemActionIndexes["suspend"], "", null)
+        Label {
+            x: 50
+            y: 28 - Math.round(height / 2)
+            opacity: root.expanded ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+            font.pixelSize: 15
+            font.bold: true
+            color: w10Colors.text
+            text: root.tr("START")
+        }
+
+        RailButton {
+            id: menuButton
+
+            y: 5
+            text: root.expanded ? root.tr("Collapse") : root.tr("Expand")
+            glyph: "menu"
+            showLabel: false
+            onClicked: {
+                expandTimer.stop();
+                root.expanded = !root.expanded;
             }
-            PlasmaExtras.MenuItem {
-                text: root.tr("Shut Down")
-                icon: "system-shutdown"
-                enabled: root.systemActionIndexes["shutdown"] !== undefined
-                onClicked: systemModel.trigger(root.systemActionIndexes["shutdown"], "", null)
+        }
+
+        Column {
+            anchors.bottom: parent.bottom
+            width: parent.width
+
+            RailButton {
+                id: userButton
+
+                visible: root.userButtonVisible
+                face: true
+                text: root.tr("User Settings")
+                label: kuser.fullName || kuser.loginName
+                onClicked: {
+                    root.collapse();
+                    KCM.KCMLauncher.openSystemSettings("kcm_users");
+                }
             }
-            PlasmaExtras.MenuItem {
-                text: root.tr("Restart")
-                icon: "system-reboot"
-                enabled: root.systemActionIndexes["reboot"] !== undefined
-                onClicked: systemModel.trigger(root.systemActionIndexes["reboot"], "", null)
+
+            RailButton {
+                id: downloadsButton
+
+                visible: root.downloadsButtonVisible
+                glyph: "download"
+                text: root.tr("Downloads")
+                onClicked: {
+                    root.collapse();
+                    root.openFolder(Labs.StandardPaths.writableLocation(Labs.StandardPaths.DownloadLocation));
+                }
             }
+
+            RailButton {
+                id: homeButton
+
+                visible: root.homeButtonVisible
+                glyph: "folder"
+                text: root.tr("Home Folder")
+                onClicked: {
+                    root.collapse();
+                    root.openFolder(Labs.StandardPaths.writableLocation(Labs.StandardPaths.HomeLocation));
+                }
+            }
+
+            RailButton {
+                id: settingsButton
+
+                visible: root.settingsButtonVisible
+                glyph: "settings"
+                text: root.tr("System Settings")
+                onClicked: {
+                    root.collapse();
+                    KCM.KCMLauncher.openSystemSettings("");
+                }
+            }
+
+            RailButton {
+                id: powerButton
+
+                glyph: "power"
+                text: root.tr("Power")
+                // Toggles the menu, and leaves the rail as it is (open or not).
+                onClicked: {
+                    if (powerMenu.opened) {
+                        powerMenu.close();
+                    } else {
+                        powerMenu.open();
+                    }
+                }
+
+                PowerMenu {
+                    id: powerMenu
+
+                    x: -powerButton.mapToItem(root, 0, 0).x
+                    y: -height - 4
+                    entries: [
+                        { text: root.tr("Suspend"), glyph: "sleep", action: "suspend" },
+                        { text: root.tr("Shut Down"), glyph: "power", action: "shutdown" },
+                        { text: root.tr("Restart"), glyph: "restart", action: "reboot" }
+                    ]
+                }
+            }
+        }
+    }
+
+    // The open rail's shadow on the list.
+    Rectangle {
+        x: pane.width
+        width: 12
+        height: parent.height
+        visible: root.open
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: w10Colors.shadow }
+            GradientStop { position: 1; color: "transparent" }
+        }
+    }
+
+    // Windows 10's power menu: Kicker's system actions, each enabled when the
+    // session offers it.
+    component PowerMenu: T.Popup {
+        id: menu
+
+        property var entries: []
+
+        width: 258
+        implicitHeight: menuColumn.implicitHeight + 2 + 8
+        padding: 0
+        modal: false
+        focus: true
+        // Not on a press on the power button itself: its click closes the
+        // menu (closed by the press, the click opened it again).
+        closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutsideParent
+
+        background: Item {
+            Surface {
+                anchors.fill: parent
+                imagePath: "solid/widgets/windowsmodern-surfaces"
+                elementId: "start-popup"
+                fallback: w10Colors.popup
+            }
+            Rectangle {
+                anchors.fill: parent
+                color: "transparent"
+                border.width: 1
+                border.color: w10Colors.menuBorder
+            }
+        }
+
+        contentItem: Item {
+            Column {
+                id: menuColumn
+
+                x: 1
+                y: 1 + 4
+                width: menu.width - 2
+
+                Repeater {
+                    model: menu.entries
+
+                    delegate: Item {
+                        id: row
+
+                        required property var modelData
+                        readonly property bool available: root.systemActionIndexes[modelData.action] !== undefined
+
+                        width: menuColumn.width
+                        height: 32
+                        opacity: row.available ? 1 : 0.4
+
+                        Accessible.role: Accessible.MenuItem
+                        Accessible.name: row.modelData.text
+                        Accessible.onPressAction: row.trigger()
+
+                        function trigger() {
+                            if (!row.available) {
+                                return;
+                            }
+                            menu.close();
+                            systemModel.trigger(root.systemActionIndexes[row.modelData.action], "", null);
+                        }
+
+                        Rectangle {
+                            anchors.fill: parent
+                            visible: row.available && rowHover.hovered
+                            color: w10Colors.menuHover
+                        }
+                        Glyph {
+                            name: row.modelData.glyph
+                            x: 22 - 1 - width / 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: w10Colors.text
+                        }
+                        Label {
+                            x: 42 - 1
+                            width: parent.width - x - 16
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: w10Colors.text
+                            text: row.modelData.text
+                        }
+                        HoverHandler {
+                            id: rowHover
+                        }
+                        TapHandler {
+                            onTapped: row.trigger()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // A rail button: the whole rail's width, 48 px tall, lit while hovered.
+    component RailButton: Item {
+        id: button
+
+        // The accessible name; also the shown name unless `label` is set.
+        property string text
+        property string label: text
+        property string glyph
+        property bool face: false
+        property bool showLabel: true
+        signal clicked()
+
+        width: pane.width
+        height: 48
+
+        Accessible.role: Accessible.Button
+        Accessible.name: button.text
+        Accessible.onPressAction: button.clicked()
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 1
+            visible: buttonHover.hovered
+            color: root.open ? w10Colors.paneHover : w10Colors.hover
+        }
+
+        Glyph {
+            visible: !button.face
+            name: button.glyph
+            x: 25 - width / 2
+            anchors.verticalCenter: parent.verticalCenter
+            color: w10Colors.text
+        }
+
+        // The account's picture, or Windows 10's grey head and shoulders.
+        Item {
+            visible: button.face
+            width: 20
+            height: 20
+            x: 25 - width / 2
+            anchors.verticalCenter: parent.verticalCenter
+
+            Rectangle {
+                id: faceCircle
+                anchors.fill: parent
+                radius: width / 2
+                color: w10Colors.dark ? "#BFBFBF" : "#7A7A7A"
+                visible: facePicture.status !== Image.Ready
+            }
+            Glyph {
+                visible: faceCircle.visible
+                anchors.centerIn: parent
+                width: 12
+                height: 12
+                name: "user"
+                color: w10Colors.dark ? "#1F1F1F" : "#E4E4E4"
+            }
+            Image {
+                id: facePicture
+                anchors.fill: parent
+                source: button.face ? kuser.faceIconUrl : ""
+                sourceSize: Qt.size(40, 40)
+                fillMode: Image.PreserveAspectCrop
+                visible: false
+                cache: false
+            }
+            OpacityMask {
+                anchors.fill: parent
+                visible: facePicture.status === Image.Ready
+                source: facePicture
+                maskSource: Rectangle {
+                    width: 20
+                    height: 20
+                    radius: 10
+                }
+            }
+        }
+
+        Label {
+            visible: button.showLabel
+            x: 50
+            width: parent.width - x - 8
+            anchors.verticalCenter: parent.verticalCenter
+            opacity: root.expanded ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Kirigami.Units.shortDuration } }
+            font.pixelSize: 15
+            color: w10Colors.text
+            text: button.label
+        }
+
+        HoverHandler {
+            id: buttonHover
+        }
+        TapHandler {
+            onTapped: button.clicked()
         }
     }
 }
