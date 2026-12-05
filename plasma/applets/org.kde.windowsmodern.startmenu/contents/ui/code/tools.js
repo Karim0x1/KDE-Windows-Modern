@@ -4,63 +4,69 @@
     SPDX-FileCopyrightText: 2017 Ivan Cukic <ivan.cukic@kde.org>
 
     SPDX-License-Identifier: GPL-2.0-or-later
+
+    Adapted from plasma-desktop/applets/kicker/code/tools.js and
+    plasma-desktop/applets/kickoff/contents/ui/code/tools.js so that the action
+    menu can be handled by a regular (non singleton) item.
 */
 
 .pragma library
 
-// Resolve a stable favorite id for a model entry. Some entries leave
-// favoriteId empty (e.g. transient runner results), so fall back to the
-// url — both are accepted by the favorites model.
-function resolveFavoriteId(favoriteId, url) {
-    if (favoriteId !== undefined && favoriteId !== null && favoriteId !== "") {
-        return favoriteId;
-    }
-    if (url !== undefined && url !== null && url !== "") {
-        return url.toString();
-    }
-    return "";
-}
+/**
+ * Fills @p actionMenu.actionList with the Kicker actions of an entry, with the
+ * "Add to Favorites" / "Remove from Favorites" action(s) inserted at the same
+ * place Kickoff and Kicker put them (right before the "Add to ..." launcher
+ * actions).
+ *
+ * @param i18n the QML global i18n() function; a `.pragma library` file has no
+ *        access to the QML context, so it has to be passed in by the caller.
+ */
+function fillActionMenu(i18n, actionMenu, actionList, favoriteModel, favoriteId) {
+    const favoriteActions = createFavoriteActions(i18n, favoriteModel, favoriteId);
 
-// Build the full context-menu action list for an app: the app's own
-// actions (Run in terminal, Uninstall, …) followed by a pin/unpin
-// favorite action.  Used by both the All Apps list and search results so
-// the right-click menu is identical for the same app in either place.
-function buildAppActions(i18n, favoriteModel, favoriteId, url, actionList) {
-    var acts = [];
+    if (favoriteActions) {
+        if (actionList && actionList.length > 0) {
+            const actionListCopy = Array.from(actionList);
+            // Insert the favorite action(s) before the "Add to" actions
+            // ("addLauncherActions" in libkicker), or at the end with a
+            // separator when there is none.
+            const firstAddToActionIndex = actionListCopy.findIndex((action) => ["addToDesktop", "addToTaskManager", "addToPanel"].includes(action?.actionId));
 
-    if (actionList && actionList.length > 0) {
-        for (var i = 0; i < actionList.length; i++) {
-            acts.push(actionList[i]);
+            if (firstAddToActionIndex >= 0) {
+                actionListCopy.splice(firstAddToActionIndex, 0, ...favoriteActions);
+            } else {
+                actionListCopy.push({
+                    type: "separator"
+                }, ...favoriteActions);
+            }
+
+            actionList = actionListCopy;
+        } else {
+            actionList = favoriteActions;
         }
     }
 
-    var favId = resolveFavoriteId(favoriteId, url);
-    var favActions = createFavoriteActions(i18n, favoriteModel, favId);
-    if (favActions) {
-        if (acts.length > 0) acts.push({ "type": "separator" });
-        acts = acts.concat(favActions);
-    }
-
-    return acts;
+    actionMenu.actionList = actionList ?? [];
 }
 
+/**
+ * Returns the "Add to Favorites" / "Remove from Favorites" action for
+ * @p favoriteId, or the "Show in Favorites" activity submenu when the model is
+ * activity aware. Returns null when there is nothing to offer.
+ */
 function createFavoriteActions(i18n, favoriteModel, favoriteId) {
     if (!favoriteModel || !favoriteModel.enabled || !favoriteId) {
         return null;
     }
 
-    if (favoriteModel.activities === undefined
-        || !favoriteModel.activities.hasOwnProperty("runningActivities")
-        || favoriteModel.activities.runningActivities.length <= 1) {
-
-        var action = {};
+    if (favoriteModel.activities === undefined || favoriteModel.activities.activities.length <= 1) {
+        const action = {};
 
         if (favoriteModel.isFavorite(favoriteId)) {
             action.text = i18n("Remove from Favorites");
             action.icon = "bookmark-remove";
             action.actionId = "_kicker_favorite_remove";
-        } else if (favoriteModel.maxFavorites === -1
-                   || favoriteModel.count < favoriteModel.maxFavorites) {
+        } else if (favoriteModel.maxFavorites === -1 || favoriteModel.count < favoriteModel.maxFavorites) {
             action.text = i18n("Add to Favorites");
             action.icon = "bookmark-new";
             action.actionId = "_kicker_favorite_add";
@@ -68,57 +74,66 @@ function createFavoriteActions(i18n, favoriteModel, favoriteId) {
             return null;
         }
 
-        action.actionArgument = { favoriteModel: favoriteModel, favoriteId: favoriteId };
+        action.actionArgument = {
+            favoriteModel,
+            favoriteId
+        };
 
         return [action];
     }
 
-    var actions = [];
-    var linkedActivities = favoriteModel.linkedActivitiesFor(favoriteId);
-    var activities = favoriteModel.activities.runningActivities;
-
-    var linkedToAllActivities = linkedActivities.indexOf(":global") !== -1;
+    const actions = [];
+    const linkedActivities = favoriteModel.linkedActivitiesFor(favoriteId);
+    const activities = favoriteModel.activities.activities;
+    const linkedToAllActivities = linkedActivities.includes(":global");
 
     actions.push({
         text: i18n("On All Activities"),
         checkable: true,
-        actionId: linkedToAllActivities
-            ? "_kicker_favorite_remove_from_activity"
-            : "_kicker_favorite_set_to_activity",
+        actionId: linkedToAllActivities ? "_kicker_favorite_remove_from_activity" : "_kicker_favorite_set_to_activity",
         checked: linkedToAllActivities,
         actionArgument: {
-            favoriteModel: favoriteModel,
-            favoriteId: favoriteId,
+            favoriteModel,
+            favoriteId,
             favoriteActivity: ""
         }
     });
 
-    var addActivityItem = function (activityId, activityName) {
-        var linkedToThisActivity = linkedActivities.indexOf(activityId) !== -1;
+    const addActivityItem = (activityId, activityName) => {
+        const linkedToThisActivity = linkedActivities.includes(activityId);
 
         actions.push({
             text: activityName,
             checkable: true,
             checked: linkedToThisActivity && !linkedToAllActivities,
-            actionId: linkedToAllActivities
-                ? "_kicker_favorite_set_to_activity"
-                : linkedToThisActivity
-                    ? "_kicker_favorite_remove_from_activity"
-                    : "_kicker_favorite_add_to_activity",
+            actionId:
+                // If we are on all activities, and the user clicks just one
+                // specific activity, unlink from everything else
+                linkedToAllActivities ? "_kicker_favorite_set_to_activity" :
+
+                // If we are linked to the current activity, just unlink from
+                // that single one
+                linkedToThisActivity ? "_kicker_favorite_remove_from_activity" :
+
+                // Otherwise, link to this activity, but do not unlink from
+                // other ones
+                "_kicker_favorite_add_to_activity",
             actionArgument: {
-                favoriteModel: favoriteModel,
-                favoriteId: favoriteId,
+                favoriteModel,
+                favoriteId,
                 favoriteActivity: activityId
             }
         });
     };
 
-    addActivityItem(favoriteModel.activities.currentActivity,
-                    i18n("On the Current Activity"));
+    addActivityItem(favoriteModel.activities.currentActivity, i18n("On the Current Activity"));
 
-    actions.push({ "type": "separator", "actionId": "_kicker_favorite_separator" });
+    actions.push({
+        type: "separator",
+        actionId: "_kicker_favorite_separator"
+    });
 
-    activities.forEach(function (activityId) {
+    activities.forEach((activityId) => {
         addActivityItem(activityId, favoriteModel.activityNameForId(activityId));
     });
 
@@ -129,38 +144,50 @@ function createFavoriteActions(i18n, favoriteModel, favoriteId) {
     }];
 }
 
+/**
+ * Triggers an action on @p model. Favorite actions are handled here, everything
+ * else is forwarded to the Kicker model.
+ *
+ * @return true when the caller should close the launcher.
+ */
 function triggerAction(model, index, actionId, actionArgument) {
-    if (actionId.indexOf("_kicker_favorite_") === 0) {
+    if (!model) {
+        return false;
+    }
+
+    if (String(actionId).startsWith("_kicker_favorite_")) {
         handleFavoriteAction(actionId, actionArgument);
-        return;
+        return false;
     }
 
-    if (model && typeof model.trigger === "function") {
-        return model.trigger(index, actionId, actionArgument) === true;
-    }
-
-    return false;
+    return model.trigger(index, actionId, actionArgument) === true;
 }
 
 function handleFavoriteAction(actionId, actionArgument) {
-    if (!actionArgument) return;
+    const favoriteId = actionArgument?.favoriteId;
+    const favoriteModel = actionArgument?.favoriteModel;
 
-    var favoriteId = actionArgument.favoriteId;
-    var favoriteModel = actionArgument.favoriteModel;
-
-    if (favoriteModel === null || favoriteId === null) {
+    if (!favoriteModel || !favoriteId) {
         return;
     }
 
-    if (actionId === "_kicker_favorite_remove") {
+    switch (actionId) {
+    case "_kicker_favorite_remove":
         favoriteModel.removeFavorite(favoriteId);
-    } else if (actionId === "_kicker_favorite_add") {
+        break;
+    case "_kicker_favorite_add":
         favoriteModel.addFavorite(favoriteId);
-    } else if (actionId === "_kicker_favorite_remove_from_activity") {
+        break;
+    case "_kicker_favorite_remove_from_activity":
         favoriteModel.removeFavoriteFrom(favoriteId, actionArgument.favoriteActivity);
-    } else if (actionId === "_kicker_favorite_add_to_activity") {
+        break;
+    case "_kicker_favorite_add_to_activity":
         favoriteModel.addFavoriteTo(favoriteId, actionArgument.favoriteActivity);
-    } else if (actionId === "_kicker_favorite_set_to_activity") {
+        break;
+    case "_kicker_favorite_set_to_activity":
         favoriteModel.setFavoriteOn(favoriteId, actionArgument.favoriteActivity);
+        break;
+    default:
+        break;
     }
 }

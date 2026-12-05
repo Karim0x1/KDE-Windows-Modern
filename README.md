@@ -254,11 +254,11 @@ A thin 6-pixel sliver at the far right of the panel. Click it to minimize or res
 
 ### Start Menu
 
-A Win11-style start menu with Pinned apps, All Apps, and Search pages.
+Karim's W10 launcher: a rail of shortcuts, the app list with "Recently
+added", KRunner search as you type, and a grid of favourites.
 
 - Install: `./install.sh startmenu`
 - Add it to the panel and remove the default Plasma menu.
-- Implementation plan: [`docs/STARTMENU_PLAN.md`](docs/STARTMENU_PLAN.md)
 
 ### Digital Clock
 
@@ -604,7 +604,6 @@ Walks you through each desktop state (dark/light overview, start menu, system tr
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Development workflow, checks, and commit conventions. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Notable changes per release. |
 | [`docs/STYLE.md`](docs/STYLE.md) | Complete visual style specification: palette, desktop theme, panel layout, applet specs, and repository structure. |
-| [`docs/STARTMENU_PLAN.md`](docs/STARTMENU_PLAN.md) | Implementation plan for the Start Menu applet. |
 | [`docs/SYSTEMTRAY_ARCHITECTURE.md`](docs/SYSTEMTRAY_ARCHITECTURE.md) | Architecture and history of the custom system tray. |
 | [`docs/SYSTEMTRAY_DECISION.md`](docs/SYSTEMTRAY_DECISION.md) | Architecture decision record for the C++ fork approach. |
 | [`docs/PLASMA_SYSTEMTRAY_ARCHITECTURE.md`](docs/PLASMA_SYSTEMTRAY_ARCHITECTURE.md) | Reverse-engineered upstream Plasma system tray internals. |

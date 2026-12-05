@@ -1,139 +1,77 @@
-/***************************************************************************
- *   License: GPL-3.0-or-later
- *   Author: Jeysef
- *
- *   Start menu configuration UI.
- *   Follows the Start.Next.Menu pattern: FormData.label directly on
- *   controls, not wrapped in Item.
- ***************************************************************************/
+/*
+    SPDX-FileCopyrightText: 2024 Karim
+
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    Configuration page. It is reached the native way (right click on the applet,
+    then "Configure W10 Start Menu..."); there is deliberately no button for it in
+    the launcher itself.
+*/
 
 import QtQuick
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
-import QtQuick.Controls
 
-import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
-import org.kde.iconthemes as KIconThemes
+import org.kde.kirigami as Kirigami
+import org.kde.plasma.plasmoid
 
 KCM.SimpleKCM {
-    id: configGeneral
+    id: root
 
-    property string cfg_icon: Plasmoid.configuration.icon
-    property bool cfg_useCustomButtonImage: Plasmoid.configuration.useCustomButtonImage
-    property string cfg_customButtonImage: Plasmoid.configuration.customButtonImage
-    property alias cfg_displayPosition: displayPosition.currentIndex
-    property alias cfg_showRightColumn: showRightColumn.checked
-    property alias cfg_allAppsSortMode: allAppsSortMode.currentIndex
-    property alias cfg_menuTranslucency: menuTranslucency.currentIndex
+    property alias cfg_showListDescriptions: listDescriptions.checked
+    property alias cfg_showResultDescriptions: resultDescriptions.checked
+    property alias cfg_showRecentAdditions: recentAdditions.checked
+    property alias cfg_applicationIconSize: applicationIconSize.currentIndex
+    property alias cfg_favoriteIconSize: favoriteIconSize.currentIndex
 
     Kirigami.FormLayout {
-        anchors.left: parent.left
-        anchors.right: parent.right
+        QQC2.CheckBox {
+            id: listDescriptions
 
-        // ── Icon ───────────────────────────────────────────────────────
-        Button {
-            id: iconButton
-
-            Kirigami.FormData.label: i18n("Icon:")
-
-            implicitWidth: previewFrame.width + Kirigami.Units.smallSpacing * 2
-            implicitHeight: previewFrame.height + Kirigami.Units.smallSpacing * 2
-
-            checkable: true
-            checked: false
-
-            onPressed: iconMenu.opened ? iconMenu.close() : iconMenu.open()
-
-            Kirigami.Icon {
-                id: previewFrame
-                anchors.centerIn: parent
-                width: Kirigami.Units.iconSizes.large
-                height: width
-                source: configGeneral.cfg_useCustomButtonImage
-                        ? configGeneral.cfg_customButtonImage
-                        : configGeneral.cfg_icon
-            }
-
-            Menu {
-                id: iconMenu
-                y: parent.height
-
-                onClosed: iconButton.checked = false
-
-                MenuItem {
-                    text: i18nc("@item:inmenu Open icon chooser dialog", "Choose…")
-                    icon.name: "document-open-folder"
-                    onClicked: iconDialog.open()
-                }
-                MenuItem {
-                    text: i18nc("@item:inmenu Reset icon to default", "Clear Icon")
-                    icon.name: "edit-clear"
-                    onClicked: {
-                        configGeneral.cfg_icon = "start-here"
-                        configGeneral.cfg_useCustomButtonImage = false
-                    }
-                }
-            }
-
-            KIconThemes.IconDialog {
-                id: iconDialog
-
-                function setCustomButtonImage(image) {
-                    configGeneral.cfg_customButtonImage = image
-                        || configGeneral.cfg_icon
-                        || "start-here"
-                    configGeneral.cfg_useCustomButtonImage = true
-                }
-
-                onIconNameChanged: setCustomButtonImage(iconName)
-            }
+            Kirigami.FormData.label: i18nc("@label:checkBox", "Descriptions:")
+            text: i18nc("@option:check", "In the applications list")
+            checked: Plasmoid.configuration.showListDescriptions
         }
 
-        // ── Section separator ──────────────────────────────────────────
-        Item {
-            Kirigami.FormData.isSection: true
+        QQC2.CheckBox {
+            id: resultDescriptions
+
+            text: i18nc("@option:check", "In the search results (applications only)")
+            checked: Plasmoid.configuration.showResultDescriptions
         }
 
-        // ── Display position ───────────────────────────────────────────
-        ComboBox {
-            Kirigami.FormData.label: i18n("Menu position")
-            id: displayPosition
+        QQC2.CheckBox {
+            id: recentAdditions
+
+            Kirigami.FormData.label: i18nc("@label:checkBox", "Applications list:")
+            text: i18nc("@option:check", "Show the recent additions section at the top")
+            checked: Plasmoid.configuration.showRecentAdditions
+        }
+
+
+        QQC2.ComboBox {
+            id: favoriteIconSize
+
+            Kirigami.FormData.label: i18nc("@label:listbox", "Favorite icons:")
             model: [
-                i18n("Default"),
-                i18n("Center"),
-                i18n("Center bottom"),
-                i18n("Left bottom"),
+                i18nc("@item:inlistbox favorite icon size", "Small"),
+                i18nc("@item:inlistbox favorite icon size", "Medium"),
+                i18nc("@item:inlistbox favorite icon size", "Large")
             ]
+            currentIndex: Plasmoid.configuration.favoriteIconSize
         }
 
-        // ── Show places column ─────────────────────────────────────────
-        CheckBox {
-            id: showRightColumn
-            Kirigami.FormData.label: i18n("Show places column")
-        }
+        QQC2.ComboBox {
+            id: applicationIconSize
 
-        // ── All apps sort ──────────────────────────────────────────────
-        ComboBox {
-            Kirigami.FormData.label: i18n("All apps sort")
-            id: allAppsSortMode
+            Kirigami.FormData.label: i18nc("@label:listbox", "Application icons:")
             model: [
-                i18n("Name (A-Z)"),
-                i18n("Name (Z-A)"),
-                i18n("Newest first"),
-                i18n("Oldest first"),
-                i18n("Category")
+                i18nc("@item:inlistbox application icon size", "Small"),
+                i18nc("@item:inlistbox application icon size", "Medium")
             ]
+            currentIndex: Plasmoid.configuration.applicationIconSize
         }
 
-        // ── Menu translucency ──────────────────────────────────────────
-        ComboBox {
-            Kirigami.FormData.label: i18n("Menu translucency")
-            id: menuTranslucency
-            model: [
-                i18n("Follow the panel"),
-                i18n("Translucent"),
-                i18n("Opaque")
-            ]
-        }
     }
 }

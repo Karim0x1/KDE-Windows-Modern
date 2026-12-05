@@ -67,7 +67,7 @@ function createWindowsModernPanel(screenId) {
 
     // 1. No left spacer: Windows 10's taskbar starts at the left edge.
 
-    // 2. Start button — custom Win11 start menu, or fall back to Kickoff.
+    // 2. Start button — Windows Modern's Start menu, or fall back to Kickoff.
     var start = panel.addWidget(pick("org.kde.windowsmodern.startmenu", "org.kde.plasma.kickoff"));
     start.currentConfigGroup = new Array("General");
     start.writeConfig("icon", "start-here");

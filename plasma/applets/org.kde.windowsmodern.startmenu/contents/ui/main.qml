@@ -1,154 +1,442 @@
-/***************************************************************************
- *   Ported from com.jeysef.windowsmodernstartmenu
- *   License: GPL-3.0-or-later
- *   Author: Jeysef
- ***************************************************************************/
+/*
+    SPDX-FileCopyrightText: 2024 Karim
+
+    SPDX-License-Identifier: GPL-2.0-or-later
+
+    Actions, search and drag & drop are based on KDE's Kickoff/Kicker applets
+    (SPDX-FileCopyrightText: 2011-2024 the Kickoff and Kicker authors,
+    SPDX-License-Identifier: GPL-2.0-or-later).
+*/
 
 import QtQuick
-
-import org.kde.plasma.plasmoid
-
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
-
-import org.kde.plasma.private.kicker 0.1 as Kicker
+import org.kde.plasma.extras as PlasmaExtras
+import org.kde.plasma.plasmoid
+import org.kde.plasma.private.kicker as Kicker
 
 PlasmoidItem {
+    id: root
 
-    id: kicker
+    // Same default icon as Kickoff (its "icon" config entry and
+    // applets/kickoff/contents/ui/code/tools.js defaultIconName): the symbolic
+    // variant, which follows the theme's text colour like the other panel
+    // buttons.
+    Plasmoid.icon: "start-here-kde-symbolic"
+    preferredRepresentation: compactRepresentation
 
-    anchors.fill: parent
+    // ---------------------------------------------------------------------
+    // Metrics (everything scales with the theme's font metrics / icon sizes)
+    // ---------------------------------------------------------------------
+    readonly property int contentSpacing: Kirigami.Units.smallSpacing
+    readonly property int contentHeight: Kirigami.Units.gridUnit * 26
+    readonly property int sideBarWidth: Kirigami.Units.iconSizes.medium
 
-    preferredRepresentation: compactRep
-    compactRepresentation: compactRep
-    fullRepresentation: compactRep
-
-    function action_menuedit() {
-        processRunner.runMenuEditor();
+    // ---------------------------------------------------------------------
+    // Configuration (package/contents/config/main.xml)
+    //
+    // Read defensively: the applet can also be instantiated outside plasmashell
+    // (tests), where Plasmoid.configuration does not exist.
+    // ---------------------------------------------------------------------
+    function configValue(key, fallback) {
+        const configuration = Plasmoid.configuration;
+        return configuration !== undefined && configuration !== null && configuration[key] !== undefined ? configuration[key] : fallback;
     }
 
-    Component {
-        id: compactRep
-        CompactRepresentation {}
+    readonly property bool showListDescriptions: root.configValue("showListDescriptions", false)
+    readonly property bool showResultDescriptions: root.configValue("showResultDescriptions", false)
+    readonly property bool showRecentAdditions: root.configValue("showRecentAdditions", true)
+    readonly property bool userButtonVisible: root.configValue("showUserButton", true)
+    readonly property bool downloadsButtonVisible: root.configValue("showDownloadsButton", true)
+    readonly property bool homeButtonVisible: root.configValue("showHomeButton", true)
+    readonly property bool settingsButtonVisible: root.configValue("showSettingsButton", true)
+    // Room taken by the favorites column is computed inline in the Layout bindings
+    // below (see the comment there): the ids of the layout are only in scope in those
+    // expressions, not in a function or a property declared on the root.
+    // 0 = small (the size the grid always had), 1 = medium, 2 = large.
+    // Size of the row icons in the applications list and the search results.
+    readonly property int applicationIconSizeIndex: Math.max(0, Math.min(1, root.configValue("applicationIconSize", 0)))
+    readonly property int applicationIconSize: [Kirigami.Units.iconSizes.smallMedium, Kirigami.Units.iconSizes.medium][root.applicationIconSizeIndex]
+    readonly property int favoriteIconSizeIndex: Math.max(0, Math.min(2, root.configValue("favoriteIconSize", 0)))
+    readonly property int favoriteCellSize: [Kirigami.Units.iconSizes.large, Kirigami.Units.iconSizes.huge, Kirigami.Units.iconSizes.enormous][root.favoriteIconSizeIndex]
+
+    // Dragging applications/favorites around is only allowed on a mutable
+    // containment, like in Kickoff.
+    readonly property bool mutable: Plasmoid.immutability !== PlasmaCore.Types.SystemImmutable
+
+    // ---------------------------------------------------------------------
+    // Search state
+    // ---------------------------------------------------------------------
+    // Set by the search field itself (see fullRepresentation).
+    // Typed as var on purpose: declaring it as Item makes qmllint complain
+    // about the TextField members (text/clear) it is used with.
+    property var searchField: null
+
+    SearchState {
+        id: search
+
+        searchField: root.searchField
     }
 
-    property QtObject globalFavorites: rootModel.favoritesModel
-    property QtObject systemFavorites: rootModel.systemFavoritesModel
+    // Whether there is a query. Search results replace the lists only then.
+    readonly property bool searching: search.hasQuery
+    // Whether the search bar must be shown (search mode, or a pending query).
+    readonly property bool searchBarVisible: search.barVisible
 
-    Plasmoid.icon: Plasmoid.configuration.useCustomButtonImage
-                   ? Plasmoid.configuration.customButtonImage
-                   : Plasmoid.configuration.icon
+    function startSearch(initialText) {
+        search.start(initialText);
+    }
 
-    onSystemFavoritesChanged: {
-        if (systemFavorites) {
-            systemFavorites.favorites = Plasmoid.configuration.favoriteSystemActions;
+    function clearSearch() {
+        search.clear();
+
+        // Give the focus back to the launcher.
+        if (root.fullRepresentationItem !== null) {
+            root.fullRepresentationItem.forceActiveFocus(Qt.OtherFocusReason);
         }
     }
 
-    Kicker.RootModel {
-        id: rootModel
-
-        autoPopulate: false
-
+    // ---------------------------------------------------------------------
+    // Models
+    // ---------------------------------------------------------------------
+    readonly property Kicker.RootModel rootModel: Kicker.RootModel {
+        flat: true // have categories, but no subcategories
+        appletInterface: root
         appNameFormat: 0
-        flat: true
         sorted: true
-        showAllAppsCategorized: false
-        showSeparators: false
-        appletInterface: kicker
+        showSeparators: false // the list is sorted, so no separators are needed
+        showTopLevelItems: true
         showAllApps: true
-        showRecentApps: Plasmoid.configuration.showRecentApps
-        showRecentDocs: Plasmoid.configuration.showRecentDocs
+        showAllAppsCategorized: false
+        showRecentApps: false
+        showRecentDocs: false
         showPowerSession: false
-
-        onShowRecentAppsChanged: {
-            Plasmoid.configuration.showRecentApps = showRecentApps;
-        }
-
-        onShowRecentDocsChanged: {
-            Plasmoid.configuration.showRecentDocs = showRecentDocs;
-        }
+        showFavoritesPlaceholder: true
+        highlightNewlyInstalledApps: true
 
         Component.onCompleted: {
-            favoritesModel.initForClient("org.kde.plasma.kicker.favorites.instance-" + Plasmoid.id)
+            favoritesModel.initForClient("org.kde.windowsmodern.startmenu.favorites.instance-" + Plasmoid.id);
+        }
+    }
 
-            if (!Plasmoid.configuration.favoritesPortedToKAstats) {
-                if (favoritesModel.count < 1) {
-                    favoritesModel.portOldFavorites(Plasmoid.configuration.favoriteApps);
-                }
-                Plasmoid.configuration.favoritesPortedToKAstats = true;
+    readonly property var favoritesModel: root.rootModel.favoritesModel
+
+    // "All Applications" child model of the root model. It is looked up by
+    // description instead of by row number, because the root model also
+    // contains the favorites placeholder and is rebuilt on every refresh.
+    property var applicationsModel: null
+
+    function refreshApplicationsModel() {
+        let model = null;
+
+        for (let i = 0; i < root.rootModel.count; ++i) {
+            const candidate = root.rootModel.modelForRow(i);
+
+            if (candidate && candidate.description === "KICKER_ALL_MODEL") {
+                model = candidate;
+                break;
+            }
+        }
+
+        root.applicationsModel = model;
+    }
+
+    Connections {
+        target: root.rootModel
+
+        function onModelReset() {
+            root.refreshApplicationsModel();
+        }
+    }
+
+    readonly property Kicker.RunnerModel runnerModel: Kicker.RunnerModel {
+        query: root.searchField ? root.searchField.text : ""
+        appletInterface: root
+        mergeResults: true
+        favoritesModel: root.favoritesModel
+
+        onRequestUpdateQuery: (query) => {
+            if (root.searchField) {
+                root.searchField.text = query;
             }
         }
     }
 
-    Connections {
-        target: globalFavorites
-
-        function onFavoritesChanged() {
-            Plasmoid.configuration.favoriteApps = target.favorites;
-        }
-    }
-
-    Connections {
-        target: systemFavorites
-
-        function onFavoritesChanged() {
-            if (Plasmoid.configuration && target)
-                Plasmoid.configuration.favoriteSystemActions = target.favorites;
-        }
-    }
-
-    Connections {
-        target: Plasmoid.configuration
-
-        function onFavoriteAppsChanged() {
-            globalFavorites.favorites = Plasmoid.configuration.favoriteApps;
-        }
-
-        function onFavoriteSystemActionsChanged() {
-            systemFavorites.favorites = Plasmoid.configuration.favoriteSystemActions;
-        }
-
-        function onHiddenApplicationsChanged() {
-            rootModel.refresh();
-        }
-    }
-
-    Kicker.RunnerModel {
-        id: runnerModel
-
-        appletInterface: kicker
-
-        favoritesModel: globalFavorites
-
-        // Always load the full runner set; the SearchPage filter pills
-        // narrow results via Milou's singleRunner property instead of
-        // rebuilding this model.
-        runners: ["krunner_services",
-                  "baloosearch",
-                  "bookmarks",
-                  "krunner_systemsettings",
-                  "krunner_sessions",
-                  "krunner_powerdevil",
-                  "calculator",
-                  "unitconverter"]
-    }
-
-    Kicker.ProcessRunner {
-        id: processRunner
-    }
-
-    Plasmoid.contextualActions: [
-        PlasmaCore.Action {
-            text: i18n("Edit Applications…")
-            icon.name: "kmenuedit"
-            visible: Plasmoid.immutability !== PlasmaCore.Types.SystemImmutable
-            onTriggered: processRunner.runMenuEditor()
-        }
-    ]
-
     Component.onCompleted: {
-        if (Plasmoid.hasOwnProperty("activationTogglesExpanded")) {
-            Plasmoid.activationTogglesExpanded = true;
+        root.refreshApplicationsModel();
+    }
+
+    onExpandedChanged: {
+        if (!root.expanded) {
+            root.clearSearch();
+        }
+    }
+
+    fullRepresentation: Item {
+        id: fullRepresentationItem
+
+        // The favorites column takes no room at all when it is hidden (no empty zone
+        // on the right). Inline on purpose: an id declared in the layout is not in
+        // scope inside a function or a property of this item.
+        // The favorites column is counted whenever it *exists* (a favorite is set),
+        // not while it is displayed: otherwise the launcher's own size would change
+        // when a search starts, and the shell re-applies the applet's implicit size
+        // when it changes - which threw away a manual resize (and squeezed the
+        // favorites grid back).
+        Layout.minimumWidth: root.sideBarWidth + applicationsList.preferredWidth + (root.favoritesModel !== null && root.favoritesModel.count > 0 ? root.contentSpacing + favoritesList.minimumColumnWidth : 0)
+        Layout.preferredWidth: root.sideBarWidth + applicationsList.preferredWidth + (root.favoritesModel !== null && root.favoritesModel.count > 0 ? root.contentSpacing + favoritesList.preferredColumnWidth : 0)
+        Layout.minimumHeight: Kirigami.Units.gridUnit * 18
+        // Constant, search bar included or not: the bar takes its room inside
+        // this height (it shrinks the lists), so that the launcher size never
+        // changes while searching. A size change makes the shell re-apply the
+        // applet's implicit size, which would throw away a manual resize (and
+        // therefore squeeze the favorites grid).
+        Layout.preferredHeight: root.contentHeight
+
+        // The container sizes the popup from these: set them explicitly so
+        // that it does not depend on the Layout attached properties alone.
+        implicitWidth: Layout.preferredWidth
+        implicitHeight: Layout.preferredHeight
+
+        anchors.fill: parent
+
+        // Shared drag source, used for application -> favorites drag & drop.
+        Item {
+            id: dragSource
+
+            property Item sourceItem: null
+
+            Drag.active: false
+            Drag.dragType: Drag.Automatic
+            Drag.supportedActions: Qt.CopyAction | Qt.LinkAction | Qt.MoveAction
+            Drag.imageSource: ""
+        }
+
+        // Shared right click menu.
+        AppActionMenu {
+            id: actionMenu
+            plasmoid: root
+        }
+
+        // Typing anywhere in the launcher starts a search; Ctrl+F focuses the
+        // search field.
+        Keys.onPressed: (event) => {
+            if (event.key === Qt.Key_F && event.modifiers === Qt.ControlModifier) {
+                root.startSearch(root.searching ? root.searchField.text : "");
+                event.accepted = true;
+                return;
+            }
+
+            // Ctrl+V: paste the clipboard into the search field, opening the search
+            // if needed. When the field already has the focus it handles the key
+            // itself and this handler is not reached.
+            if (event.key === Qt.Key_V && event.modifiers === Qt.ControlModifier) {
+                search.paste();
+                event.accepted = true;
+                return;
+            }
+
+            if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) {
+                return;
+            }
+
+            const text = event.text;
+
+            if (text.length === 1 && text.charCodeAt(0) >= 0x20) {
+                if (search.active && root.searchField !== null) {
+                    // The search bar is already up but does not have the focus
+                    // (yet): append the character instead of replacing the
+                    // query. When the field has the focus it handles the key
+                    // itself and this handler is not reached at all.
+                    root.searchField.text += text;
+                    root.searchField.forceActiveFocus(Qt.ShortcutFocusReason);
+                } else {
+                    root.startSearch(text);
+                }
+
+                event.accepted = true;
+            }
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 0
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: root.contentSpacing
+
+                // Untouched: the rail keeps its full height, so its buttons
+                // stay aligned at the bottom left.
+                SideBar {
+                    id: sideBar
+
+                    Layout.fillHeight: true
+                    userButtonVisible: root.userButtonVisible
+                    downloadsButtonVisible: root.downloadsButtonVisible
+                    homeButtonVisible: root.homeButtonVisible
+                    settingsButtonVisible: root.settingsButtonVisible
+                    Layout.leftMargin: root.contentSpacing
+                    Layout.preferredWidth: root.sideBarWidth
+                    Layout.minimumWidth: root.sideBarWidth
+                    Layout.maximumWidth: root.sideBarWidth
+                }
+
+                // Everything right of the rail: the lists and, below them, the
+                // search bar. The lists are laid out in their own column so the
+                // bar can never be pushed out of the visible area.
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: 0
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: root.contentSpacing
+
+                        ApplicationsList {
+                            id: applicationsList
+
+                            Layout.fillHeight: true
+                            Layout.preferredWidth: applicationsList.preferredWidth
+                            // Without the favorites column, the applications list takes the
+                            // whole width instead of leaving an empty zone.
+                            Layout.fillWidth: !favoritesList.shown
+                            visible: !root.searching
+
+                            applicationsModel: root.applicationsModel
+                            favoritesModel: root.favoritesModel
+                            actionMenu: actionMenu
+                            dragSource: dragSource
+                            plasmoid: root
+                            dragEnabled: root.mutable
+                            rowIconSize: root.applicationIconSize
+                            showDescriptions: root.showListDescriptions
+                            showRecentAdditions: root.showRecentAdditions
+                        }
+
+                        SearchResultsList {
+                            id: searchResultsView
+
+                            // Same total width as the normal view (applications
+                            // + favorites), so that switching to the results
+                            // never changes the launcher width - which would
+                            // otherwise squeeze the favorites grid.
+                            // Same condition as the launcher's own width (see above): the
+                            // results take the full width the favorites column occupies in
+                            // the normal view, even though that column is hidden while
+                            // searching.
+                            Layout.preferredWidth: applicationsList.preferredWidth + (root.favoritesModel !== null && root.favoritesModel.count > 0 ? favoritesList.preferredColumnWidth + root.contentSpacing : 0)
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            visible: root.searching
+
+                            runnerModel: root.runnerModel
+                            favoritesModel: root.favoritesModel
+                            actionMenu: actionMenu
+                            plasmoid: root
+                            rowIconSize: root.applicationIconSize
+                            showDescriptions: root.showResultDescriptions
+
+                            onSearchFieldFocusRequested: searchField.forceActiveFocus(Qt.BacktabFocusReason)
+                        }
+
+                        // Only shown when there is at least one favorite, like
+                        // before. Dropping an application on the grid therefore
+                        // requires at least one favorite to already exist.
+                        FavoriteList {
+                            id: favoritesList
+
+                            // Whether the favorites column takes part in the
+                            // layout. It is hidden by giving it no size rather
+                            // than by toggling `visible`: an item that leaves and
+                            // re-enters a layout can keep a stale geometry, which
+                            // used to reset the grid after a search.
+                            readonly property bool shown: !root.searching && root.favoritesModel !== null && root.favoritesModel.count > 0
+
+                            // Hidden both ways on purpose: a zero width is not enough,
+                            // because the ScrollView reparents its GridView into its own
+                            // content item, which can then draw outside the (empty)
+                            // column - the grid appeared even with no favourite at all.
+                            visible: favoritesList.shown
+                            Layout.fillWidth: favoritesList.shown
+                            Layout.fillHeight: true
+                            Layout.preferredWidth: favoritesList.shown ? favoritesList.preferredColumnWidth : 0
+                            Layout.minimumWidth: favoritesList.shown ? favoritesList.minimumColumnWidth : 0
+                            Layout.maximumWidth: favoritesList.shown ? Number.POSITIVE_INFINITY : 0
+
+                            favoritesModel: root.favoritesModel
+                            actionMenu: actionMenu
+                            dragSource: dragSource
+                            plasmoid: root
+                            dragEnabled: root.mutable
+                            cellSize: root.favoriteCellSize
+                        }
+                    }
+
+                    // Only visible while searching, and only as wide as the
+                    // content (the rail's buttons stay where they are).
+                    PlasmaExtras.SearchField {
+                        id: searchField
+
+                        Layout.fillWidth: true
+                        Layout.margins: root.contentSpacing
+                        visible: root.searchBarVisible
+
+                        Binding {
+                            target: root
+                            property: "searchField"
+                            value: searchField
+                            restoreMode: Binding.RestoreNone
+                        }
+
+                        // Keeps the search state in sync when the query
+                        // changes without going through startSearch().
+                        onTextChanged: {
+                            search.noteQueryChanged();
+                            // Typing takes the selection away from the pointer (a
+                            // result created under a stationary pointer would
+                            // otherwise be the one Return opens) and starts the new
+                            // query from its best match.
+                            searchResultsView.noteQueryChanged();
+                        }
+
+                        onAccepted: {
+                            // The clear button (and Return on an empty query)
+                            // also emits accepted(): hide the bar again.
+                            if (searchField.text.length === 0) {
+                                root.clearSearch();
+                                return;
+                            }
+
+                            // Queued if the results are not meaningful yet (see
+                            // SearchResultsList.activateOnReturn()).
+                            searchResultsView.activateOnReturn();
+                        }
+
+                        // The focus stays in the search field while the user
+                        // types: unhandled keys (up/down) are forwarded to the
+                        // results list so that the selection can be moved with
+                        // the keyboard without leaving the field. Keys the
+                        // field handles itself (text, Return) are handled first.
+                        Keys.priority: Keys.AfterItem
+                        Keys.forwardTo: root.searching ? [searchResultsView.view] : []
+
+                        Keys.onEscapePressed: (event) => {
+                            if (searchField.text.length > 0) {
+                                searchField.clear();
+                            } else {
+                                root.clearSearch();
+                            }
+
+                            event.accepted = true;
+                        }
+                    }
+                }
+            }
         }
     }
 }
