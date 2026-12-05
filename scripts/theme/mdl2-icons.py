@@ -171,14 +171,41 @@ ICONS = [
                 "drive-removable-media-usb", "drive-removable-media-usb-pendrive"], "E88E", "USB"),
 ]
 
-# Windows 10's battery is wide and flat (1600 x 768 of the 2048 em,
-# 1728 x 896 with the charging plug): sized by the em it was a 10 px
-# sliver. The battery glyphs are sized by the box around both instead,
-# 20 px wide in the 22 px icon (Breeze's battery is as wide), one scale
-# for every level.
-BATTERY_CODES = {f"E8{v:02X}" for v in range(0x50, 0x63)} | {"E83E", "E83F"}
-BATTERY_BOX = (128, 640, 1856, 1536)   # x0, y0, x1, y1 in font units
-BATTERY_WIDTH = 20                     # px of the 22 px icon
+# Windows 10's battery is wide and flat (1600 x 768 of the 2048 em):
+# at Windows' 16 px it is a 12 x 6 px sliver, and scaled up its 1 px
+# outline falls between pixels and blurs. So the battery is drawn here
+# instead, on the 22 px grid in Windows 10's style: a 1 px outline
+# 18 x 9 px with a terminal, the level a solid bar 1 px inside it; while
+# charging, Windows' plug (prongs, socket, stem) on the left of a
+# shorter body. Its code points stand for these drawings and their level.
+BATTERY_LEVELS = {**{f"E8{0x50 + n:02X}": (n / 10, False) for n in range(10)}, "E83F": (1.0, False),
+                  **{f"E8{0x5A + n:02X}": (n / 9, True) for n in range(9)}, "E83E": (1.0, True)}
+
+
+def rect(x, y, w, h):
+    return f"M{x} {y}h{w}v{h}h{-w}z"
+
+
+def battery(level, charging):
+    left = 5 if charging else 1           # the body's left edge
+    right, top, bottom = 19, 7, 16        # its right edge, top and bottom
+    shapes = [
+        # The body's outline (evenodd: the outer box minus the inner).
+        rect(left, top, right - left, bottom - top) + rect(left + 1, top + 1, right - left - 2, bottom - top - 2),
+        rect(right, 10, 1, 3),            # the terminal
+    ]
+    inner = right - left - 4              # the bar's full width
+    bar = round(inner * level)
+    if bar:
+        shapes.append(rect(left + 2, top + 2, bar, bottom - top - 4))
+    if charging:
+        shapes += [rect(1, 4, 1, 2), rect(3, 4, 1, 2),          # prongs
+                   rect(0, 6, 5, 1), rect(0, 7, 1, 2), rect(4, 7, 1, 2), rect(1, 9, 3, 1),  # socket
+                   rect(2, 10, 1, 7)]                           # stem
+    body = "\n".join(f'  <path class="ColorScheme-Text" style="fill:currentColor;fill-rule:evenodd" d="{d}"/>'
+                     for d in shapes)
+    return "0 0 22 22", body
+
 
 TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="{viewbox}">
   <!-- Segoe MDL2 Assets {source}: Windows 10's shell glyph.
@@ -206,6 +233,9 @@ def read(src: Path, glyph: str):
 
 
 def convert(src: Path, glyph, label: str):
+    if isinstance(glyph, str) and glyph in BATTERY_LEVELS:
+        box, body = battery(*BATTERY_LEVELS[glyph])
+        return TEMPLATE.format(viewbox=box, source=f"{label}, drawn after U+{glyph}", paths=body), None
     layers = glyph if isinstance(glyph, list) else [(glyph, 1)]
     viewbox, body = None, []
     for code, opacity in layers:
@@ -215,16 +245,14 @@ def convert(src: Path, glyph, label: str):
         viewbox = viewbox or found[0]
         style = "fill:currentColor" + ("" if opacity == 1 else f";fill-opacity:{opacity}")
         body += [f'  <path class="ColorScheme-Text" style="{style}" d="{d}"/>' for d in found[1]]
-    if all(code in BATTERY_CODES for code, _ in layers):
-        x0, y0, x1, y1 = BATTERY_BOX
-        side = (x1 - x0) * 22 / BATTERY_WIDTH
-        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-        box = " ".join(f"{v:g}" for v in (cx - side / 2, cy - side / 2, side, side))
-    else:
-        # The glyph's em (the box's height) is 16 of the icon's 22 px.
-        x, y, w, h = (float(v) for v in viewbox.split())
-        pad = h * 3 / 16
-        box = " ".join(f"{v:g}" for v in (x - pad, y - pad, w + 2 * pad, h + 2 * pad))
+    # The glyph's em (0 to the box's height, 2048) is 16 of the
+    # icon's 22 px: 128 units a pixel, as Windows draws it at 16 px,
+    # so its edges land on whole pixels. A square box from the em's
+    # origin: the export's own box (-10 0 2058 2048) would scale it to
+    # 15.94 px, a fraction off the grid, and blur every edge.
+    h = float(viewbox.split()[3])
+    pad = h * 3 / 16
+    box = " ".join(f"{v:g}" for v in (-pad, -pad, h + 2 * pad, h + 2 * pad))
     codes = " + ".join(c if c.endswith(".svg") else f"U+{c}" for c, _ in layers)
     return TEMPLATE.format(viewbox=box, source=f"{codes} {label}", paths="\n".join(body)), None
 

@@ -14,7 +14,8 @@ the `Version` field shared by every component's metadata.
   Bluetooth, battery, notification, brightness, Night Light, clipboard
   and removable-device icons, media controls, arrows, refresh and pin,
   padded to KDE's icon margin so they match the size of other icons
-  (the flat battery by its own outline). Made by `scripts/theme/mdl2-icons.py DIR` from SVGs
+  and on whole pixels (the battery drawn on the pixel grid in Windows
+  10's style). Made by `scripts/theme/mdl2-icons.py DIR` from SVGs
   exported from a Windows copy.
 - Plasma's own text (clock, calendar, jump lists, Start) follows System
   Settings > Text & Fonts like every app: `./install.sh fonts` no longer
