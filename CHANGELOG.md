@@ -91,7 +91,12 @@ the `Version` field shared by every component's metadata.
   in over 150 ms and out over 200 ms; a window that can only minimize or
   only maximize shows the other button disabled, as on Windows.
 - The colour schemes' title bar colours are Windows 10's (black /
-  `#2B2B2B` inactive in dark mode, white in light mode).
+  `#2B2B2B` inactive in dark mode, white in light mode), for Aurorae and
+  other decorations.
+- The C++ decoration's title bar takes each window's background colour
+  (its palette's `Window` colour) instead of the scheme's fixed title bar
+  colour, so it runs on into the window again; inactive titles grey as on
+  Windows 10.
 
 ### Fixed
 

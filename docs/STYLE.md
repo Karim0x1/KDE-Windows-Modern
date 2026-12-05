@@ -791,13 +791,17 @@ active and inactive.
 
 What a C++ decoration does that Aurorae cannot:
 
-- **The window's own colours.** The caption, title and glyphs follow the
-  colour scheme a window was given: an app's own scheme (KDE apps with a
-  colour scheme menu) or a window rule's "Titlebar color scheme". The
-  colour schemes' `[WM]` colours are Windows 10's title bar
-  (`WindowsModern*.colors`); inactive glyphs are 40% of the way from the
-  inactive caption to the active glyph colour. The border uses the dark
-  or light values by the window's title bar.
+- **The window's own colours.** The caption takes the window's
+  background (its palette's `Window` colour), so the title bar runs on
+  into the window; the title and glyphs take its text colour
+  (`WindowText`). The palette is the colour scheme the window was given:
+  the global one, an app's own (KDE apps with a colour scheme menu) or a
+  window rule's "Titlebar color scheme". The schemes' `[WM]` title bar
+  colours are not used (one fixed colour for every window; Aurorae and
+  Breeze still use them). Inactive, the title is 40% (light) or 60%
+  (dark) of the way from the caption to the text colour (Windows 10:
+  `#999999` on white, `#AAAAAA` on `#2B2B2B`), the glyphs 40%. The
+  border uses the dark or light values by the window's background.
 - **Maximized, as on Windows 10:** buttons lit over 21 rows, drawn 2 px
   short of the screen's right edge while the last one still takes the
   edge pixel; the icon at rows 3–18; the top-left corner pixel opens the

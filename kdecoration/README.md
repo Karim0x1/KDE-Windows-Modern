@@ -8,9 +8,11 @@ an SVG theme cannot do:
 - **The title bar follows each window's colours.** KWin hands every window
   the colours of its colour scheme: the global one, the one an app chose
   for its window (KDE apps with a colour scheme menu), or one forced by a
-  window rule (*Window Rules → Titlebar color scheme*). The caption, title
-  and glyphs use them; only the border and the close button's red are
-  fixed, as on Windows 10.
+  window rule (*Window Rules → Titlebar color scheme*). The caption is the
+  window's background (`QPalette::Window`), so the title bar runs on into
+  the window, and the title and glyphs its text colour; the scheme's
+  `[WM]` title bar colours (one colour for every window) are not used.
+  Only the border and the close button's red are fixed, as on Windows 10.
 - **Maximized windows as on Windows 10:** buttons lit over 21 rows and
   drawn 2 px short of the screen's right edge, while the screen's corner
   pixels still hit Close (top right) and the window menu (top left).
