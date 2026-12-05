@@ -32,6 +32,7 @@ KCMUtils.ScrollViewKCM {
     property bool cfg_scaleIconsToFit
     property int cfg_iconSpacing
     property bool cfg_reverseIconOrder
+    property bool cfg_showTooltips
     property bool cfg_showAllItems
     property list<string> cfg_shownItems: []
     property list<string> cfg_hiddenItems: []
@@ -284,22 +285,29 @@ KCMUtils.ScrollViewKCM {
                             { "text": i18n("Top-to-bottom"), "value": true }
                         ];
                     } else if (isRtl) {
-                        // RTL default is arrow on left, expanding to the right
-                        return [
-                            { "text": i18n("Left-to-right"), "value": false },
-                            { "text": i18n("Right-to-left"), "value": true }
-                        ];
-                    } else {
-                        // Standard LTR default is arrow on right, expanding to the left
+                        // RTL default is arrow on right, expanding to the left
                         return [
                             { "text": i18n("Right-to-left"), "value": false },
                             { "text": i18n("Left-to-right"), "value": true }
+                        ];
+                    } else {
+                        // LTR default is arrow on left, expanding to the right (Windows 10)
+                        return [
+                            { "text": i18n("Left-to-right"), "value": false },
+                            { "text": i18n("Right-to-left"), "value": true }
                         ];
                     }
                 }
 
                 currentIndex: iconsPage.cfg_reverseIconOrder ? 1 : 0
                 onActivated: iconsPage.cfg_reverseIconOrder = currentValue;
+            }
+
+            QQC2.CheckBox {
+                Kirigami.FormData.label: i18nc("@label:checkbox", "Tooltips:")
+                text: i18nc("@option:check", "Show when hovering icons")
+                checked: iconsPage.cfg_showTooltips
+                onToggled: iconsPage.cfg_showTooltips = checked
             }
 
             QQC2.Label {

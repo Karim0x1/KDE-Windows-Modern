@@ -117,8 +117,8 @@ The `contents/layout.js` creates:
   4. **Right expanding spacer** — `org.kde.plasma.panelspacer`. Keeps
      the system tray on the far right.
   5. **System tray** — `org.kde.windowsmodern.systemtray`. The overflow
-     chevron (`^`) sits *right* of the tray icons, next to the clock (a
-     deliberate choice; Windows 11 puts it on the left).
+     chevron (`^`) sits left of the tray icons, as on Windows 10 (the
+     "Direction" setting mirrors the whole tray).
      The tray always ends with input language, network, volume, battery,
      in that order, as on Windows 11 (`s_windowsTail` in
      `windowstray.h`; checked by `tests/panel/e2e.py tray-order`). Only
@@ -380,7 +380,8 @@ install with `./install.sh digitalclock`.
 #### System Tray applet (`plasma/applets/org.kde.windowsmodern.systemtray/`)
 
 A C++ fork of the upstream Plasma system tray, rebranded as
-`org.kde.windowsmodern.systemtray` and restyled with Windows 11 visuals.
+`org.kde.windowsmodern.systemtray`; its taskbar buttons and chevron
+flyout are Windows 10's, its applet pages still Windows 11's.
 It is a full `Plasma::Containment`, so child applets (network, volume,
 battery, clipboard, notifications, etc.) appear and disappear
 automatically. The QML UI is embedded in the compiled `.so`; a separate
@@ -389,12 +390,53 @@ See `docs/SYSTEMTRAY_ARCHITECTURE.md` and
 `plasma/applets/org.kde.windowsmodern.systemtray/BUILD.md`.
 
 Tray icons stay separate, Windows 10 style: each opens its own page
-(network, volume, battery…). The chevron opens the Quick Settings flyout
-(a Windows 11/10 hybrid):
-hidden tray icons as a 3-column tile grid, then the toggles and sliders.
-The flyout fits its content (no fixed height). The tile grid shows up to
-three rows, then scrolls; its edges and 6 px gaps match the toggle grid
-exactly (14 px margins at 100% scale).
+(network, volume, battery…). Measured against Windows 10 at 100% on the
+40 px taskbar:
+
+- **Buttons** (`AbstractItem.qml`, sizes in `main.qml`): 22 px icons on
+  22 px buttons, 2 px apart (24 px per icon: `iconSpacing` 2 px).
+  Windows' glyphs fill 16 px; the icon theme's status icons are 22 px
+  drawings with a margin, so they are shown at their own 22 px (sharp,
+  about 16 px of ink) rather than shrunk to 16 (12 px of ink). A button is lit over the taskbar's
+  whole height (the panel's insets, from the applet container) while
+  hovered and while its flyout is open, in the clock's colour:
+  `#272727` on `#101010` dark, `#F5F5F5` on `#EEEEEE` light. Plasma's
+  active-tab mark under an open applet is gone. One row of icons per
+  40 px of taskbar.
+- **Chevron** (`ExpanderArrow.qml`): a 24 px button 1 px from the first
+  icon, with a 12 × 7 px chevron in a 1 px antialiased line (ink in
+  columns 6–17 and rows 16–22 of the button), white or black, pointing
+  away from the taskbar. Lit only while hovered: opening the flyout
+  changes neither the button nor the glyph. Tooltip "Show hidden icons".
+  Left of the icons (the "Direction" setting, `reverseIconOrder`,
+  mirrors the whole tray).
+- **Closing:** a press on the panel outside the tray closes the grid or
+  a page, as on Windows 10 (Plasma only closes popups when another
+  window takes the focus, and the panel never does); presses on the
+  tray go to it. Same as the clock and the jump list.
+- **Tooltips:** on by default, as on Windows; "Show when hovering icons"
+  in the tray's settings turns them off (`showTooltips`).
+- **Hidden icons** (`HiddenItemsView.qml` in `OverflowWindow.qml`, its
+  own popup window sized by the grid: the applet popup sizes its window
+  from the content plus a frame padding that changes while Plasma places
+  it): Windows 10's overflow, a
+  flat square centred on the chevron and touching the taskbar, no
+  border, title or padding (the theme's frame is hidden; KWin's shadow
+  stays). 40 px cells, icons centred (22 px, as on the taskbar; Windows'
+  16 px glyphs have no margin), filled left to right and top
+  to bottom; as many columns as the square root of the count, rounded up
+  (measured: three icons 2 × 2, 80 × 80 px; five icons 3 × 2,
+  120 × 80 px). `#282828` dark, `#E4E4E4` light; a
+  hovered (or keyboard-chosen) cell is lit 1 px inside it, `#3D3D3D` /
+  `#EFEFEF`. No names: the tooltip names each icon. Clicking one opens its
+  page or the app, as from the taskbar. Between the grid and a page (and
+  back), the window being left stays open until the other has the focus
+  (`handOver` in `main.qml`): closed first, the focus went elsewhere and
+  the other closed for losing it.
+
+The Quick Settings toggles and sliders (`ActionPanel.qml`, `lib/`,
+`components/`) are no longer shown: Windows 10 has them in the Action
+Center, which is not ported yet.
 
 #### Icon Tasks applet (`plasma/applets/org.kde.windowsmodern.icontasks/`)
 

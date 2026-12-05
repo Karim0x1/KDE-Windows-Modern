@@ -84,8 +84,9 @@ Not added, even on request, unless this brief changes:
   battery and the rest are individual icons, each opening its own page.
   Windows 11's single grouped Quick Settings button was considered and
   not wanted.
-- **Tray overflow chevron:** stays right of the tray icons, next to the
-  clock. Windows 11 puts it on the left; the right side was preferred.
+- **Tray overflow chevron:** left of the tray icons, as on Windows 10
+  (it was on the right, next to the clock, in the Windows 11 look). The
+  tray's "Direction" setting mirrors it.
 - **Search and Task View buttons are optional:** both exist as applets
   (`./install.sh taskbarbuttons`, installed with the other applets) for
   users who want them, but the Windows Modern panel does not include
@@ -112,7 +113,7 @@ Not added, even on request, unless this brief changes:
 | Done | Snap Layouts | Drag-to-top layout bar (`plasma/kwinscripts/org.kde.windowsmodern.snaplayouts`). The maximize-button hover flyout is not possible with an Aurorae decoration. |
 | Done | Prebuilt C++ plugins | Releases carry the tray and taskbar plugins per Fedora/Plasma/Qt version; a release checkout installs them without a compiler, anything else builds from source. |
 | Done | KDE Store | Every component is its own store item; the global themes depend on them, so a Discover install brings the look. Published with `scripts/store/`. |
-| Done | Quick Settings | Hidden icons as launchers, toggles below, Windows 11 footer (battery, settings). |
+| Later | Quick Settings | Windows 11's hidden icons above toggles and a footer, replaced on the Windows 10 branch by Windows 10's overflow grid; the toggles come back in the Action Center. |
 | Later | Notifications in the clock flyout | Windows 11 stacks notifications above the calendar. Needs the notification server's history model (the tray's page only sees notifications since it started); the bell next to the clock covers it meanwhile. |
 
 ## Windows 10 port
@@ -128,7 +129,9 @@ surface is ported it keeps the Windows 11 look of `main`.
 | To do | Start menu | Windows 10 Start: app list and tiles area (no live tiles, see slop). |
 | Done | Clock | Measured against a Windows 10 VM at 100%: two-line Segoe UI 12 px taskbar clock, lit while hovered or open; Windows 10's flat 360 × 495 px flyout (time with seconds, long date, month / year / decade calendar) with a "Date and time settings" link where early Windows 10 had it (no agenda). |
 | Done | Show Desktop | Windows 10's 5 px button: a 1 px line, the rest lit on hover, reaching the screen's edge; minimizes every window and restores them on the next click, as Windows 10 does (not Plasma's peek-like show-desktop mode). |
-| To do | System tray | Windows 10 flyouts and sizes on the 40 px taskbar. |
+| Done | System tray bar | Measured: 22 px buttons 2 px apart with the icon theme's icons at their own 22 px (about Windows' 16 px of ink), lit like the clock; a 24 px chevron with Windows 10's 12 × 7 px glyph, opening the flat overflow grid (40 px cells, `#282828` / `#E4E4E4`, hovered cell lit). |
+| To do | Tray flyouts | Windows 10's volume, network and battery flyouts, one at a time. |
+| To do | Action Center | Windows 10's Action Center (notifications and the quick actions that left the chevron). |
 | Done | Taskbar background | `#101010` dark, `#EEEEEE` light, measured. |
 | To do | Accent colour | Windows 10's `#0078D7` accent (hardcoded in ~47 theme files); the taskbar's bar already uses Windows 10's colours. |
 | Done | Window decoration | Measured: 1 px translucent border, 29 px caption (22 maximized), 46 × 29 buttons lit but for their first column, 10 px glyphs, close `#E81123` and an antialiased cross, Windows 10's shadow pixel for pixel, a 150 ms hover fade, Segoe UI 9 pt title. |

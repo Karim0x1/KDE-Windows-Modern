@@ -19,10 +19,10 @@ AbstractItem {
 
     itemId: model.itemId
     text: model.name
-    mainText: inVisibleLayout ? model.name : ""
+    mainText: model.name
     subText: model.message
     textFormat: Text.AutoText
-    active: inVisibleLayout || text != mainText || subText.length > 0
+    active: Plasmoid.configuration.showTooltips
 
     Kirigami.Icon {
         id: iconItem

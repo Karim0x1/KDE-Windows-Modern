@@ -11,14 +11,17 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 
+// Windows 10's "Show hidden icons" button, measured at 100%: a 24 px
+// button (1 px from the first icon) with a 12 x 7 px chevron drawn in a
+// 1 px line, pointing away from the taskbar. Lit only while hovered: the
+// flyout being open changes neither the button nor the chevron.
 PlasmaCore.ToolTipArea {
     id: tooltip
 
-    readonly property int arrowAnimationDuration: Kirigami.Units.shortDuration
     property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
-    property int iconSize: Kirigami.Units.iconSizes.smallMedium
-    implicitWidth: iconSize
-    implicitHeight: iconSize
+    readonly property int buttonSize: 24
+    implicitWidth: vertical ? Kirigami.Units.iconSizes.smallMedium : buttonSize + 1
+    implicitHeight: vertical ? buttonSize + 1 : Kirigami.Units.iconSizes.smallMedium
     activeFocusOnTab: true
 
     Accessible.name: subText
@@ -36,7 +39,8 @@ PlasmaCore.ToolTipArea {
         }
     }
 
-    subText: systemTrayState.expanded ? i18n("Close popup") : i18n("Show hidden icons")
+    subText: i18n("Show hidden icons")
+    active: Plasmoid.configuration.showTooltips
 
     property bool wasExpanded
 
@@ -48,64 +52,77 @@ PlasmaCore.ToolTipArea {
         }
         onTapped: (eventPoint, button) => {
             systemTrayState.expanded = !tooltip.wasExpanded;
-            expandedRepresentation.hiddenLayout.currentIndex = -1;
+            root.hiddenLayout.currentIndex = -1;
         }
     }
 
-    Kirigami.Icon {
-        anchors.fill: parent
-
-        rotation: systemTrayState.expanded ? 180 : 0
-        Behavior on rotation {
-            RotationAnimation {
-                duration: tooltip.arrowAnimationDuration
-            }
-        }
-        opacity: systemTrayState.expanded ? 0 : 1
-        Behavior on opacity {
-            NumberAnimation {
-                duration: tooltip.arrowAnimationDuration
-            }
-        }
-
-        source: {
-            if (Plasmoid.location === PlasmaCore.Types.TopEdge) {
-                return "arrow-down-symbolic";
-            } else if (Plasmoid.location === PlasmaCore.Types.LeftEdge) {
-                return "arrow-right-symbolic";
-            } else if (Plasmoid.location === PlasmaCore.Types.RightEdge) {
-                return "arrow-left-symbolic";
-            } else {
-                return "arrow-up-symbolic";
-            }
-        }
+    HoverHandler {
+        id: hover
     }
 
-    Kirigami.Icon {
-        anchors.fill: parent
+    // The button, over the taskbar's whole thickness. x and y are never
+    // mirrored: the gap stays after the button, as for the icons.
+    Item {
+        id: button
+        x: tooltip.vertical ? -root.barInsetLeft : 0
+        y: tooltip.vertical ? 0 : -root.barInsetTop
+        width: tooltip.vertical ? tooltip.width + root.barInsetLeft + root.barInsetRight : tooltip.buttonSize
+        height: tooltip.vertical ? tooltip.buttonSize : tooltip.height + root.barInsetTop + root.barInsetBottom
 
-        rotation: systemTrayState.expanded ? 0 : -180
-        Behavior on rotation {
-            RotationAnimation {
-                duration: tooltip.arrowAnimationDuration
-            }
-        }
-        opacity: systemTrayState.expanded ? 1 : 0
-        Behavior on opacity {
-            NumberAnimation {
-                duration: tooltip.arrowAnimationDuration
-            }
+        Rectangle {
+            anchors.fill: parent
+            color: root.litColor
+            visible: hover.hovered || tooltip.activeFocus
         }
 
-        source: {
-            if (Plasmoid.location === PlasmaCore.Types.TopEdge) {
-                return "arrow-up-symbolic";
-            } else if (Plasmoid.location === PlasmaCore.Types.LeftEdge) {
-                return "arrow-left-symbolic";
-            } else if (Plasmoid.location === PlasmaCore.Types.RightEdge) {
-                return "arrow-right-symbolic";
-            } else {
-                return "arrow-down-symbolic";
+        Canvas {
+            id: chevron
+            anchors.fill: parent
+
+            readonly property color color: Kirigami.Theme.textColor
+            onColorChanged: requestPaint()
+            onWidthChanged: requestPaint()
+            onHeightChanged: requestPaint()
+
+            // Which way the chevron points: away from the taskbar.
+            readonly property int edge: Plasmoid.location
+            onEdgeChanged: requestPaint()
+
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1;
+                // Measured on a 40 px taskbar: ink from x 6 to 17 of the
+                // button, rows 16 to 22 (a 45° line, apex between the
+                // middle columns), so its centre lies 0.5 px above the
+                // taskbar's middle.
+                const cx = Math.round(width / 2);
+                const cy = Math.round(height / 2) - 0.5;
+                // Points of an upward chevron, relative to the centre;
+                // turned for the other edges.
+                const points = [[-5.5, 3], [0, -2.5], [5.5, 3]];
+                const turn = ([dx, dy]) => {
+                    switch (edge) {
+                    case PlasmaCore.Types.TopEdge:
+                        return [dx, -dy];
+                    case PlasmaCore.Types.LeftEdge:
+                        return [-dy, dx];
+                    case PlasmaCore.Types.RightEdge:
+                        return [dy, dx];
+                    default:
+                        return [dx, dy];
+                    }
+                };
+                ctx.beginPath();
+                points.map(turn).forEach(([dx, dy], i) => {
+                    if (i === 0) {
+                        ctx.moveTo(cx + dx, cy + dy);
+                    } else {
+                        ctx.lineTo(cx + dx, cy + dy);
+                    }
+                });
+                ctx.stroke();
             }
         }
     }

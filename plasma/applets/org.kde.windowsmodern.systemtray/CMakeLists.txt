@@ -143,10 +143,10 @@ ecm_target_qml_sources(org.kde.windowsmodern.systemtray
         ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/CompactApplet.qml
         ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/ConfigGeneral.qml
         ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/config.qml
-        ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/CurrentItemHighLight.qml
         ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/ExpanderArrow.qml
         ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/ExpandedRepresentation.qml
         ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/HiddenItemsView.qml
+        ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/OverflowWindow.qml
         ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/ItemLoader.qml
         ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/PlasmoidItem.qml
         ${CMAKE_CURRENT_SOURCE_DIR}/contents/ui/PlasmoidPopupsContainer.qml

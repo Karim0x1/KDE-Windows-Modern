@@ -150,6 +150,10 @@ loads. Verify in the live session:
   traversal attempt detected"), so Log out silently does nothing.
   `install-sessionlock.sh` copies it; `verify-all.sh --installed` flags a
   copy that a Plasma update left stale.
+- **Tray icons come from the icon theme** (`icons/windows-modern/status`),
+  not the desktop theme's `icons/*.svg`: KSvg's `16-16-<id>` elements
+  there are never asked for. Installed icons are cached
+  (`~/.cache/icon-cache.kcache`): clear it and restart plasmashell.
 - **Forks that reuse a stock plugin ID** (Icon Tasks) replace files owned by
   distro packages: move them to `/var/lib/windows-modern/backup/` and
   restore them on uninstall. A plasma-desktop update puts the stock
