@@ -12,6 +12,7 @@ import QtQuick.Window
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
+import org.kde.ksvg as KSvg
 
 // Windows 10's jump list (the taskbar's right-click menu), measured in a
 // Windows 10 VM at 100%: 256 px wide, flat, against the taskbar, with a
@@ -53,16 +54,23 @@ PlasmaCore.PopupPlasmaWindow {
         const bg = Kirigami.Theme.backgroundColor;
         return (bg.r * 0.299 + bg.g * 0.587 + bg.b * 0.114) < 0.5;
     }
-    readonly property color listColor: isDark ? "#1F1F1F" : "#D5D5D5"
-    readonly property color listHoverColor: isDark ? "#353535" : "#EEEEEE"
-    readonly property color tasksColor: isDark ? "#101010" : "#E4E4E4"
-    readonly property color tasksHoverColor: isDark ? "#272727" : "#F4F4F4"
+    // The backgrounds come from the theme ("jump-list" and
+    // "jump-list-tasks" in widgets/windowsmodern-surfaces.svg: #1F1F1F /
+    // #D5D5D5 and #101010 / #E4E4E4 when opaque) and follow the panel's
+    // opacity, as every popup of a panel applet does: solid/ while the
+    // panel is opaque, else translucent while KWin's Blur effect is on.
+    readonly property string surfacesPath: (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersOpaqueBackground)
+        ? "solid/widgets/windowsmodern-surfaces" : "widgets/windowsmodern-surfaces"
+    // A hovered row: white over the background, the share that gives
+    // Windows 10's hover colour over the opaque one (list #353535 /
+    // #EEEEEE, tasks #272727 / #F4F4F4), and lightens a translucent one
+    // alike.
+    readonly property color listHoverColor: Qt.rgba(1, 1, 1, isDark ? 0.098 : 0.595)
+    readonly property color tasksHoverColor: Qt.rgba(1, 1, 1, isDark ? 0.096 : 0.593)
     readonly property color textColor: isDark ? "#FFFFFF" : "#000000"
     readonly property color headerColor: isDark ? "#A5A5A5" : "#555555"
     // Not measured (Windows 10 greys out a row it cannot run).
     readonly property color disabledColor: isDark ? "#6D6D6D" : "#8A8A8A"
-    // Same as the clock's flyout: #646464 at 43%, over what is behind.
-    readonly property color borderColor: Qt.rgba(100 / 255, 100 / 255, 100 / 255, 0.43)
 
     // Rows, flattened, with where each one starts.
     readonly property var layoutRows: {
@@ -124,10 +132,36 @@ PlasmaCore.PopupPlasmaWindow {
     readonly property int borderTop: (frameEdges & Qt.TopEdge) ? 1 : 0
     readonly property int borderBottom: (frameEdges & Qt.BottomEdge) ? 1 : 0
 
-    width: contentWidth + borderLeft + borderRight
-    height: bodyHeight + borderTop + borderBottom
+    // The window's size: the body and its borders; mainItem asks for the
+    // same minus the frame's padding. Plasma also resizes the window
+    // itself (as its borders drop against the screen's edge), which leaves
+    // these bindings' values unchanged, so they never applied again: a
+    // menu opened while another was up kept a width a column too wide (a
+    // see-through column and a thick right border). Any other size is put
+    // back once Plasma is done.
+    readonly property int windowWidth: contentWidth + borderLeft + borderRight
+    readonly property int windowHeight: bodyHeight + borderTop + borderBottom
+    width: windowWidth
+    height: windowHeight
+    function keepSize(): void {
+        Qt.callLater(() => {
+            if (jumpList.width !== jumpList.windowWidth) {
+                jumpList.width = Qt.binding(() => jumpList.windowWidth);
+            }
+            if (jumpList.height !== jumpList.windowHeight) {
+                jumpList.height = Qt.binding(() => jumpList.windowHeight);
+            }
+        });
+    }
+    onWidthChanged: keepSize()
+    onHeightChanged: keepSize()
 
     animated: true
+    // The theme's solid frame, whose mask (the region KWin blurs behind
+    // the window) is square: the other frames' masks have Windows 11's
+    // rounded corners, and the square border showed the desktop blurred
+    // along its edges but sharp in its corners.
+    backgroundHints: PlasmaCore.PopupPlasmaWindow.SolidBackground
     removeBorderStrategy: parentList
         ? PlasmaCore.AppletPopup.AtScreenEdges
         : (Plasmoid.location === PlasmaCore.Types.Floating
@@ -310,8 +344,8 @@ PlasmaCore.PopupPlasmaWindow {
     }
 
     mainItem: Item {
-        implicitWidth: jumpList.width - jumpList.leftPadding - jumpList.rightPadding
-        implicitHeight: jumpList.height - jumpList.topPadding - jumpList.bottomPadding
+        implicitWidth: jumpList.windowWidth - jumpList.leftPadding - jumpList.rightPadding
+        implicitHeight: jumpList.windowHeight - jumpList.topPadding - jumpList.bottomPadding
         focus: true
         Keys.onPressed: event => jumpList.handleKey(event)
     }
@@ -321,35 +355,20 @@ PlasmaCore.PopupPlasmaWindow {
     Item {
         parent: jumpList.contentItem
         z: 1000
-        anchors.fill: parent
+        width: jumpList.windowWidth
+        height: jumpList.windowHeight
 
-        Rectangle {
-            visible: jumpList.borderLeft > 0
-            width: 1
-            height: parent.height
-            color: jumpList.borderColor
-        }
-        Rectangle {
-            visible: jumpList.borderRight > 0
-            x: parent.width - 1
-            width: 1
-            height: parent.height
-            color: jumpList.borderColor
-        }
-        Rectangle {
-            visible: jumpList.borderTop > 0
-            x: jumpList.borderLeft
-            width: parent.width - jumpList.borderLeft - jumpList.borderRight
-            height: 1
-            color: jumpList.borderColor
-        }
-        Rectangle {
-            visible: jumpList.borderBottom > 0
-            x: jumpList.borderLeft
-            y: parent.height - 1
-            width: parent.width - jumpList.borderLeft - jumpList.borderRight
-            height: 1
-            color: jumpList.borderColor
+        // The border, shared with the clock's flyout: "flyout" in the
+        // theme's widgets/windowsmodern-surfaces.svg, 1 px on the edges
+        // that have one.
+        KSvg.FrameSvgItem {
+            anchors.fill: parent
+            imagePath: jumpList.surfacesPath
+            prefix: "flyout"
+            enabledBorders: (jumpList.borderTop > 0 ? KSvg.FrameSvg.TopBorder : 0)
+                | (jumpList.borderBottom > 0 ? KSvg.FrameSvg.BottomBorder : 0)
+                | (jumpList.borderLeft > 0 ? KSvg.FrameSvg.LeftBorder : 0)
+                | (jumpList.borderRight > 0 ? KSvg.FrameSvg.RightBorder : 0)
         }
 
         Flickable {
@@ -391,12 +410,13 @@ PlasmaCore.PopupPlasmaWindow {
                     }
                     return blocks;
                 }
-                delegate: Rectangle {
+                delegate: KSvg.SvgItem {
                     required property var modelData
                     y: modelData.y
                     width: jumpList.contentWidth
                     height: modelData.height
-                    color: modelData.style === "tasks" ? jumpList.tasksColor : jumpList.listColor
+                    imagePath: jumpList.surfacesPath
+                    elementId: modelData.style === "tasks" ? "jump-list-tasks" : "jump-list"
                 }
             }
 

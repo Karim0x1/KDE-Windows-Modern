@@ -98,6 +98,20 @@ the `Version` field shared by every component's metadata.
 
 ### Added
 
+- Windows 10's transparency effects, measured: with KWin's Blur effect on
+  (Windows 10's "Transparency effects" switch), the taskbar is see-through
+  (85.5%) and the window preview popup too; with Blur off both are
+  opaque. The new Windows Modern panel is set to Translucent so it follows
+  the switch. The jump list's and clock flyout's border is now Windows
+  10's measured `#565656` at 50%.
+- Every Windows Modern popup follows the panel's opacity, as Plasma's own
+  applets do: the clock flyout, the tray's flyouts (now the clock's
+  surface, as on Windows 10, rather than the theme's popup frame), the
+  jump list, the hidden icons' grid, the window previews and the Start menu ("Follow the panel", its new
+  default) are translucent with a translucent panel (and Blur on), opaque
+  with an opaque one. Hover colours are white overlays, so they stay
+  see-through.
+
 - A C++ window decoration (`./install.sh decoration`), drawn like the
   Windows 10 Aurorae theme, whose title bar follows each window's colour
   scheme (an app's own, or a window rule's). Maximized, its buttons are

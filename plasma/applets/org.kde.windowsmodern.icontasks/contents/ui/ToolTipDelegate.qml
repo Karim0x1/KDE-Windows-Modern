@@ -17,6 +17,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.private.mpris as Mpris
 import org.kde.kirigami as Kirigami
+import org.kde.ksvg as KSvg
 
 import org.kde.plasma.plasmoid
 
@@ -85,11 +86,16 @@ Loader {
 
     sourceComponent: isGroup ? groupToolTip : singleTooltip
 
-    // Windows 10's preview popup is its own grey, not the tooltip's: #282828
-    // dark, #E4E4E4 light (measured), so the cards' white highlights show
-    // in both, and it has no border: this fills the whole popup, frame
-    // included, below the cards' highlights (ToolTipInstance.qml), in the
-    // popup's contentItem.
+    // Windows 10's preview popup is its own grey, not the tooltip's, so the
+    // cards' white highlights show in both modes, and it has no border:
+    // this fills the whole popup, frame included, below the cards'
+    // highlights (ToolTipInstance.qml), in the popup's contentItem. The
+    // grey comes from the Plasma theme ("preview-popup" in
+    // widgets/windowsmodern-surfaces.svg) and follows the panel's opacity,
+    // as every popup of a panel applet does: opaque (solid/) while the
+    // panel is, else Windows 10's translucent grey while KWin's Blur effect
+    // is on (Plasma then loads the theme's translucent/ file and blurs
+    // behind the popup).
     readonly property bool lightTheme: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light
     readonly property bool thumbnails: isWin && Plasmoid.configuration.showToolTips
     // The preview popup's window, or null. Both delegates are declared in
@@ -97,14 +103,42 @@ Loader {
     // it gives it back), Window.window is the panel's window, and anything
     // put in its contentItem covers the whole taskbar.
     readonly property var popupWindow: Window.window && Window.window !== tasks.Window.window ? Window.window : null
-    Rectangle {
+    // The tooltip window's theme frame (widgets/tooltip, opaque #2C2C2C,
+    // in translucent/ too) lay under the grey below, so the preview could
+    // never be see-through: #323232 at 80% over it is an opaque #313131.
+    // Hidden while the grey is shown; plain tooltips (a pinned app without
+    // windows) share the window and keep it.
+    readonly property Item themeFrame: {
+        const content = popupWindow?.contentItem;
+        if (!content) {
+            return null;
+        }
+        for (const child of content.children) {
+            if (String(child).startsWith("PlasmaQuick::DialogBackground")) {
+                return child;
+            }
+        }
+        return null;
+    }
+    Binding {
+        target: toolTipDelegate.themeFrame
+        when: target !== null && previewGrey.visible
+        property: "visible"
+        value: false
+        restoreMode: Binding.RestoreBindingOrValue
+    }
+
+    KSvg.SvgItem {
+        id: previewGrey
         parent: toolTipDelegate.popupWindow?.contentItem ?? toolTipDelegate
         z: 0.25
         visible: toolTipDelegate.popupWindow !== null && toolTipDelegate.thumbnails && toolTipDelegate.status === Loader.Ready
         // (parent is null for a moment while the popup is torn down)
         width: parent?.width ?? 0
         height: parent?.height ?? 0
-        color: toolTipDelegate.lightTheme ? "#E4E4E4" : "#282828"
+        imagePath: (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersOpaqueBackground)
+            ? "solid/widgets/windowsmodern-surfaces" : "widgets/windowsmodern-surfaces"
+        elementId: "preview-popup"
     }
 
     Component {

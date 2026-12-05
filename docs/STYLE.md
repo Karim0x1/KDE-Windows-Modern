@@ -317,8 +317,10 @@ greyscale per text (`QFont::NoSubpixelAntialias` is C++ only).
 `Win10Palette.qml`): 360 × 495 px, flat `#1F1F1F` / `#E4E4E4`, square,
 against the taskbar, with a 1 px border on the sides away from the
 taskbar and the screen's edge (left and top, corner included, outside
-the 360 × 495): translucent grey, `#646464` at 44% in both modes, over
-whatever is behind. Plasma's popup draws the theme's frame as an item
+the 360 × 495): translucent grey, `#565656` at 50% in both modes, over
+whatever is behind (measured over a black and a white desktop; the
+theme's "flyout" frame, shared with the jump list: see Transparency
+effects). Plasma's popup draws the theme's frame as an item
 (`PlasmaQuick::DialogBackground`) in a transparent window: the flyout
 hides it, so the border shows the desktop, and is put in the popup
 window's `contentItem` over the whole window (KWin still draws the
@@ -481,8 +483,9 @@ upstream with small Windows 10 changes:
   it plays); the title is centred in the card's top 32 px (icon at
   8 px, text at 32 px), the thumbnail starts 1 px below that band (33 px
   from the card's top), with 8 px to the card's other edges. The popup
-  is Windows 10's own grey (`#282828` dark, `#E4E4E4` light) and has no
-  border. Cards are lit with white: hovered 10% dark / 19% light (×1.6
+  is Windows 10's own grey and has no border: `#282828` dark, `#E4E4E4`
+  light, or with transparency effects `#323232` at 80% / `#E3E3E3` at
+  85.5% (the theme's "preview-popup", see Transparency effects). Cards are lit with white: hovered 10% dark / 19% light (×1.6
   pressed), the active window's card half that even when not hovered (no
   bold title), right up to the popup's edge; cards are 1 px apart. The
   whole card is clickable (left: activate, middle: close, right: menu),
@@ -508,7 +511,8 @@ upstream with small Windows 10 changes:
   transparency effects off) — a QML popup instead of a Qt menu, with
   every entry of Plasma's menu. 256 px wide, centred on the button and
   kept on screen, flat against the taskbar, with the clock flyout's 1 px
-  translucent border (`#646464` at 43%) on the sides away from the
+  translucent border (the theme's "flyout" frame, `#565656` at 50%) on
+  the sides away from the
   taskbar and the screen's edges (the theme's frame item is hidden; KWin
   still draws its shadow). Two sections, each padded 7 px top and
   bottom:
@@ -559,6 +563,86 @@ panel layout template and look-and-feel layout scripts therefore add
 stock icons-only task manager otherwise. Because that ID belongs to a
 distro-owned package, `dev.sh` moves the stock KPackage aside to
 `/var/lib/windows-modern/backup/` and `uninstall.sh` restores it.
+
+#### Transparency effects (`scripts/theme/transparency.py`)
+
+Windows 10 has one switch (Settings › Personalization › Colors). Ours is
+the **panel's opacity** (Panel Settings › Opacity), as for Plasma's own
+applets: set to Opaque (or Adaptive with a window touching the panel)
+Plasma sets `ContainmentPrefersOpaqueBackground` and the panel and its
+applets' popups use the theme's `solid/` files; otherwise, while KWin's
+**Blur** effect is on, libplasma loads the theme's `translucent/` files
+and KWin blurs behind them (Blur off: the plain, opaque files;
+`./install.sh transparency off` turns Blur off). Every Windows Modern
+popup follows it, including the clock flyout, the jump list and the
+hidden icons' grid, which Windows 10 keeps opaque: each reads the hint
+and draws its surface from `solid/widgets/windowsmodern-surfaces` or
+`widgets/windowsmodern-surfaces`; our Start menu's "Follow the panel"
+(the default) picks the solid frame the same way. Hovered rows and cells
+are white over the surface (the share that gives Windows 10's hover
+colour over the opaque one), so they stay see-through. The calendar's
+old page is clipped to the rows the new one does not cover while they
+slide (an opaque fill hid them before). Every value is in the theme,
+written by `scripts/theme/transparency.py` (`verify-all.sh` fails on a
+hand edit), never in an applet:
+
+- `widgets/panel-background.svg` (Blur off) is the opaque taskbar, a copy
+  of `solid/` (the panel set to Opaque); `translucent/` is the same
+  shape in Windows 10's tint. Our panel layouts set the panel to
+  **Translucent**, so it follows Blur; "Adaptive" would turn it opaque
+  whenever a window touches it, which Windows 10's taskbar never does.
+- The jump list and the clock flyout ask for the theme's solid popup
+  frame (`backgroundHints` SolidBackground) for its mask: Plasma hands a
+  popup frame's mask to KWin as the region to blur, and the other frames'
+  masks keep Windows 11's rounded corners, so the square 1 px border
+  showed the desktop blurred along its edges but sharp in its corners.
+  `solid/dialogs/background.svg`'s mask is square (its visible frame is
+  unchanged). KWin still blurs behind them. The hidden icons' grid and
+  the tray's applet flyouts (network, volume…) do the same: Windows 10's
+  network and volume flyouts are the clock flyout's surface, and the
+  theme's popup frame (`translucent/dialogs/background.svg`, kept for
+  Plasma's own popups such as Kickoff) has a lighter centre at 60%, which
+  took on the colour behind it; the tray flyouts draw "tray-flyout" and
+  the 1 px "flyout" border on the edges the popup keeps (`borders`). Their frame is hidden; the surfaces below are their
+  background.
+- `widgets/windowsmodern-surfaces.svg` holds Windows Modern's own
+  surfaces, drawn with `KSvg.SvgItem` / `FrameSvgItem`: "preview-popup"
+  (Icon Tasks' preview popup), "hidden-icons", "clock-flyout",
+  "tray-flyout",
+  "jump-list" and "jump-list-tasks", and the 1 px "flyout" frame (the
+  jump list's and the clock flyout's border); `solid/` holds a copy of
+  the opaque file.
+
+Measured in the Windows 10 VM at 100%, transparency on, over a solid
+black and a solid white desktop (a surface reading B and W is its tint at
+opacity a = 1 − (W − B) / 255, tint = B / a):
+
+| Surface | Dark | Light |
+|---|---|---|
+| Taskbar | `#000000` at 85.5% (opaque `#101010`) | `#EEEEEE` at 85.5% |
+| Preview popup | `#323232` at 80% (opaque `#282828`) | `#E3E3E3` at 85.5% (opaque `#E4E4E4`) |
+
+Windows 10 keeps the clock flyout, jump list and hidden icons opaque, so
+their translucent values are not measured: the preview popup's opacity,
+with the tint that gives their opaque colour over a black desktop (dark)
+or a white one (light); the hidden icons take the preview popup's values
+(same opaque grey).
+
+| Surface | Dark (opaque) | Light (opaque) |
+|---|---|---|
+| Hidden icons | `#323232` at 80% (`#282828`) | `#E3E3E3` at 85.5% (`#E4E4E4`) |
+| Clock flyout, tray flyouts | `#272727` at 80% (`#1F1F1F`) | `#DFDFDF` at 85.5% (`#E4E4E4`) |
+| Jump list | `#272727` at 80% (`#1F1F1F`) | `#CECECE` at 85.5% (`#D5D5D5`) |
+| Jump list tasks | `#141414` at 80% (`#101010`) | `#DFDFDF` at 85.5% (`#E4E4E4`) |
+| Jump list, clock flyout | opaque | opaque |
+| Their border | `#565656` at 50% | `#565656` at 50% |
+
+Lit taskbar tiles, hovered cards, the clock's and Show desktop's hover
+are white laid over the surface, so they need no translucent variant.
+KWin's blur brightens what shows through a little (its contrast pass),
+so translucent pixels over a busy desktop read a few levels lighter than
+the plain mix. Windows 10's acrylic grain (Start, Action Center) is not
+used by any surface ported so far.
 
 #### Popups / tooltips
 

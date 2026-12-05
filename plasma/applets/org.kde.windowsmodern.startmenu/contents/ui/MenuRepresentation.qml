@@ -68,9 +68,14 @@ Item {
         location: PlasmaCore.Types.Floating
         hideOnWindowDeactivate: true
 
-        // Opaque mode forces the solid dialog background variant; otherwise
-        // let the desktop theme choose between default/translucent.
-        backgroundHints: Plasmoid.configuration.menuTranslucency === Theme.menuTranslucencyOpaque
+        // By default the menu follows the panel's opacity, as every popup
+        // of a panel applet does: solid while the panel is opaque (or
+        // adaptive with a window touching it), else the theme's translucent
+        // background while KWin's Blur effect is on. Opaque and Translucent
+        // override it.
+        backgroundHints: (Plasmoid.configuration.menuTranslucency === Theme.menuTranslucencyOpaque
+                          || (Plasmoid.configuration.menuTranslucency === Theme.menuTranslucencyFollowTheme
+                              && (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersOpaqueBackground)))
                          ? PlasmaCore.Dialog.SolidBackground
                          : PlasmaCore.Dialog.StandardBackground
 

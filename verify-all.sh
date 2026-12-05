@@ -81,6 +81,27 @@ else
     fail "Aurorae SVGs differ from their generator (${drift# }) — run: scripts/theme/aurorae-frames.py aurorae/windows-modern-*-aurorae"
 fi
 
+# The theme files behind "Transparency effects" (the panel background's
+# opaque and translucent variants, the shared surfaces) are generated too.
+tr_tmp="$(mktemp -d)"
+drift=""
+tr_files="widgets/panel-background.svg translucent/widgets/panel-background.svg widgets/windowsmodern-surfaces.svg translucent/widgets/windowsmodern-surfaces.svg solid/widgets/windowsmodern-surfaces.svg"
+for v in dark light; do
+    d="plasma/desktoptheme/Windows-modern-${v}"
+    mkdir -p "$tr_tmp/Windows-modern-${v}"
+    cp -r "$d/." "$tr_tmp/Windows-modern-${v}/"
+    python3 -I scripts/theme/transparency.py "$tr_tmp/Windows-modern-${v}" >/dev/null
+    for f in $tr_files; do
+        cmp -s "$d/$f" "$tr_tmp/Windows-modern-${v}/$f" || drift+=" ${v}/$f"
+    done
+done
+rm -rf "$tr_tmp"
+if [ -z "$drift" ]; then
+    pass "Transparency theme files match scripts/theme/transparency.py"
+else
+    fail "Transparency theme files differ from their generator (${drift# }) — run: scripts/theme/transparency.py plasma/desktoptheme/Windows-modern-*"
+fi
+
 # ── Layout ──────────────────────────────────────────────────────────
 echo ""
 echo " Layout:"

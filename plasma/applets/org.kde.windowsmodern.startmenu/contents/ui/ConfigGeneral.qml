@@ -130,7 +130,7 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18n("Menu translucency")
             id: menuTranslucency
             model: [
-                i18n("Follow desktop theme"),
+                i18n("Follow the panel"),
                 i18n("Translucent"),
                 i18n("Opaque")
             ]

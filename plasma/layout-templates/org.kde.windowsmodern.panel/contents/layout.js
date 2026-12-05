@@ -30,11 +30,12 @@ panel.lengthMode = "fill";
 // Applets Only" manually in Panel Settings after adding this panel.
 panel.floating = false;
 
-// Opaque panel background: Plasma's default "adaptive" opacity toggles
-// translucency when windows touch the panel, which looks inconsistent.
-// Win11 keeps a stable background, so force opaque (our theme is fully
-// opaque anyway). Use "translucent" instead if blur is desired later.
-panel.opacity = "opaque";
+// Translucent panel background: it follows KWin's Blur effect, Windows
+// 10's "Transparency effects" switch (Blur on: the theme's translucent/
+// taskbar, Windows 10's 85.5%; Blur off: opaque). Not "adaptive", which
+// turns opaque whenever a window touches the panel: Windows 10's taskbar
+// never does.
+panel.opacity = "translucent";
 
 // --- Widgets -------------------------------------------------------------
 // Order of addWidget calls determines left-to-right order in the panel.

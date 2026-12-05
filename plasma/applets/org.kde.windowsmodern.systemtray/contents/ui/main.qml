@@ -53,10 +53,11 @@ ContainmentItem {
     // A lit button: the clock's colour (#272727 on #101010 dark, #F5F5F5
     // on #EEEEEE light).
     readonly property color litColor: isDark ? Qt.rgba(1, 1, 1, 0.098) : Qt.rgba(1, 1, 1, 0.41)
-    // The chevron's flyout and a hovered cell in it ("transparency
-    // effects" off).
-    readonly property color overflowColor: isDark ? "#282828" : "#E4E4E4"
-    readonly property color overflowHoverColor: isDark ? "#3D3D3D" : "#EFEFEF"
+    // A hovered cell in the chevron's flyout: white over the flyout's grey
+    // (the theme's "hidden-icons"), as much as Windows 10 adds to its own
+    // grid (#3D3D3D over #282828, #EFEFEF over #E4E4E4); it lightens a
+    // translucent grey alike.
+    readonly property color overflowHoverColor: isDark ? Qt.rgba(1, 1, 1, 0.098) : Qt.rgba(1, 1, 1, 0.41)
 
     // The panel insets applets from its edges; Windows lights a button
     // over the taskbar's whole thickness.
@@ -435,7 +436,51 @@ ContainmentItem {
             visible: systemTrayState.expanded && (systemTrayState.activeApplet !== null || handOver.fromPage)
             appletInterface: root
 
-            backgroundHints: (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersOpaqueBackground) ? PlasmaCore.AppletPopup.SolidBackground : PlasmaCore.AppletPopup.StandardBackground
+            // Windows 10's network and volume flyouts are the clock
+            // flyout's surface, not the theme's popup frame (a lighter,
+            // more see-through centre than our flyouts, with Windows 11's
+            // rounded mask). The theme's solid frame is kept for its
+            // margins and its square mask (the region KWin blurs), hidden;
+            // "tray-flyout" from the theme's surfaces fills the window
+            // instead, opaque or translucent with the panel, as every popup
+            // of a panel applet does.
+            backgroundHints: PlasmaCore.AppletPopup.SolidBackground
+            readonly property bool panelOpaque: Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersOpaqueBackground
+            readonly property string surfacesPath: panelOpaque ? "solid/widgets/windowsmodern-surfaces" : "widgets/windowsmodern-surfaces"
+            readonly property Item themeFrame: {
+                for (const child of dialog.contentItem.children) {
+                    if (String(child).startsWith("PlasmaQuick::DialogBackground")) {
+                        return child;
+                    }
+                }
+                return null;
+            }
+            Binding {
+                target: dialog.themeFrame
+                when: target !== null
+                property: "visible"
+                value: false
+            }
+            KSvg.SvgItem {
+                parent: dialog.contentItem
+                z: -1
+                anchors.fill: parent
+                imagePath: dialog.surfacesPath
+                elementId: "tray-flyout"
+            }
+            // The 1 px border (the clock's and jump list's), on the edges
+            // the frame keeps (none against the panel or the screen).
+            KSvg.FrameSvgItem {
+                parent: dialog.contentItem
+                z: 998
+                anchors.fill: parent
+                imagePath: dialog.surfacesPath
+                prefix: "flyout"
+                enabledBorders: ((dialog.borders & Qt.TopEdge) ? KSvg.FrameSvg.TopBorder : 0)
+                    | ((dialog.borders & Qt.BottomEdge) ? KSvg.FrameSvg.BottomBorder : 0)
+                    | ((dialog.borders & Qt.LeftEdge) ? KSvg.FrameSvg.LeftBorder : 0)
+                    | ((dialog.borders & Qt.RightEdge) ? KSvg.FrameSvg.RightBorder : 0)
+            }
 
             onVisibleChanged: {
                 if (!visible) {
@@ -461,12 +506,12 @@ ContainmentItem {
                     visible: false
                 }
 
-                // Draws a line between the applet dialog and the panel
+                // Plasma's line between the applet dialog and the panel.
+                // Off: Windows 10's flyouts sit flush on the taskbar, as
+                // the clock's does.
                 KSvg.SvgItem {
                     id: separator
-                    // Only draw for popups of panel applets, not desktop applets
-                    visible: [PlasmaCore.Types.TopEdge, PlasmaCore.Types.LeftEdge, PlasmaCore.Types.RightEdge, PlasmaCore.Types.BottomEdge]
-                        .includes(Plasmoid.location) && !dialog.margin
+                    visible: false
                     anchors {
                         topMargin: -dialog.topPadding
                         leftMargin: -dialog.leftPadding
