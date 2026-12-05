@@ -85,7 +85,7 @@ fi
 # opaque and translucent variants, the shared surfaces) are generated too.
 tr_tmp="$(mktemp -d)"
 drift=""
-tr_files="widgets/panel-background.svg translucent/widgets/panel-background.svg widgets/windowsmodern-surfaces.svg translucent/widgets/windowsmodern-surfaces.svg"
+tr_files="widgets/panel-background.svg translucent/widgets/panel-background.svg widgets/windowsmodern-surfaces.svg translucent/widgets/windowsmodern-surfaces.svg solid/widgets/windowsmodern-surfaces.svg"
 for v in dark light; do
     d="plasma/desktoptheme/Windows-modern-${v}"
     mkdir -p "$tr_tmp/Windows-modern-${v}"

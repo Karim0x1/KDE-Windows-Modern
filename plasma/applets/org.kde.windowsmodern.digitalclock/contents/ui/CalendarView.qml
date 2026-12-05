@@ -359,6 +359,8 @@ Item {
     // whole rows, the new page slides in from below (next) or above
     // (previous) while the old one slides out, under the fixed title and
     // day names. Rows both pages share line up, so it reads as one scroll.
+    // The old page shows only where the new one is not (the flyout may be
+    // translucent: the new page cannot cover the rows they share).
     component Pager: Item {
         id: pager
 
@@ -396,8 +398,9 @@ Item {
             jump = false;
             if (animate) {
                 outgoing.pageKey = shownKey;
-                outgoing.y = 0;
-                outgoing.visible = true;
+                outgoingClip.direction = Math.sign(rows);
+                outgoingClip.pageY = 0;
+                outgoingClip.visible = true;
                 incoming.y = rows * rowHeight;
                 slideOut.to = -rows * rowHeight;
             }
@@ -410,13 +413,28 @@ Item {
             }
         }
 
-        Loader {
-            id: outgoing
-            property var pageKey
-            width: pager.width
+        // The old page, clipped to the rows the new one does not cover:
+        // above it when paging forward (the new page comes from below),
+        // below it when paging back.
+        Item {
+            id: outgoingClip
+            property real pageY: 0
+            property int direction: 1
+            readonly property real pageBottom: pageY + outgoing.height
             visible: false
-            enabled: false
-            sourceComponent: pager.page
+            clip: true
+            width: pager.width
+            y: direction > 0 ? pageY : Math.max(pageY, incoming.y + incoming.height)
+            height: Math.max(0, direction > 0 ? Math.min(pageBottom, incoming.y) - pageY : pageBottom - y)
+
+            Loader {
+                id: outgoing
+                property var pageKey
+                y: outgoingClip.pageY - outgoingClip.y
+                width: pager.width
+                enabled: false
+                sourceComponent: pager.page
+            }
         }
 
         Loader {
@@ -437,12 +455,12 @@ Item {
             }
             NumberAnimation {
                 id: slideOut
-                target: outgoing
-                property: "y"
+                target: outgoingClip
+                property: "pageY"
                 duration: calendarView.slideDuration
                 easing.type: Easing.OutCubic
             }
-            onFinished: outgoing.visible = false
+            onFinished: outgoingClip.visible = false
         }
     }
 
@@ -485,12 +503,6 @@ Item {
                 readonly property var pageKey: parent ? parent.pageKey : undefined
                 height: 6 * calendarView.rowStep
 
-                // Opaque, so the page sliding in hides the rows it shares
-                // with the one sliding out.
-                Rectangle {
-                    anchors.fill: parent
-                    color: win10.background
-                }
 
                 Repeater {
                     model: monthPage.pageKey
@@ -575,12 +587,6 @@ Item {
                 readonly property var pageKey: parent ? parent.pageKey : undefined
                 height: 4 * calendarView.tileStep
 
-                // Opaque, so the page sliding in hides the rows it shares
-                // with the one sliding out.
-                Rectangle {
-                    anchors.fill: parent
-                    color: win10.background
-                }
                 Tiles {
                     model: yearPage.pageKey
                         ? Calendar.generateYearGrid(yearPage.pageKey.year, calendarView.today,
@@ -614,12 +620,6 @@ Item {
                 readonly property var pageKey: parent ? parent.pageKey : undefined
                 height: 4 * calendarView.tileStep
 
-                // Opaque, so the page sliding in hides the rows it shares
-                // with the one sliding out.
-                Rectangle {
-                    anchors.fill: parent
-                    color: win10.background
-                }
                 Tiles {
                     model: decadePage.pageKey
                         ? Calendar.generateDecadeGrid(decadePage.pageKey.year, calendarView.today)

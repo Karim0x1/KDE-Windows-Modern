@@ -34,7 +34,7 @@ var listItemCurrentOpacity      = 0.50;
 var draggingOpacity             = 0.85;
 
 // Whole-menu translucency modes (must match main.xml menuTranslucency enum)
-var menuTranslucencyFollowTheme = 0;
+var menuTranslucencyFollowTheme = 0;   // follows the panel's opacity
 var menuTranslucencyTranslucent = 1;
 var menuTranslucencyOpaque      = 2;
 

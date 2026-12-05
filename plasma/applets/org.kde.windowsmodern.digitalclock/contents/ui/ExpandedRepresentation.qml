@@ -16,6 +16,7 @@ import org.kde.plasma.private.digitalclock as DigitalClockPrivate
 import org.kde.kcmutils as KCMUtils
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
+import org.kde.plasma.core as PlasmaCore
 
 // Windows 10's clock and calendar flyout, measured in a Windows 10 VM at
 // 100%: 360 x 495 px, flat (#1F1F1F dark, #E4E4E4 light), against the
@@ -79,6 +80,12 @@ Item {
         property: "removeBorderStrategy"
         value: 0x1 | 0x2 // AtScreenEdges | AtPanelEdges
     }
+
+    // The theme's surfaces follow the panel's opacity, as every popup of a
+    // panel applet does: solid/ while the panel is opaque, else the plain
+    // file (translucent/ while KWin's Blur effect is on).
+    readonly property string surfacesPath: (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersOpaqueBackground)
+        ? "solid/widgets/windowsmodern-surfaces" : "widgets/windowsmodern-surfaces"
 
     // The theme's solid frame (same margins as the others), whose mask
     // (the region KWin blurs behind the window) is square: the other
@@ -190,13 +197,13 @@ Item {
         height: expandedRoot.windowHeight
         KSvg.FrameSvgItem {
             anchors.fill: parent
-            imagePath: "widgets/windowsmodern-surfaces"
+            imagePath: expandedRoot.surfacesPath
             prefix: "flyout"
             enabledBorders: KSvg.FrameSvg.LeftBorder | KSvg.FrameSvg.TopBorder
         }
     }
 
-    Rectangle {
+    Item {
         id: flyout
         parent: expandedRoot.popup ? expandedRoot.popup.contentItem : expandedRoot
         // Over the theme's frame and Plasma's line against the panel.
@@ -205,7 +212,14 @@ Item {
         y: expandedRoot.borderWidth
         width: expandedRoot.flyoutWidth
         height: expandedRoot.flyoutHeight
-        color: win10.background
+
+        // The flyout's grey ("clock-flyout" in the theme's surfaces),
+        // opaque or translucent with the panel.
+        KSvg.SvgItem {
+            anchors.fill: parent
+            imagePath: expandedRoot.surfacesPath
+            elementId: "clock-flyout"
+        }
 
         // ── Header: the time with seconds and the long date ──
         HeaderText {

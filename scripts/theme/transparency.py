@@ -2,16 +2,21 @@
 """Generate the Plasma theme files behind Windows 10's "Transparency effects".
 
 Windows 10 has one switch for its shell's transparency (Settings >
-Personalization > Colors). Plasma has one too: while KWin's Blur effect is
-on, libplasma loads each theme file from the theme's translucent/ folder
-when it has one, and KWin blurs what is behind it; with Blur off it uses
-the plain files. Every value that depends on that switch lives here and in
-the files this writes, never in an applet:
+Personalization > Colors). Plasma's is the panel's opacity (Panel Settings
+> Opacity): set to Opaque (or Adaptive with a window touching the panel)
+the panel and every popup of its applets use the theme's solid/ files;
+otherwise, while KWin's Blur effect is on, libplasma loads the theme's
+translucent/ files and KWin blurs what is behind them (with Blur off, the
+plain files). Windows Modern's own surfaces follow the same rule: each
+applet reads ContainmentPrefersOpaqueBackground and asks for solid/ when
+it is set. Every value that depends on the switch lives here and in the
+files this writes, never in an applet:
 
   widgets/panel-background.svg          the taskbar, Blur off: opaque
   translucent/widgets/panel-background.svg   the taskbar, Blur on
-  widgets/windowsmodern-surfaces.svg    Windows Modern's own surfaces,
-  translucent/widgets/windowsmodern-surfaces.svg   opaque and translucent
+  widgets/windowsmodern-surfaces.svg    Windows Modern's own surfaces:
+  solid/widgets/windowsmodern-surfaces.svg   opaque (Blur off; panel
+  translucent/widgets/windowsmodern-surfaces.svg   opaque); translucent
 
 (solid/widgets/panel-background.svg, the opaque taskbar Plasma uses for a
 panel set to Opaque, is the source of the panel's shape and is not
@@ -26,13 +31,25 @@ tint = B / a.
   preview popup     dark  #323232 at 80%     light #E3E3E3 at 85.5%
                     (opaque: #282828 / #E4E4E4; hovered cards add white
                     over it, in Icon Tasks, either way)
-  jump list, clock flyout: opaque in both modes (their own colours stay
-                    in their applets); their 1 px border is #565656 at
+  jump list, clock flyout, hidden icons: opaque on Windows 10 in both
+                    modes; here they follow the panel like every popup.
+                    Their 1 px border (jump list, clock) is #565656 at
                     50% in both modes, transparency on or off.
 
-windowsmodern-surfaces.svg holds:
+Translucent, a surface Windows keeps opaque takes the preview popup's
+measured opacity (80% dark, 85.5% light) and the tint that gives its
+opaque colour over a black desktop (dark) or a white one (light); the
+hidden icons' grid, the preview popup's grey when opaque, takes the
+preview popup's measured values.
 
-  "preview-popup"   the window preview popup's background, stretched
+windowsmodern-surfaces.svg holds, each stretched over its surface:
+
+  "preview-popup"   the window preview popup's background
+  "hidden-icons"    the tray's grid of hidden icons
+  "clock-flyout"    the clock and calendar flyout
+  "tray-flyout"     the tray's applet flyouts (network, volume…)
+  "jump-list"       the jump list's list part (recent files, actions)
+  "jump-list-tasks" its tasks part (pin, close)
   "flyout-*"        a frame with a 1 px border and an empty centre: the
                     border of the jump list and the clock flyout, which
                     turn off the edges against the taskbar or the screen
@@ -49,6 +66,15 @@ from pathlib import Path
 TASKBAR = {"dark": ("#000000", 0.855), "light": ("#EEEEEE", 0.855)}
 PREVIEW_OPAQUE = {"dark": "#282828", "light": "#E4E4E4"}
 PREVIEW_TRANSLUCENT = {"dark": ("#323232", 0.8), "light": ("#E3E3E3", 0.855)}
+# The other surfaces' opaque colours (measured, kept opaque by Windows 10).
+OPAQUE = {
+    "clock-flyout": {"dark": "#1F1F1F", "light": "#E4E4E4"},
+    # The tray's applet flyouts (network, volume…): the clock flyout's
+    # surface, as Windows 10's network and volume flyouts are.
+    "tray-flyout": {"dark": "#1F1F1F", "light": "#E4E4E4"},
+    "jump-list": {"dark": "#1F1F1F", "light": "#D5D5D5"},
+    "jump-list-tasks": {"dark": "#101010", "light": "#E4E4E4"},
+}
 FLYOUT_BORDER = ("#565656", 0.5)
 # The solid panel's fill, as the generator expects it in solid/.
 SOLID_FILL = {"dark": "#101010", "light": "#EEEEEE"}
@@ -75,8 +101,23 @@ def rect(id_, x, y, w, h, color, alpha):
             f'fill="{color}" fill-opacity="{alpha:g}"/>\n')
 
 
-def surfaces(preview_color: str, preview_alpha: float) -> str:
-    body = rect("preview-popup", 0, 0, 8, 8, preview_color, preview_alpha)
+def translucent(opaque: str, variant: str):
+    """The tint, at the preview popup's opacity, that looks like `opaque`
+    over a black desktop (dark) or a white one (light)."""
+    alpha = PREVIEW_TRANSLUCENT[variant][1]
+    behind = 0 if variant == "dark" else 255
+    v = int(opaque[1:3], 16)
+    tint = max(0, min(255, round((v - behind * (1 - alpha)) / alpha)))
+    return f"#{tint:02X}{tint:02X}{tint:02X}", alpha
+
+
+def surfaces(variant: str, see_through: bool) -> str:
+    preview = PREVIEW_TRANSLUCENT[variant] if see_through else (PREVIEW_OPAQUE[variant], 1)
+    body = rect("preview-popup", 0, 0, 8, 8, *preview)
+    body += rect("hidden-icons", 16, 0, 8, 8, *preview)
+    for i, (name, colours) in enumerate(OPAQUE.items()):
+        fill = translucent(colours[variant], variant) if see_through else (colours[variant], 1)
+        body += rect(name, 24 + 8 * i, 0, 8, 8, *fill)
     # A 3 x 3 frame of 1 px pieces, its centre empty.
     color, alpha = FLYOUT_BORDER
     names = [["topleft", "top", "topright"],
@@ -88,7 +129,7 @@ def surfaces(preview_color: str, preview_alpha: float) -> str:
             body += rect(f"flyout-{name}", 12 + col, row, 1, 1, color, a)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<!-- Generated by scripts/theme/transparency.py: do not edit. -->\n'
-            '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="8">\n'
+            '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="8">\n'
             f'{body}</svg>\n')
 
 
@@ -100,10 +141,11 @@ def main(themes):
             sys.exit(f"{theme}: cannot tell dark from light")
         variant = match.group(1)
         panel_backgrounds(theme, variant)
-        (theme / "widgets/windowsmodern-surfaces.svg").write_text(
-            surfaces(PREVIEW_OPAQUE[variant], 1))
+        opaque = surfaces(variant, False)
+        (theme / "widgets/windowsmodern-surfaces.svg").write_text(opaque)
+        (theme / "solid/widgets/windowsmodern-surfaces.svg").write_text(opaque)
         (theme / "translucent/widgets/windowsmodern-surfaces.svg").write_text(
-            surfaces(*PREVIEW_TRANSLUCENT[variant]))
+            surfaces(variant, True))
         print(f"{theme}: panel background and surfaces written ({variant})")
 
 

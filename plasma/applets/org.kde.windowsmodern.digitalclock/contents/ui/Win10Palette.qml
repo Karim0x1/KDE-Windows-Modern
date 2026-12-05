@@ -17,8 +17,9 @@ QtObject {
         return (bg.r * 0.299 + bg.g * 0.587 + bg.b * 0.114) < 0.5;
     }
 
-    // The flyout and the line under its header (base at 20%).
-    readonly property color background: isDark ? "#1F1F1F" : "#E4E4E4"
+    // The line under the flyout's header. (The flyout's own grey, #1F1F1F
+    // / #E4E4E4 opaque, is the theme's "clock-flyout" surface: it follows
+    // the panel's opacity.)
     readonly property color separator:  isDark ? "#4C4C4C" : "#B6B6B6"
 
     // Base at 100%, 60% and 40%: text, hovered links, pressed links and

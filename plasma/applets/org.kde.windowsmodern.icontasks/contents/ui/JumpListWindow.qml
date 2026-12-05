@@ -54,10 +54,19 @@ PlasmaCore.PopupPlasmaWindow {
         const bg = Kirigami.Theme.backgroundColor;
         return (bg.r * 0.299 + bg.g * 0.587 + bg.b * 0.114) < 0.5;
     }
-    readonly property color listColor: isDark ? "#1F1F1F" : "#D5D5D5"
-    readonly property color listHoverColor: isDark ? "#353535" : "#EEEEEE"
-    readonly property color tasksColor: isDark ? "#101010" : "#E4E4E4"
-    readonly property color tasksHoverColor: isDark ? "#272727" : "#F4F4F4"
+    // The backgrounds come from the theme ("jump-list" and
+    // "jump-list-tasks" in widgets/windowsmodern-surfaces.svg: #1F1F1F /
+    // #D5D5D5 and #101010 / #E4E4E4 when opaque) and follow the panel's
+    // opacity, as every popup of a panel applet does: solid/ while the
+    // panel is opaque, else translucent while KWin's Blur effect is on.
+    readonly property string surfacesPath: (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersOpaqueBackground)
+        ? "solid/widgets/windowsmodern-surfaces" : "widgets/windowsmodern-surfaces"
+    // A hovered row: white over the background, the share that gives
+    // Windows 10's hover colour over the opaque one (list #353535 /
+    // #EEEEEE, tasks #272727 / #F4F4F4), and lightens a translucent one
+    // alike.
+    readonly property color listHoverColor: Qt.rgba(1, 1, 1, isDark ? 0.098 : 0.595)
+    readonly property color tasksHoverColor: Qt.rgba(1, 1, 1, isDark ? 0.096 : 0.593)
     readonly property color textColor: isDark ? "#FFFFFF" : "#000000"
     readonly property color headerColor: isDark ? "#A5A5A5" : "#555555"
     // Not measured (Windows 10 greys out a row it cannot run).
@@ -332,7 +341,7 @@ PlasmaCore.PopupPlasmaWindow {
         // that have one.
         KSvg.FrameSvgItem {
             anchors.fill: parent
-            imagePath: "widgets/windowsmodern-surfaces"
+            imagePath: jumpList.surfacesPath
             prefix: "flyout"
             enabledBorders: (jumpList.borderTop > 0 ? KSvg.FrameSvg.TopBorder : 0)
                 | (jumpList.borderBottom > 0 ? KSvg.FrameSvg.BottomBorder : 0)
@@ -379,12 +388,13 @@ PlasmaCore.PopupPlasmaWindow {
                     }
                     return blocks;
                 }
-                delegate: Rectangle {
+                delegate: KSvg.SvgItem {
                     required property var modelData
                     y: modelData.y
                     width: jumpList.contentWidth
                     height: modelData.height
-                    color: modelData.style === "tasks" ? jumpList.tasksColor : jumpList.listColor
+                    imagePath: jumpList.surfacesPath
+                    elementId: modelData.style === "tasks" ? "jump-list-tasks" : "jump-list"
                 }
             }
 

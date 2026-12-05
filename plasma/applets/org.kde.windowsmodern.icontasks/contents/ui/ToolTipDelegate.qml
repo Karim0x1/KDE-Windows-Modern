@@ -91,9 +91,11 @@ Loader {
     // this fills the whole popup, frame included, below the cards'
     // highlights (ToolTipInstance.qml), in the popup's contentItem. The
     // grey comes from the Plasma theme ("preview-popup" in
-    // widgets/windowsmodern-surfaces.svg): opaque, or Windows 10's
-    // translucent grey while KWin's Blur effect is on (Plasma then loads
-    // the theme's translucent/ file and blurs behind the popup).
+    // widgets/windowsmodern-surfaces.svg) and follows the panel's opacity,
+    // as every popup of a panel applet does: opaque (solid/) while the
+    // panel is, else Windows 10's translucent grey while KWin's Blur effect
+    // is on (Plasma then loads the theme's translucent/ file and blurs
+    // behind the popup).
     readonly property bool lightTheme: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Light
     readonly property bool thumbnails: isWin && Plasmoid.configuration.showToolTips
     // The preview popup's window, or null. Both delegates are declared in
@@ -108,7 +110,8 @@ Loader {
         // (parent is null for a moment while the popup is torn down)
         width: parent?.width ?? 0
         height: parent?.height ?? 0
-        imagePath: "widgets/windowsmodern-surfaces"
+        imagePath: (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersOpaqueBackground)
+            ? "solid/widgets/windowsmodern-surfaces" : "widgets/windowsmodern-surfaces"
         elementId: "preview-popup"
     }
 
