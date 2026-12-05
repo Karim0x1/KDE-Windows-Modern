@@ -117,8 +117,8 @@ The `contents/layout.js` creates:
   4. **Right expanding spacer** — `org.kde.plasma.panelspacer`. Keeps
      the system tray on the far right.
   5. **System tray** — `org.kde.windowsmodern.systemtray`. The overflow
-     chevron (`^`) sits *right* of the tray icons, next to the clock (a
-     deliberate choice; Windows 11 puts it on the left).
+     chevron (`^`) sits left of the tray icons, as on Windows 10 (the
+     "Direction" setting mirrors the whole tray).
      The tray always ends with input language, network, volume, battery,
      in that order, as on Windows 11 (`s_windowsTail` in
      `windowstray.h`; checked by `tests/panel/e2e.py tray-order`). Only
@@ -382,7 +382,8 @@ install with `./install.sh digitalclock`.
 #### System Tray applet (`plasma/applets/org.kde.windowsmodern.systemtray/`)
 
 A C++ fork of the upstream Plasma system tray, rebranded as
-`org.kde.windowsmodern.systemtray` and restyled with Windows 11 visuals.
+`org.kde.windowsmodern.systemtray`; its taskbar buttons and chevron
+flyout are Windows 10's, its applet pages still Windows 11's.
 It is a full `Plasma::Containment`, so child applets (network, volume,
 battery, clipboard, notifications, etc.) appear and disappear
 automatically. The QML UI is embedded in the compiled `.so`; a separate
@@ -391,12 +392,53 @@ See `docs/SYSTEMTRAY_ARCHITECTURE.md` and
 `plasma/applets/org.kde.windowsmodern.systemtray/BUILD.md`.
 
 Tray icons stay separate, Windows 10 style: each opens its own page
-(network, volume, battery…). The chevron opens the Quick Settings flyout
-(a Windows 11/10 hybrid):
-hidden tray icons as a 3-column tile grid, then the toggles and sliders.
-The flyout fits its content (no fixed height). The tile grid shows up to
-three rows, then scrolls; its edges and 6 px gaps match the toggle grid
-exactly (14 px margins at 100% scale).
+(network, volume, battery…). Measured against Windows 10 at 100% on the
+40 px taskbar:
+
+- **Buttons** (`AbstractItem.qml`, sizes in `main.qml`): 22 px icons on
+  22 px buttons, 2 px apart (24 px per icon: `iconSpacing` 2 px).
+  Windows' glyphs fill 16 px; the icon theme's status icons are 22 px
+  drawings with a margin, so they are shown at their own 22 px (sharp,
+  about 16 px of ink) rather than shrunk to 16 (12 px of ink). A button is lit over the taskbar's
+  whole height (the panel's insets, from the applet container) while
+  hovered and while its flyout is open, in the clock's colour:
+  `#272727` on `#101010` dark, `#F5F5F5` on `#EEEEEE` light. Plasma's
+  active-tab mark under an open applet is gone. One row of icons per
+  40 px of taskbar.
+- **Chevron** (`ExpanderArrow.qml`): a 24 px button 1 px from the first
+  icon, with a 12 × 7 px chevron in a 1 px antialiased line (ink in
+  columns 6–17 and rows 16–22 of the button), white or black, pointing
+  away from the taskbar. Lit only while hovered: opening the flyout
+  changes neither the button nor the glyph. Tooltip "Show hidden icons".
+  Left of the icons (the "Direction" setting, `reverseIconOrder`,
+  mirrors the whole tray).
+- **Closing:** a press on the panel outside the tray closes the grid or
+  a page, as on Windows 10 (Plasma only closes popups when another
+  window takes the focus, and the panel never does); presses on the
+  tray go to it. Same as the clock and the jump list.
+- **Tooltips:** on by default, as on Windows; "Show when hovering icons"
+  in the tray's settings turns them off (`showTooltips`).
+- **Hidden icons** (`HiddenItemsView.qml` in `OverflowWindow.qml`, its
+  own popup window sized by the grid: the applet popup sizes its window
+  from the content plus a frame padding that changes while Plasma places
+  it): Windows 10's overflow, a
+  flat square centred on the chevron and touching the taskbar, no
+  border, title or padding (the theme's frame is hidden; KWin's shadow
+  stays). 40 px cells, icons centred (22 px, as on the taskbar; Windows'
+  16 px glyphs have no margin), filled left to right and top
+  to bottom; as many columns as the square root of the count, rounded up
+  (measured: three icons 2 × 2, 80 × 80 px; five icons 3 × 2,
+  120 × 80 px). `#282828` dark, `#E4E4E4` light; a
+  hovered (or keyboard-chosen) cell is lit 1 px inside it, `#3D3D3D` /
+  `#EFEFEF`. No names: the tooltip names each icon. Clicking one opens its
+  page or the app, as from the taskbar. Between the grid and a page (and
+  back), the window being left stays open until the other has the focus
+  (`handOver` in `main.qml`): closed first, the focus went elsewhere and
+  the other closed for losing it.
+
+The Quick Settings toggles and sliders (`ActionPanel.qml`, `lib/`,
+`components/`) are no longer shown: Windows 10 has them in the Action
+Center, which is not ported yet.
 
 #### Icon Tasks applet (`plasma/applets/org.kde.windowsmodern.icontasks/`)
 
@@ -797,13 +839,17 @@ active and inactive.
 
 What a C++ decoration does that Aurorae cannot:
 
-- **The window's own colours.** The caption, title and glyphs follow the
-  colour scheme a window was given: an app's own scheme (KDE apps with a
-  colour scheme menu) or a window rule's "Titlebar color scheme". The
-  colour schemes' `[WM]` colours are Windows 10's title bar
-  (`WindowsModern*.colors`); inactive glyphs are 40% of the way from the
-  inactive caption to the active glyph colour. The border uses the dark
-  or light values by the window's title bar.
+- **The window's own colours.** The caption takes the window's
+  background (its palette's `Window` colour), so the title bar runs on
+  into the window; the title and glyphs take its text colour
+  (`WindowText`). The palette is the colour scheme the window was given:
+  the global one, an app's own (KDE apps with a colour scheme menu) or a
+  window rule's "Titlebar color scheme". The schemes' `[WM]` title bar
+  colours are not used (one fixed colour for every window; Aurorae and
+  Breeze still use them). Inactive, the title is 40% (light) or 60%
+  (dark) of the way from the caption to the text colour (Windows 10:
+  `#999999` on white, `#AAAAAA` on `#2B2B2B`), the glyphs 40%. The
+  border uses the dark or light values by the window's background.
 - **Maximized, as on Windows 10:** buttons lit over 21 rows, drawn 2 px
   short of the screen's right edge while the last one still takes the
   edge pixel; the icon at rows 3–18; the top-left corner pixel opens the
@@ -984,23 +1030,33 @@ clock, and show-desktop sliver.
 Location: `plasma/windowswitcher/org.kde.windowsmodern.alttab/` — a KWin
 TabBox layout (`KPackageStructure: KWin/WindowSwitcher`), installed to
 `~/.local/share/kwin/tabbox/` and selected via `kwinrc [TabBox] LayoutName`.
-`main.qml` only hosts the popup; all visuals live in `SwitcherView.qml`.
+`main.qml` only hosts the popup: frameless (`backgroundHints:
+NoBackground`), transparent and as large as the screen's work area, so
+it never moves or resizes (a window resized and moved every frame
+jitters on Wayland); `SwitcherView.qml` draws and animates the backdrop
+inside it, and holds all the visuals.
+
+Windows 10's, measured in a Windows 10 22H2 VM at 100% (1920 × 1080,
+two, seven and twelve Explorer windows):
 
 | Element | Spec (at 100% scale) |
 |---------|----------------------|
-| Container | Theme dialog background, 12 px padding, centered on the active screen |
-| Preview height | 17% of screen height, clamped to 110–220 px |
-| Preview width | Window aspect ratio × height, ratio clamped to 0.75–2.2 |
-| Card | 6 px padding, 8 px radius, 4 px gap; rows wrap at 90% screen width and are centered |
-| Header | 30 px: 16 px app icon, 8 px gap, title (elided), close button on the right |
-| Preview corners | 4 px radius (square on the software renderer, where the shader mask cannot run) |
-| Selected | 3 px ring in the text colour (white on dark, near-black on light) + 9% text-colour fill |
-| Hover | 6% text-colour fill; close button turns `#C42B1C` on hover |
+| Backdrop | `#181818` at 85% (no blur, border, corners or shadow); centred in the work area (above the taskbar: `KWin.Workspace.clientArea`, the screen when unavailable) |
+| Padding | 27 px left, right and below the thumbnails; 29 px above the first row's headers |
+| Thumbnails | One height for all, each keeping its window's ratio (clamped 0.5–3); square corners; 12 px apart; rows 16 px apart (thumbnail to next header) |
+| Size | Up to 30% of the screen's height (324 px); rows fit 75.3% of the screen's width (1446 px) and 53% of its height. The fewest rows whose thumbnails stay at least 13% of the height (140 px; Windows' threshold lies between 133 and 156 px), else the largest that fit; below 6% the view scrolls. Measured: 2 windows 324 px, 4 windows one row (238 px, though two rows would give 250), 7 windows 240 px (rows of 3 and 4), 12 windows 156 px (two rows of 6) |
+| Closing | Recorded in the VM at ~20 ms resolution (bursts at staggered offsets), closing the left, middle and right one of four windows: the closed thumbnail goes at once; its header stays ~90 ms, then fades over ~100 ms; when it is mostly faded (~160 ms) the others slide into place and the backdrop shrinks about its centre, on Windows' decelerate curve, cubic-bezier(0.1, 0.9, 0.2, 1), over ~350 ms (the best fit to the frames; an ease-out cubic fits far worse). Thumbnails keep their size, and the switcher keeps it while no window is added. KWin rebuilds its whole list when a window closes; the cards come from our own list of window ids (`shown`), updated by difference, so the other cards and their live thumbnails are never recreated (a new `WindowThumbnail` is blank for a frame: everything flashed). If the window does not close (it asks to save), its card comes back after 1.5 s. Opening is never animated |
+| Rows | Filled from the end, so the earlier rows hold fewer; each row centred |
+| Header | 24 px tall, 4 px above the thumbnail: 24 px app icon at the thumbnail's left edge, title 12 px Segoe UI (9 pt) white from 28 px in (cap height 8 px down, baseline 16 px), elided before the close button |
+| Close button | 24 px square at the header's right, a 12 px cross of 1 px lines; shown only while the window is hovered; `#BF1321` (Windows' red on the backdrop) under the pointer |
+| Selected | 2 px white frame, 4 px around header and thumbnail |
+| Hovered (not selected) | 2 px `#C5C5C5` frame around the thumbnail, and a 1 px black line on the thumbnail's edge |
 
-Keyboard: Tab / Shift+Tab are handled by KWin; Left/Right move by one and
-wrap; Up/Down move to the nearest card in the neighbouring row and wrap.
-Middle-click closes a window. Colours come from `Kirigami.Theme`, so one
-package serves both variants.
+Windows 10's switcher is dark in light mode too, so the colours are fixed
+and one package serves both variants. Keyboard: Tab / Shift+Tab are
+handled by KWin; Left/Right move by one and wrap; Up/Down move to the
+nearest card in the neighbouring row and wrap. Click switches; middle-click
+closes a window.
 
 ### Session Lock Screen (Meta+L)
 

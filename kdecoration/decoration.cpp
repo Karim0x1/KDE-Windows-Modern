@@ -50,8 +50,6 @@ K_PLUGIN_FACTORY_WITH_JSON(WindowsModernDecorationFactory,
 
 namespace WindowsModern
 {
-using KDecoration3::ColorGroup;
-using KDecoration3::ColorRole;
 
 Decoration::Decoration(QObject *parent, const QVariantList &args)
     : KDecoration3::Decoration(parent, args)
@@ -65,25 +63,33 @@ bool Decoration::isMaximized() const
     return window()->isMaximized();
 }
 
-// The colour scheme's title bar colour ([WM] activeBackground /
-// inactiveBackground): Windows 10's black / #2B2B2B in dark mode, white in
-// light mode with our colour schemes.
+// The title bar takes the window's background (its palette's Window
+// colour), so it runs on into the window: the global colour scheme's, the
+// one an app chose for its window (KDE apps with a colour scheme menu), or
+// one forced by a window rule. Not the scheme's [WM] title bar colours:
+// those are one fixed colour for every window.
 QColor Decoration::captionColour() const
 {
-    return window()->color(window()->isActive() ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::TitleBar);
+    return window()->color(window()->isActive() ? QPalette::Active : QPalette::Inactive, QPalette::Window);
 }
 
-// The title's colour ([WM] activeForeground / inactiveForeground).
-QColor Decoration::textColour() const
-{
-    return window()->color(window()->isActive() ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::Foreground);
-}
-
-// What a hovered or pressed button mixes into the caption (10% / 20%):
-// white on a dark title bar, black on a light one, as on Windows 10.
+// What a hovered or pressed button mixes into the caption (10% / 20%), and
+// the active title and glyphs: the window's text colour (white on a dark
+// window, black on a light one, as on Windows 10).
 QColor Decoration::litColour() const
 {
-    return window()->color(ColorGroup::Active, ColorRole::Foreground);
+    return window()->color(QPalette::Active, QPalette::WindowText);
+}
+
+// The title. Inactive, Windows 10 greys it part of the way to the caption:
+// #999999 on white (40% of the way from the caption to black), #AAAAAA on
+// #2B2B2B in dark mode (60% of the way to white).
+QColor Decoration::textColour() const
+{
+    if (window()->isActive()) {
+        return litColour();
+    }
+    return KColorUtils::mix(captionColour(), litColour(), isDark() ? Metrics::InactiveTitleDark : Metrics::InactiveTitleLight);
 }
 
 // The caption buttons' glyphs. Windows 10 greys them in an inactive window
@@ -102,7 +108,7 @@ QColor Decoration::glyphColour() const
 // 10's two border colours to use (and so works for any colour scheme).
 bool Decoration::isDark() const
 {
-    return KColorUtils::luma(litColour()) > KColorUtils::luma(window()->color(ColorGroup::Active, ColorRole::TitleBar));
+    return KColorUtils::luma(litColour()) > KColorUtils::luma(window()->color(QPalette::Active, QPalette::Window));
 }
 
 bool Decoration::init()

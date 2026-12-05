@@ -8,52 +8,46 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import QtQuick.Controls as QQC2
 
-import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
-import org.kde.plasma.components as PlasmaComponents3
-import org.kde.plasma.extras as PlasmaExtras
 
-PlasmaComponents3.ScrollView {
+// Windows 10's hidden icons, measured at 100%: icons centred in 40 px
+// cells (16 px glyphs there; ours 22 px, as on the taskbar: main.qml), filled left to right and top to bottom, on a flat square
+// with no border or padding (three icons: 2 x 2 cells, 80 x 80 px; five:
+// 3 x 2, 120 x 80 px).
+// The grid stays near square as icons are added: as many columns as the
+// square root of the count, rounded up.
+Item {
     id: hiddenTasksView
 
     property alias layout: hiddenTasks
 
-    // Shows up to this many rows; more hidden items scroll.
-    readonly property int maximumRows: 3
-    readonly property int rows: Math.ceil(hiddenTasks.count / hiddenTasks.columns)
-    // Decided from the item count, never from geometry: the view's height
-    // follows its content, so a geometry-based scrollbar would change the
-    // width, the cell size, the height, and loop.
-    readonly property bool scrolls: rows > maximumRows
-    // Height of the tiles actually present, so the Quick Settings flyout fits
-    // its content instead of padding it with empty space.
-    readonly property int contentRowsHeight: Math.min(rows, maximumRows) * hiddenTasks.cellHeight
+    readonly property int cellSize: 40
+    readonly property int columns: Math.max(1, Math.ceil(Math.sqrt(hiddenTasks.count)))
+    readonly property int rows: Math.max(1, Math.ceil(hiddenTasks.count / columns))
 
-    hoverEnabled: true
-    background: null
-    QQC2.ScrollBar.horizontal.policy: QQC2.ScrollBar.AlwaysOff
-    QQC2.ScrollBar.vertical.policy: scrolls ? QQC2.ScrollBar.AlwaysOn : QQC2.ScrollBar.AlwaysOff
+    implicitWidth: columns * cellSize
+    implicitHeight: rows * cellSize
 
     GridView {
         id: hiddenTasks
 
-        readonly property int columns: 3
+        anchors.fill: parent
+        interactive: false
+        cellWidth: hiddenTasksView.cellSize
+        cellHeight: hiddenTasksView.cellSize
 
-        // Same gap as the Quick Settings toggles below (ActionPanel.qml).
-        readonly property int cellSpacing: Math.round(6 * Plasmoid.configuration.scale / 100)
-
-        // From the full width (not availableWidth, which changes with the
-        // scrollbar) so cell size cannot feed back into the view's height.
-        // Not floored: flooring loses a pixel per column and leaves the grid's
-        // right edge short of the toggles below (pixelAligned rounds anyway).
-        cellWidth: (hiddenTasksView.width
-                    - (hiddenTasksView.scrolls ? hiddenTasksView.QQC2.ScrollBar.vertical.width : 0)) / columns
-        cellHeight: Math.round(cellWidth / 1.4)
+        // A cell is lit by the pointer, or by the keyboard once it is used:
+        // the first cell takes focus when the flyout opens, but is not lit
+        // until a key moves or uses it.
+        property bool keyboardActive: false
+        Keys.onPressed: event => {
+            keyboardActive = true;
+            event.accepted = false;
+        }
 
         currentIndex: -1
-        highlight: PlasmaExtras.Highlight {}
+        highlight: null
         highlightMoveDuration: 0
 
         pixelAligned: true
@@ -62,10 +56,8 @@ PlasmaComponents3.ScrollView {
 
         model: root.hiddenModel
         delegate: ItemLoader {
-            // GridView places each delegate at its cell origin; the spacing is
-            // the unused right/bottom strip of the cell.
-            width: hiddenTasks.cellWidth - hiddenTasks.cellSpacing
-            height: hiddenTasks.cellHeight - hiddenTasks.cellSpacing
+            width: hiddenTasks.cellWidth
+            height: hiddenTasks.cellHeight
             Accessible.role: Accessible.ListItem
         }
 
@@ -76,6 +68,7 @@ PlasmaComponents3.ScrollView {
 
         onActiveFocusChanged: {
             if (activeFocus && currentIndex === -1) {
+                keyboardActive = false
                 currentIndex = 0
             } else if (!activeFocus && currentIndex >= 0) {
                 currentIndex = -1

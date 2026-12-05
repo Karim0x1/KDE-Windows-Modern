@@ -21,45 +21,18 @@ import "components" as Components
 Item {
     id: popup
 
-    // Width: pinned to 360px
+    // An applet's flyout: 360 x gridUnit*24 inside the theme's frame.
+    // (The chevron's grid has its own window: OverflowWindow.qml.)
     Layout.minimumWidth: 360
     Layout.maximumWidth: 360
+    Layout.minimumHeight: Kirigami.Units.gridUnit * 24
+    Layout.maximumHeight: Kirigami.Units.gridUnit * 24
 
-    // Height: applet pages are gridUnit*24. The Quick Settings view (no
-    // active applet) fits its content exactly, like Windows 11, so a few
-    // hidden icons don't leave an empty band above the toggles.
-    // updateMinSize() grows to the minimum, updateMaxSize() shrinks to the
-    // maximum — both bypass the saved-size flag.
-    readonly property int quickSettingsHeight: Math.ceil(actionPanelMode.implicitHeight)
-    Layout.minimumHeight: systemTrayState.activeApplet
-        ? Kirigami.Units.gridUnit * 24
-        : quickSettingsHeight
-    Layout.maximumHeight: systemTrayState.activeApplet
-        ? Kirigami.Units.gridUnit * 24
-        : quickSettingsHeight
-
-    property alias hiddenLayout: hiddenItemsView.layout
+    readonly property Item hiddenLayout: root.hiddenLayout
     property alias plasmoidContainer: container
 
     readonly property bool themedActive: container.themedActive
     readonly property bool unknownActive: systemTrayState.activeApplet && !popup.themedActive
-
-    readonly property var flyoutToPlugin: ({
-        "network":    "org.kde.plasma.networkmanagement",
-        "bluetooth":  "org.kde.plasma.bluetooth",
-        "volume":     "org.kde.plasma.volume",
-        "battery":    "org.kde.plasma.battery",
-        "brightness": "org.kde.plasma.brightness"
-    })
-
-    function activateFlyout(name) {
-        const pluginId = flyoutToPlugin[name]
-        if (!pluginId) return
-        const applet = Plasmoid.appletForPluginId(pluginId)
-        if (applet) {
-            systemTrayState.setActiveApplet(applet)
-        }
-    }
 
     // Header — only for unknown (non-themed) applets. Themed pages have their
     // own PageHeader; the action panel is self-contained.
@@ -212,43 +185,6 @@ Item {
                 KeyNavigation.left: configureButton.visible ? configureButton : configureButton.KeyNavigation.left
                 KeyNavigation.tab: container.currentItem?.nextItemInFocusChain() ?? null
                 PlasmaComponents.ToolTip { text: parent.text }
-            }
-        }
-
-        // Action Panel mode (no active applet): hidden grid + tiles + sliders
-        ColumnLayout {
-            id: actionPanelMode
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            visible: !systemTrayState.activeApplet
-            spacing: 0
-
-            HiddenItemsView {
-                id: hiddenItemsView
-                Layout.fillWidth: true
-                Layout.preferredHeight: hiddenItemsView.contentRowsHeight
-                // Line tiles up with the toggles' 14px margins. Each tile fills its
-                // cell minus cellSpacing on the right/bottom (GridView places
-                // delegates at the cell origin), so the view extends one gap past
-                // the right margin to end the last tile on the toggles' edge.
-                Layout.leftMargin: Math.round(14 * actionPanel.scale)
-                Layout.rightMargin: Math.round(14 * actionPanel.scale) - hiddenItemsView.layout.cellSpacing
-                Layout.topMargin: Math.round(14 * actionPanel.scale)
-                Layout.bottomMargin: Math.round(10 * actionPanel.scale)
-                visible: root.hiddenLayout.itemCount > 0
-                KeyNavigation.up: pinButton
-                onVisibleChanged: {
-                    if (visible) {
-                        layout.forceActiveFocus()
-                        systemTrayState.oldVisualIndex = systemTrayState.newVisualIndex = -1
-                    }
-                }
-            }
-
-            ActionPanel {
-                id: actionPanel
-                Layout.fillWidth: true
-                onRequestPage: name => popup.activateFlyout(name)
             }
         }
 

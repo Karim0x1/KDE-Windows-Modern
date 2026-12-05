@@ -8,6 +8,35 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- Windows 10 port: Alt+Tab, measured against Windows 10 at 100%. Window
+  thumbnails on a flat dark backdrop (`#181818` at 85%, no frame or
+  corners), centred above the taskbar instead of on the screen; they are
+  as large as fit in the fewest rows, like Windows (two windows 324 px
+  tall on a 1080 px screen, four in one row, seven 240 px in rows of 3
+  and 4, twelve 156 px in two rows of 6), with the fuller rows last.
+  Closing a window from the switcher removes its thumbnail, fades its
+  header, then slides the others into place at their size on Windows'
+  decelerate curve, timed from a recording of Windows 10; the other
+  thumbnails are never rebuilt, so nothing flashes. Each has a 24 px header (icon, 12 px
+  title, a close button shown on hover that turns red under the
+  pointer); the selected window gets a 2 px white frame, the hovered one
+  a grey frame. Square thumbnail corners, so the software renderer shows
+  them as the GPU does. Dark in light mode too, as on Windows 10.
+
+- Windows 10 port: the system tray's taskbar buttons and hidden icons,
+  measured against Windows 10 at 100%. Icons on 22 px buttons 2 px
+  apart (at the icon theme's own 22 px, about as much ink as Windows'
+  16 px glyphs), lit over the taskbar's height while hovered or open (no more
+  blue mark under an open applet); a 24 px "Show hidden icons" button
+  with Windows 10's thin chevron. The chevron opens Windows 10's flat
+  grid of hidden icons (40 px cells, no names, tooltips instead),
+  centred above it, instead of the Windows 11 Quick Settings flyout: its
+  toggles return with the Action Center. The chevron is now left of the
+  icons by default, as on Windows 10 (the "Direction" setting mirrors the
+  tray, and its labels now say which side the chevron is on). Clicking the
+  taskbar closes the grid or an open page. A new setting turns the tray's
+  tooltips off.
+
 - Windows 10 port, part 1: the taskbar, measured against Windows 10 at
   100%. Task buttons are 48 × 40 px flat tiles 1 px apart with 24 px
   icons, on a `#101010` / `#EEEEEE` taskbar; a running app has a 2 px blue bar that
@@ -84,7 +113,12 @@ the `Version` field shared by every component's metadata.
   in over 150 ms and out over 200 ms; a window that can only minimize or
   only maximize shows the other button disabled, as on Windows.
 - The colour schemes' title bar colours are Windows 10's (black /
-  `#2B2B2B` inactive in dark mode, white in light mode).
+  `#2B2B2B` inactive in dark mode, white in light mode), for Aurorae and
+  other decorations.
+- The C++ decoration's title bar takes each window's background colour
+  (its palette's `Window` colour) instead of the scheme's fixed title bar
+  colour, so it runs on into the window again; inactive titles grey as on
+  Windows 10.
 
 ### Fixed
 

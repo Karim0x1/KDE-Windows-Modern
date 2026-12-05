@@ -9,6 +9,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 
 import org.kde.draganddrop as DnD
 import org.kde.kirigami as Kirigami
@@ -23,8 +24,8 @@ ContainmentItem {
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     readonly property bool reverseLayout: Plasmoid.configuration.reverseIconOrder
 
-    Layout.minimumWidth: vertical ? Kirigami.Units.iconSizes.small : mainLayout.implicitWidth + Kirigami.Units.smallSpacing
-    Layout.minimumHeight: vertical ? mainLayout.implicitHeight + Kirigami.Units.smallSpacing : Kirigami.Units.iconSizes.small
+    Layout.minimumWidth: vertical ? Kirigami.Units.iconSizes.small : mainLayout.implicitWidth
+    Layout.minimumHeight: vertical ? mainLayout.implicitHeight : Kirigami.Units.iconSizes.small
 
     LayoutMirroring.enabled: !vertical && ((Application.layoutDirection === Qt.RightToLeft) !== reverseLayout)
     LayoutMirroring.childrenInherit: true
@@ -32,10 +33,45 @@ ContainmentItem {
     readonly property alias systemTrayState: systemTrayState
     readonly property alias itemSize: tasksGrid.itemSize
     readonly property alias visibleLayout: tasksGrid
-    readonly property alias hiddenLayout: expandedRepresentation.hiddenLayout
+    readonly property alias hiddenLayout: overflowWindow.layout
     readonly property bool oneRowOrColumn: tasksGrid.rowsOrColumns === 1
 
     readonly property alias hiddenModel: hiddenModel
+
+    // Windows 10's tray, measured at 100% on the 40 px taskbar: 22 px
+    // buttons, 2 px apart; the chevron's button is 24 px, 1 px from the
+    // first icon. Windows' glyphs fill 16 px; the icon theme's are 22 px
+    // drawings with a margin, so they are shown at 22 px (their own size:
+    // sharp, and about 16 px of ink), not shrunk to 16.
+    readonly property int buttonGap: 2
+    readonly property int hiddenIconSize: Kirigami.Units.iconSizes.smallMedium
+
+    readonly property bool isDark: {
+        const bg = Kirigami.Theme.backgroundColor;
+        return (bg.r * 0.299 + bg.g * 0.587 + bg.b * 0.114) < 0.5;
+    }
+    // A lit button: the clock's colour (#272727 on #101010 dark, #F5F5F5
+    // on #EEEEEE light).
+    readonly property color litColor: isDark ? Qt.rgba(1, 1, 1, 0.098) : Qt.rgba(1, 1, 1, 0.41)
+    // The chevron's flyout and a hovered cell in it ("transparency
+    // effects" off).
+    readonly property color overflowColor: isDark ? "#282828" : "#E4E4E4"
+    readonly property color overflowHoverColor: isDark ? "#3D3D3D" : "#EFEFEF"
+
+    // The panel insets applets from its edges; Windows lights a button
+    // over the taskbar's whole thickness.
+    readonly property var containerMargins: {
+        for (let item = root.parent; item; item = item.parent) {
+            if (item.isAppletContainer) {
+                return item.getMargins;
+            }
+        }
+        return undefined;
+    }
+    readonly property real barInsetTop: containerMargins ? containerMargins("top", true) : 0
+    readonly property real barInsetBottom: containerMargins ? containerMargins("bottom", true) : 0
+    readonly property real barInsetLeft: containerMargins ? containerMargins("left", true) : 0
+    readonly property real barInsetRight: containerMargins ? containerMargins("right", true) : 0
 
     Component.onCompleted: {
         // We need all the plasmoiditems to be there for correct working of shortcuts.
@@ -119,11 +155,6 @@ ContainmentItem {
             id: systemTrayState
         }
 
-        CurrentItemHighLight {
-            location: Plasmoid.location
-            parent: root
-        }
-
         DnD.DropArea {
             anchors.fill: parent
 
@@ -179,11 +210,10 @@ ContainmentItem {
                 id: tasksGrid
 
                 // Explicitly define grid coordinates to prevent overlapping.
-                // The expander ("^") stays right of the icons, next to the
-                // clock — a deliberate choice over Windows 11's left position
-                // (see PRODUCT.md, "Settled").
+                // On a horizontal taskbar the expander ("^") is left of the
+                // icons, as on Windows 10; "reverse" mirrors the whole tray.
                 Layout.row: root.vertical && root.reverseLayout ? 1 : 0
-                Layout.column: 0
+                Layout.column: root.vertical ? 0 : 1
 
                 Layout.alignment: Qt.AlignCenter
 
@@ -193,17 +223,28 @@ ContainmentItem {
                 // Tell the grid to populate bottom-to-top when flipped on a vertical panel
                 verticalLayoutDirection: (root.vertical && root.reverseLayout) ? GridView.BottomToTop : GridView.TopToBottom
 
-                // The icon size to display when not using the auto-scaling setting
+                // The icon size to display when not using the auto-scaling
+                // setting: 22 px (see buttonGap above).
                 readonly property int smallIconSize: Kirigami.Units.iconSizes.smallMedium
 
                 readonly property bool autoSize: Plasmoid.configuration.scaleIconsToFit
 
                 readonly property int gridThickness: root.vertical ? root.width : root.height
                 // Should change to 2 rows/columns on a 56px panel (in standard DPI)
-                readonly property int rowsOrColumns: autoSize ? 1 : Math.max(1, Math.min(count, Math.floor(gridThickness / (smallIconSize + Kirigami.Units.smallSpacing))))
+                // A horizontal taskbar holds a row per 40 px, as Windows
+                // 10's: counted from our own height, which the panel's
+                // insets (a few px) leave a little short of the taskbar's.
+                // Not from the insets: they follow our width (a loop).
+                readonly property int rowsOrColumns: autoSize ? 1
+                    : !root.vertical ? Math.max(1, Math.min(count, Math.floor(gridThickness / 36)))
+                    : Math.max(1, Math.min(count, Math.floor(gridThickness / (smallIconSize + Kirigami.Units.smallSpacing))))
 
                 // Add margins only if the panel is larger than a small icon (to avoid large gaps between tiny icons)
-                readonly property int cellSpacing: Kirigami.Units.smallSpacing * Plasmoid.configuration.iconSpacing
+                // On a horizontal taskbar the default spacing makes Windows
+                // 10's 24 px per icon (a 22 px button and its 2 px gap).
+                readonly property int cellSpacing: root.vertical
+                    ? Kirigami.Units.smallSpacing * Plasmoid.configuration.iconSpacing
+                    : Plasmoid.configuration.iconSpacing
                 readonly property int smallSizeCellLength: gridThickness < smallIconSize ? smallIconSize : smallIconSize + cellSpacing
 
                 cellHeight: {
@@ -262,12 +303,11 @@ ContainmentItem {
                 id: expander
 
                 Layout.row: root.vertical && !root.reverseLayout ? 1 : 0
-                Layout.column: root.vertical ? 0 : 1
+                Layout.column: 0
 
                 Layout.fillWidth: vertical
                 Layout.fillHeight: !vertical
                 Layout.alignment: vertical ? Qt.AlignVCenter : Qt.AlignHCenter
-                iconSize: tasksGrid.itemSize
                 visible: root.hiddenLayout.itemCount > 0
             }
         }
@@ -275,7 +315,85 @@ ContainmentItem {
         Timer {
             id: expandedSync
             interval: 100
-            onTriggered: systemTrayState.expanded = dialog.visible;
+            onTriggered: systemTrayState.expanded = dialog.visible || overflowWindow.visible;
+        }
+
+        // Going between the grid and an applet's page (a hidden icon
+        // clicked, a page's back arrow): the window being left stays open
+        // until the other has taken the focus. Closing it first hands the
+        // focus elsewhere, and the other closes for losing it. (A hidden
+        // window still reports its old "active": only a change counts.)
+        QtObject {
+            id: handOver
+            property bool fromGrid: false
+            property bool fromPage: false
+            readonly property Connections stateConnections: Connections {
+                target: systemTrayState
+                function onActiveAppletChanged() {
+                    if (systemTrayState.activeApplet !== null && overflowWindow.visible) {
+                        handOver.fromGrid = true;
+                        handOverTimeout.restart();
+                    } else if (systemTrayState.activeApplet === null && dialog.visible && systemTrayState.expanded) {
+                        handOver.fromPage = true;
+                        handOverTimeout.restart();
+                    }
+                }
+            }
+            readonly property Connections dialogConnections: Connections {
+                target: dialog
+                function onActiveChanged() {
+                    if (dialog.active) {
+                        handOver.fromGrid = false;
+                    }
+                }
+            }
+            readonly property Connections gridConnections: Connections {
+                target: overflowWindow
+                function onActiveChanged() {
+                    if (overflowWindow.active) {
+                        handOver.fromPage = false;
+                    }
+                }
+            }
+            readonly property Timer timeout: Timer {
+                id: handOverTimeout
+                interval: 500
+                onTriggered: handOver.fromGrid = handOver.fromPage = false
+            }
+        }
+
+        // Windows 10 closes the tray's flyouts on any click outside them.
+        // Plasma closes them only when another window takes focus, and the
+        // panel never does: while one is open, presses on the panel
+        // outside the tray close it, and go on to whatever is under them.
+        // Presses on the tray are its own (the chevron toggles, an icon
+        // switches pages).
+        MouseArea {
+            parent: root.Window.window ? root.Window.window.contentItem : root
+            anchors.fill: parent
+            z: 1000000
+            enabled: overflowWindow.visible || dialog.visible
+            visible: enabled
+            acceptedButtons: Qt.AllButtons
+            onPressed: mouse => {
+                if (!root.contains(mapToItem(root, mouse.x, mouse.y))) {
+                    systemTrayState.expanded = false;
+                }
+                mouse.accepted = false;
+            }
+        }
+
+        // The chevron's flyout: Windows 10's grid of hidden icons.
+        OverflowWindow {
+            id: overflowWindow
+            visualParent: expander
+            margin: dialog.margin
+            visible: systemTrayState.expanded && (systemTrayState.activeApplet === null || handOver.fromGrid)
+            onVisibleChanged: {
+                if (!visible) {
+                    expandedSync.restart();
+                }
+            }
         }
 
         //Main popup
@@ -313,7 +431,8 @@ ContainmentItem {
 
 
             hideOnWindowDeactivate: !Plasmoid.configuration.pin
-            visible: systemTrayState.expanded
+            // The chevron's grid has its own window (OverflowWindow.qml).
+            visible: systemTrayState.expanded && (systemTrayState.activeApplet !== null || handOver.fromPage)
             appletInterface: root
 
             backgroundHints: (Plasmoid.containmentDisplayHints & PlasmaCore.Types.ContainmentPrefersOpaqueBackground) ? PlasmaCore.AppletPopup.SolidBackground : PlasmaCore.AppletPopup.StandardBackground
@@ -325,8 +444,6 @@ ContainmentItem {
                     dialog.requestActivate();
                     if (expandedRepresentation.plasmoidContainer.visible) {
                         expandedRepresentation.plasmoidContainer.forceActiveFocus();
-                    } else if (expandedRepresentation.hiddenLayout.visible) {
-                        expandedRepresentation.hiddenLayout.forceActiveFocus();
                     }
                 }
             }

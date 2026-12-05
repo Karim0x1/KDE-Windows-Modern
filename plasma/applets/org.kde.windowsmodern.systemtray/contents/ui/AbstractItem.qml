@@ -75,6 +75,7 @@ PlasmaCore.ToolTipArea {
         // onEntered will change the index while the items are scrolling,
         // making it harder to scroll.
         onPositionChanged: if (abstractItem.inHiddenLayout) {
+            root.hiddenLayout.keyboardActive = false
             root.hiddenLayout.currentIndex = abstractItem.index
         }
         onClicked: mouse => { abstractItem.clicked(mouse) }
@@ -113,45 +114,57 @@ PlasmaCore.ToolTipArea {
         }
     }
 
-    // Behind the chevron the items open pages, so they are drawn as plain
-    // launchers (icon over name, as Windows 11's overflow draws icons), not
-    // as tiles like the Quick Settings toggles below: a background shows
-    // only on hover and press.
+    // Pointer over the item, children included: a MouseArea's
+    // containsMouse drops over the applet's own MouseArea above it.
+    HoverHandler {
+        id: hover
+    }
+
+    // On the taskbar (Windows 10, measured at 100%): each icon lights a
+    // 22 px button, 2 px apart, over the taskbar's whole height, in the
+    // clock's colour; lit while hovered and while its flyout is open.
     Rectangle {
-        visible: abstractItem.inHiddenLayout
-        anchors.fill: parent
-        radius: 4
-        border.width: mouseArea.containsMouse ? 1 : 0
-        border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.08)
-        color: {
-            if (mouseArea.containsPress)
-                return Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.10);
-            if (mouseArea.containsMouse)
-                return Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.06);
-            return "transparent";
-        }
-        Behavior on color { ColorAnimation { duration: Kirigami.Units.shortDuration } }
+        readonly property bool horizontal: !root.vertical
+        visible: abstractItem.inVisibleLayout
+            && (hover.hovered || abstractItem.flyoutOpen || abstractItem.iconContainer.activeFocus)
+        // x and y are never mirrored: the gap stays on the right in both
+        // orders, as Windows' buttons are spaced.
+        x: horizontal ? 0 : -root.barInsetLeft
+        y: horizontal ? -root.barInsetTop : 0
+        width: horizontal ? abstractItem.width - root.buttonGap : root.width + root.barInsetLeft + root.barInsetRight
+        height: horizontal ? root.height + root.barInsetTop + root.barInsetBottom : abstractItem.height - root.buttonGap
+        color: root.litColor
         z: -1
     }
 
+    // Behind the chevron: a 40 px cell, lit 1 px inside it while hovered
+    // or chosen with the keyboard.
+    Rectangle {
+        visible: abstractItem.inHiddenLayout
+            && (hover.hovered || (root.hiddenLayout.keyboardActive && root.hiddenLayout.activeFocus
+                                  && root.hiddenLayout.currentIndex === abstractItem.index))
+        anchors.fill: parent
+        anchors.margins: 1
+        color: root.overflowHoverColor
+        z: -1
+    }
+
+    // The applet whose flyout is open, if it is this item's.
+    readonly property bool flyoutOpen: systemTrayState.expanded
+        && systemTrayState.activeApplet !== null
+        && systemTrayState.activeApplet === (abstractItem.applet ?? null)
+
     ColumnLayout {
         anchors.fill: abstractItem
-        // A flyout cell is ~75 px tall: 6 + 28 (icon) + 4 + 2 lines of name
-        // (26) + 6 fits; larger margins or icon push two-line names out.
-        anchors.leftMargin: abstractItem.inHiddenLayout ? 8 : 0
-        anchors.rightMargin: abstractItem.inHiddenLayout ? 8 : 0
-        anchors.topMargin: abstractItem.inHiddenLayout ? 6 : 0
-        anchors.bottomMargin: abstractItem.inHiddenLayout ? 6 : 0
+        // The icon sits in the lit part of a taskbar button (the gap is on
+        // the right, whatever the mirroring: a mirrored margin swaps sides).
+        anchors.rightMargin: abstractItem.inVisibleLayout && !root.vertical && !root.LayoutMirroring.enabled ? root.buttonGap : 0
+        anchors.leftMargin: abstractItem.inVisibleLayout && !root.vertical && root.LayoutMirroring.enabled ? root.buttonGap : 0
+        anchors.bottomMargin: abstractItem.inVisibleLayout && root.vertical ? root.buttonGap : 0
         spacing: 0
-
-        Item { // centers icon and name in a flyout cell
-            Layout.fillHeight: true
-            visible: abstractItem.inHiddenLayout
-        }
 
         FocusScope {
             id: iconContainer
-            scale: (abstractItem.effectivePressed || mouseArea.containsPress) ? 0.8 : 1
 
             activeFocusOnTab: !abstractItem.inHiddenLayout
             focus: true // Required in HiddenItemsView so keyboard events can be forwarded to this item
@@ -159,13 +172,6 @@ PlasmaCore.ToolTipArea {
             Accessible.description: abstractItem.subText
             Accessible.role: Accessible.Button
             Accessible.onPressAction: abstractItem.activated(Plasmoid.popupPosition(iconContainer, iconContainer.width/2, iconContainer.height/2));
-
-            Behavior on scale {
-                ScaleAnimator {
-                    duration: Kirigami.Units.longDuration
-                    easing.type: (abstractItem.effectivePressed || mouseArea.containsPress) ? Easing.OutCubic : Easing.InCubic
-                }
-            }
 
             Keys.onPressed: event => {
                 switch (event.key) {
@@ -184,46 +190,20 @@ PlasmaCore.ToolTipArea {
 
             property alias container: abstractItem
             property alias inVisibleLayout: abstractItem.inVisibleLayout
-            readonly property int size: abstractItem.inVisibleLayout ? root.itemSize : 28
+            // 22 px icons, on the taskbar and behind the chevron (main.qml).
+            readonly property int size: abstractItem.inVisibleLayout ? root.itemSize : root.hiddenIconSize
 
             Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
             implicitWidth: root.vertical && abstractItem.inVisibleLayout ? abstractItem.width : size
             implicitHeight: !root.vertical && abstractItem.inVisibleLayout ? abstractItem.height : size
         }
 
-        Item {
-            Layout.preferredHeight: 4
-            visible: abstractItem.inHiddenLayout
-        }
-
+        // Kept for the accessible name; Windows 10 names hidden icons only
+        // in their tooltips.
         PlasmaComponents3.Label {
             id: label
-
-            Layout.fillWidth: true
-            maximumLineCount: abstractItem.maxTextLines
-
-            visible: abstractItem.inHiddenLayout
-
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignTop
-            elide: Text.ElideRight
+            visible: false
             textFormat: Text.PlainText
-            wrapMode: Text.Wrap
-
-            font.pixelSize: 10
-
-            opacity: visible ? 1 : 0
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Kirigami.Units.longDuration
-                    easing.type: Easing.InOutQuad
-                }
-            }
-        }
-
-        Item {
-            Layout.fillHeight: true
-            visible: abstractItem.inHiddenLayout
         }
     }
 }

@@ -30,6 +30,10 @@ loads. Verify in the live session:
 
 ## Traps
 
+- **KWin keeps the Alt+Tab switcher it built for a layout name for the
+  whole session**, its fallback included: a switcher selected while it
+  was missing (the global theme selects ours) stays KWin's default until
+  logout, even after it is installed and re-selected.
 - **KWin caches compiled QML by file path for the whole session.**
   Reinstalling a switcher, effect or script at the same path changes nothing
   until logout. Test the current code with `tests/windowswitcher/e2e.py`,
@@ -150,6 +154,10 @@ loads. Verify in the live session:
   traversal attempt detected"), so Log out silently does nothing.
   `install-sessionlock.sh` copies it; `verify-all.sh --installed` flags a
   copy that a Plasma update left stale.
+- **Tray icons come from the icon theme** (`icons/windows-modern/status`),
+  not the desktop theme's `icons/*.svg`: KSvg's `16-16-<id>` elements
+  there are never asked for. Installed icons are cached
+  (`~/.cache/icon-cache.kcache`): clear it and restart plasmashell.
 - **Forks that reuse a stock plugin ID** (Icon Tasks) replace files owned by
   distro packages: move them to `/var/lib/windows-modern/backup/` and
   restore them on uninstall. A plasma-desktop update puts the stock

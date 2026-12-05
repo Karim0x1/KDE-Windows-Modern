@@ -67,6 +67,10 @@ constexpr qreal Disabled = 0.30;
 // An inactive window's glyphs: 40% of the way from the inactive caption to
 // the active glyph colour (dark #808080 on #2B2B2B, light #999999 on white).
 constexpr qreal InactiveGlyph = 0.40;
+// An inactive window's title, as a mix from the caption to the text colour
+// (Windows 10: #999999 on white, #AAAAAA on #2B2B2B).
+constexpr qreal InactiveTitleLight = 0.40;
+constexpr qreal InactiveTitleDark = 0.60;
 
 // The border, translucent so it tints what lies behind it. Windows draws it
 // over the window's shadow; KWin draws no shadow under a window, so these

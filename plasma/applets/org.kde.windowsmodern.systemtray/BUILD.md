@@ -131,7 +131,6 @@ contents/ui/HiddenItemsView.qml         - Hidden items grid
 contents/ui/PlasmoidPopupsContainer.qml - Active applet popup container
 contents/ui/ConfigGeneral.qml           - Settings page
 contents/ui/SystemTrayState.qml         - State management
-contents/ui/CurrentItemHighLight.qml    - Active item highlight
 contents/ui/PulseAnimation.qml          - Attention pulse animation
 contents/ui/config.qml                  - Config category
 contents/ui/lib/                        - Reusable tiles / sliders / page chrome

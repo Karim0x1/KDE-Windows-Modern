@@ -17,10 +17,12 @@ AbstractItem {
 
     itemId: model?.Id ?? ""
     text: model?.Title || model?.ToolTipTitle || ""
-    mainText: inVisibleLayout || (model?.ToolTipTitle !== "" && model?.ToolTipTitle !== text) ? model?.ToolTipTitle ?? "" : ""
+    // Behind the chevron the icons have no names (Windows 10): the
+    // tooltip always names them.
+    mainText: model?.ToolTipTitle || text
     subText: model?.ToolTipSubTitle ?? ""
     textFormat: Text.AutoText
-    active: inVisibleLayout || text != mainText || subText.length > 0
+    active: Plasmoid.configuration.showTooltips
 
     Kirigami.Icon {
         id: iconItem

@@ -1,6 +1,6 @@
 #!/bin/bash
 # ───────────────────────────────────────────────────────────────────
-#  install-alttab.sh — Windows 11-style Alt+Tab (KWin window switcher)
+#  install-alttab.sh — Windows 10-style Alt+Tab (KWin window switcher)
 #
 #  Installs the KWin TabBox layout and selects it. Pure QML: no build,
 #  no restart; KWin picks it up on reconfigure.
@@ -15,6 +15,13 @@ info "Installing Windows Modern Alt+Tab switcher..."
 ensure_dir "$TABBOX_DIR"
 updating=false
 [ -d "$TABBOX_DIR/$ALT_TAB_LAYOUT" ] && updating=true
+# Already selected (e.g. by the global theme) but missing: KWin showed its
+# fallback under this name, and keeps it for the session.
+selected_missing=false
+if [ "$updating" = false ] && command -v kreadconfig6 &>/dev/null \
+        && [ "$(kreadconfig6 --file kwinrc --group TabBox --key LayoutName 2>/dev/null)" = "$ALT_TAB_LAYOUT" ]; then
+    selected_missing=true
+fi
 rm -rf "${TABBOX_DIR:?}/${ALT_TAB_LAYOUT:?}"
 cp -r "$src" "$TABBOX_DIR/"
 step "Installed to $TABBOX_DIR/$ALT_TAB_LAYOUT"
@@ -43,4 +50,8 @@ if [ "$updating" = true ]; then
     # KWin caches the compiled QML of a switcher it has already shown, keyed
     # by file path, for the rest of the session.
     warn "Updated an existing install: if Alt+Tab still shows the old version, log out and back in."
+elif [ "$selected_missing" = true ]; then
+    # KWin keeps the switcher it built for a layout name, its fallback
+    # included, until logout.
+    warn "Alt+Tab was set to this switcher before it was installed: KWin keeps showing its default until you log out and back in."
 fi
