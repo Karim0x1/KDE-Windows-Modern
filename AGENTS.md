@@ -30,6 +30,10 @@ loads. Verify in the live session:
 
 ## Traps
 
+- **KWin keeps the Alt+Tab switcher it built for a layout name for the
+  whole session**, its fallback included: a switcher selected while it
+  was missing (the global theme selects ours) stays KWin's default until
+  logout, even after it is installed and re-selected.
 - **KWin caches compiled QML by file path for the whole session.**
   Reinstalling a switcher, effect or script at the same path changes nothing
   until logout. Test the current code with `tests/windowswitcher/e2e.py`,

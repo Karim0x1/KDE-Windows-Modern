@@ -28,6 +28,7 @@ Item {
         id: view
         tabBox: tabBox
         screenGeometry: Qt.rect(0, 0, 1920, 1080)
+        animated: false
         focus: true
     }
 
@@ -174,6 +175,49 @@ Item {
             verify(button.visible, "and stays visible while hovered");
             mouseClick(second, p.x, p.y);
             compare(windowModel.closed, 2);
+        }
+
+        // Windows 10, measured at 1920 x 1080: two Explorer windows (980 x
+        // 663) get 324 px thumbnails; four, one row; seven, rows of 3 and 4.
+        function test_windows10Sizes() {
+            windowModel.clear();
+            for (let i = 0; i < 7; ++i) {
+                if (i === 4) {
+                    tryVerify(() => view.count === 4);
+                    wait(50);
+                    compare(view.rows.length, 1, "four windows stay in one row");
+                }
+                windowModel.append({ caption: "Explorer " + i, icon: "", windowId: "980x663:#20202" + i,
+                                     closeable: true, minimized: false });
+                if (i === 1) {
+                    tryVerify(() => view.count === 2);
+                    wait(50);
+                    compare(view.thumbnailHeight, 324, "two windows: 30% of the screen's height");
+                    compare(view.rows.length, 1);
+                }
+            }
+            tryVerify(() => view.count === 7);
+            wait(50);
+            compare(view.rows.map(r => r.length), [3, 4], "the earlier row holds fewer");
+            verify(view.thumbnailHeight < 324 && view.thumbnailHeight > 200, "seven windows: " + view.thumbnailHeight);
+        }
+
+        // KWin rebuilds its list when a window closes; the cards (and their
+        // live thumbnails) must survive it, or they all flash.
+        function test_cardsSurviveAModelReset() {
+            fill(4);
+            const kept = [card(0), card(1), card(3)];
+            const items = [];
+            for (let i = 0; i < windowModel.count; ++i) {
+                if (i !== 2) items.push(Object.assign({}, windowModel.get(i)));
+            }
+            windowModel.clear();                 // what KWin does: reset
+            for (const item of items) windowModel.append(item);
+            tryVerify(() => view.count === 3);
+            wait(50);
+            compare(card(0), kept[0]);
+            compare(card(1), kept[1]);
+            compare(card(2), kept[2], "the card after the closed one is the same object");
         }
 
         function test_emptyModel() {

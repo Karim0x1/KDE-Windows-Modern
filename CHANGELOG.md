@@ -8,6 +8,21 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- Windows 10 port: Alt+Tab, measured against Windows 10 at 100%. Window
+  thumbnails on a flat dark backdrop (`#181818` at 85%, no frame or
+  corners), centred above the taskbar instead of on the screen; they are
+  as large as fit in the fewest rows, like Windows (two windows 324 px
+  tall on a 1080 px screen, four in one row, seven 240 px in rows of 3
+  and 4, twelve 156 px in two rows of 6), with the fuller rows last.
+  Closing a window from the switcher removes its thumbnail, fades its
+  header, then slides the others into place at their size on Windows'
+  decelerate curve, timed from a recording of Windows 10; the other
+  thumbnails are never rebuilt, so nothing flashes. Each has a 24 px header (icon, 12 px
+  title, a close button shown on hover that turns red under the
+  pointer); the selected window gets a 2 px white frame, the hovered one
+  a grey frame. Square thumbnail corners, so the software renderer shows
+  them as the GPU does. Dark in light mode too, as on Windows 10.
+
 - Windows 10 port: the system tray's taskbar buttons and hidden icons,
   measured against Windows 10 at 100%. Icons on 22 px buttons 2 px
   apart (at the icon theme's own 22 px, about as much ink as Windows'

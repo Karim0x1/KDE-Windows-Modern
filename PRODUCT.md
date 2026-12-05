@@ -104,7 +104,7 @@ Not added, even on request, unless this brief changes:
 
 | Status | Item | Notes |
 |--------|------|-------|
-| Done | Windows 11 Alt+Tab switcher | `plasma/windowswitcher/`, selected by both global themes. |
+| Done | Alt+Tab switcher | `plasma/windowswitcher/`, selected by both global themes. |
 | Done | Windows shortcuts, cursor, everyday apps | `./install.sh shortcuts` / `apps`; Win10OS cursors (fetched from upstream, GPL-3.0). Win+X (power-user menu) is not mapped. |
 | Done | OSD position, Cascadia Mono | KWin script for the OSD; Cascadia Mono via `./install.sh apps`. |
 | Done | Dolphin status bar | Patched rpm (`scripts/fix-dolphin-statusbar.sh`); stock fixes itself from Dolphin 26.12. |
@@ -136,7 +136,8 @@ surface is ported it keeps the Windows 11 look of `main`.
 | To do | Accent colour | Windows 10's `#0078D7` accent (hardcoded in ~47 theme files); the taskbar's bar already uses Windows 10's colours. |
 | Done | Window decoration | Measured: 1 px translucent border, 29 px caption (22 maximized), 46 × 29 buttons lit but for their first column, 10 px glyphs, close `#E81123` and an antialiased cross, Windows 10's shadow pixel for pixel, a 150 ms hover fade, Segoe UI 9 pt title. |
 | Trying | C++ window decoration | `kdecoration/` (branch `win10-kdecoration`): the same title bar as a KDecoration3 plugin, so it follows each window's colour scheme and gets Windows 10's maximized details right. |
-| To do | Alt+Tab, notifications, lock screen | |
+| Done | Alt+Tab | Measured against a Windows 10 VM at 100%: flat `#181818` backdrop at 85% centred above the taskbar, thumbnails as large as fit in the fewest rows (up to 30% of the screen's height; 2 windows 324 px, 4 in one row, 7 windows 240 px in rows of 3 and 4, 12 windows 156 px), the others sliding into place when one is closed, 24 px header (icon, 12 px title, close button red on hover), 2 px white frame on the selected window, grey frame on the hovered one. Dark in both modes, like Windows 10's. |
+| To do | Notifications, lock screen | |
 
 ## How to judge a new idea
 

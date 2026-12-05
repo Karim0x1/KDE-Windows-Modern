@@ -1,4 +1,4 @@
-A **Windows 11-style Alt+Tab** switcher for KWin. Every preview has the same height and keeps its window's shape, the cards wrap into centered rows, and the selected window gets a rounded focus ring. Hover a card for its close button, click to switch, and move with the arrow keys. It follows your light or dark colors.
+A **Windows 10-style Alt+Tab** switcher for KWin, measured against Windows 10. Window thumbnails sit on a flat dark backdrop above the taskbar, as large as they fit; every one has the same height and keeps its window's shape, and they wrap into centred rows. The selected window gets a white frame. Hover a thumbnail for its close button, click to switch, and move with the arrow keys. Like Windows 10's, it stays dark in light mode.
 
 Choose it in *System Settings → Window Management → Task Switcher*.
 

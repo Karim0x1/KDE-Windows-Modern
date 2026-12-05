@@ -982,23 +982,33 @@ clock, and show-desktop sliver.
 Location: `plasma/windowswitcher/org.kde.windowsmodern.alttab/` — a KWin
 TabBox layout (`KPackageStructure: KWin/WindowSwitcher`), installed to
 `~/.local/share/kwin/tabbox/` and selected via `kwinrc [TabBox] LayoutName`.
-`main.qml` only hosts the popup; all visuals live in `SwitcherView.qml`.
+`main.qml` only hosts the popup: frameless (`backgroundHints:
+NoBackground`), transparent and as large as the screen's work area, so
+it never moves or resizes (a window resized and moved every frame
+jitters on Wayland); `SwitcherView.qml` draws and animates the backdrop
+inside it, and holds all the visuals.
+
+Windows 10's, measured in a Windows 10 22H2 VM at 100% (1920 × 1080,
+two, seven and twelve Explorer windows):
 
 | Element | Spec (at 100% scale) |
 |---------|----------------------|
-| Container | Theme dialog background, 12 px padding, centered on the active screen |
-| Preview height | 17% of screen height, clamped to 110–220 px |
-| Preview width | Window aspect ratio × height, ratio clamped to 0.75–2.2 |
-| Card | 6 px padding, 8 px radius, 4 px gap; rows wrap at 90% screen width and are centered |
-| Header | 30 px: 16 px app icon, 8 px gap, title (elided), close button on the right |
-| Preview corners | 4 px radius (square on the software renderer, where the shader mask cannot run) |
-| Selected | 3 px ring in the text colour (white on dark, near-black on light) + 9% text-colour fill |
-| Hover | 6% text-colour fill; close button turns `#C42B1C` on hover |
+| Backdrop | `#181818` at 85% (no blur, border, corners or shadow); centred in the work area (above the taskbar: `KWin.Workspace.clientArea`, the screen when unavailable) |
+| Padding | 27 px left, right and below the thumbnails; 29 px above the first row's headers |
+| Thumbnails | One height for all, each keeping its window's ratio (clamped 0.5–3); square corners; 12 px apart; rows 16 px apart (thumbnail to next header) |
+| Size | Up to 30% of the screen's height (324 px); rows fit 75.3% of the screen's width (1446 px) and 53% of its height. The fewest rows whose thumbnails stay at least 13% of the height (140 px; Windows' threshold lies between 133 and 156 px), else the largest that fit; below 6% the view scrolls. Measured: 2 windows 324 px, 4 windows one row (238 px, though two rows would give 250), 7 windows 240 px (rows of 3 and 4), 12 windows 156 px (two rows of 6) |
+| Closing | Recorded in the VM at ~20 ms resolution (bursts at staggered offsets), closing the left, middle and right one of four windows: the closed thumbnail goes at once; its header stays ~90 ms, then fades over ~100 ms; when it is mostly faded (~160 ms) the others slide into place and the backdrop shrinks about its centre, on Windows' decelerate curve, cubic-bezier(0.1, 0.9, 0.2, 1), over ~350 ms (the best fit to the frames; an ease-out cubic fits far worse). Thumbnails keep their size, and the switcher keeps it while no window is added. KWin rebuilds its whole list when a window closes; the cards come from our own list of window ids (`shown`), updated by difference, so the other cards and their live thumbnails are never recreated (a new `WindowThumbnail` is blank for a frame: everything flashed). If the window does not close (it asks to save), its card comes back after 1.5 s. Opening is never animated |
+| Rows | Filled from the end, so the earlier rows hold fewer; each row centred |
+| Header | 24 px tall, 4 px above the thumbnail: 24 px app icon at the thumbnail's left edge, title 12 px Segoe UI (9 pt) white from 28 px in (cap height 8 px down, baseline 16 px), elided before the close button |
+| Close button | 24 px square at the header's right, a 12 px cross of 1 px lines; shown only while the window is hovered; `#BF1321` (Windows' red on the backdrop) under the pointer |
+| Selected | 2 px white frame, 4 px around header and thumbnail |
+| Hovered (not selected) | 2 px `#C5C5C5` frame around the thumbnail, and a 1 px black line on the thumbnail's edge |
 
-Keyboard: Tab / Shift+Tab are handled by KWin; Left/Right move by one and
-wrap; Up/Down move to the nearest card in the neighbouring row and wrap.
-Middle-click closes a window. Colours come from `Kirigami.Theme`, so one
-package serves both variants.
+Windows 10's switcher is dark in light mode too, so the colours are fixed
+and one package serves both variants. Keyboard: Tab / Shift+Tab are
+handled by KWin; Left/Right move by one and wrap; Up/Down move to the
+nearest card in the neighbouring row and wrap. Click switches; middle-click
+closes a window.
 
 ### Session Lock Screen (Meta+L)
 

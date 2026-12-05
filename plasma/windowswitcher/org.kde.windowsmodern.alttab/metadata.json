@@ -8,7 +8,7 @@
             }
         ],
         "BugReportUrl": "https://github.com/Jeysef/KDE-Windows-Modern/issues",
-        "Description": "Windows 11-style Alt+Tab: aspect-correct window previews in centered rows",
+        "Description": "Windows 10-style Alt+Tab: window thumbnails on a flat dark backdrop, as large as fit, in centred rows",
         "EnabledByDefault": true,
         "Id": "org.kde.windowsmodern.alttab",
         "License": "GPL-3.0-or-later",
