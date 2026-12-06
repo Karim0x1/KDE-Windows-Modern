@@ -23,7 +23,8 @@ import org.kde.ksvg as KSvg
 //  - the tasks (the app, pin/unpin, close): the taskbar's own colour.
 // Rows are 32 px: a 16 px icon at x 13, 12 px text from x 42 on a
 // baseline 21 px down (22 for headers); a hovered row is lit 1 px
-// inside its slot.
+// inside its slot. Here icons and text are a little larger (iconSize,
+// fontSize), as the user prefers.
 // docs/STYLE.md has the colours. Also used for submenus, which open to
 // the side and leave keyboard focus with the menu that opened them.
 PlasmaCore.PopupPlasmaWindow {
@@ -47,6 +48,10 @@ PlasmaCore.PopupPlasmaWindow {
     readonly property int headerHeight: 30
     readonly property int textBaseline: 21
     readonly property int headerBaseline: 22
+    // A little larger than Windows 10's 16 px icons and 12 px text.
+    readonly property int iconSize: 20
+    readonly property int fontSize: 14
+    readonly property int textLeft: 14 + iconSize + 14
 
     // Colours, measured in both modes (Windows 10's "transparency effects"
     // off; Plasma's theme decides light or dark, as for the taskbar).
@@ -459,8 +464,8 @@ PlasmaCore.PopupPlasmaWindow {
                         visible: !rowItem.row.header && (checkMark || !!rowItem.row.icon)
                         x: 13
                         y: Math.round((parent.height - height) / 2)
-                        width: 16
-                        height: 16
+                        width: jumpList.iconSize
+                        height: jumpList.iconSize
                         source: checkMark ? "checkmark" : (rowItem.row.icon || "")
                         isMask: checkMark || rowItem.row.iconMask === true
                         color: rowItem.enabledRow ? jumpList.textColor : jumpList.disabledColor
@@ -469,7 +474,7 @@ PlasmaCore.PopupPlasmaWindow {
 
                     Text {
                         id: label
-                        readonly property int inkLeft: rowItem.row.header ? 13 : 42
+                        readonly property int inkLeft: rowItem.row.header ? 13 : jumpList.textLeft
                         x: inkLeft - Math.round(metrics.tightBoundingRect.x)
                         y: Math.round((rowItem.row.header ? jumpList.headerBaseline : jumpList.textBaseline) - baselineOffset)
                         width: (rowItem.row.submenu ? 224 : 248) - x
@@ -481,7 +486,7 @@ PlasmaCore.PopupPlasmaWindow {
                         // Native text, smoothed and hinted as the user set it.
                         renderType: Text.NativeRendering
                         font.family: Kirigami.Theme.defaultFont.family
-                        font.pixelSize: 12
+                        font.pixelSize: jumpList.fontSize
 
                         TextMetrics {
                             id: metrics
