@@ -25,7 +25,9 @@ PlasmoidItem {
     // theme's layout sets it): Windows Modern's icon theme draws Windows 10's.
     Plasmoid.icon: root.configValue("icon", "start-here")
     preferredRepresentation: compactRepresentation
-    // Windows 10's Start button: the logo on the taskbar's hover tile.
+    // Windows 10's Start button fills the taskbar's thickness, with no
+    // panel margin around it (its lit background reaches the edges).
+    Plasmoid.constraintHints: Plasmoid.CanFillArea
     compactRepresentation: CompactRepresentation {
         launcher: root
     }

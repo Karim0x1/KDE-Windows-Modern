@@ -8,6 +8,12 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- Start button: Windows 10's logo instead of Windows 11's, pixel-sharp at
+  16 px in the taskbar's text colour, the light accent while hovered and
+  the accent while held. The button fills the taskbar's thickness and is
+  the screen's first 48 px, flush with its edge; hovered or open, all of
+  it is lit (no margin), and pressing no longer shrinks the logo.
+
 - Start menu: the applications list's rows light up and press as on
   Windows 10 (measured): hovered white 9.8% dark / 41% light, pressed
   20% / 41% with the icon and name shrunk a little; moving off a pressed

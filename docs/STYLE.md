@@ -257,10 +257,17 @@ of its mechanisms come from Kickoff.
   against the taskbar or the screen's edges (`removeBorderStrategy`). It
   follows the panel's opacity, as every popup of a panel applet does.
   640 px tall; the width is the launcher's (rail, list, tiles).
-- **Start button** (`CompactRepresentation.qml`): the `icon` setting
-  (`start-here`, Windows 10's logo in our icon theme) on the taskbar's
-  hover tile while hovered or open, without Plasma's blue line over an
-  open applet (hidden as the clock hides it).
+- **Start button** (`CompactRepresentation.qml`): the screen's first
+  48 px along the taskbar, drawn into the panel's start margin (as Show
+  Desktop at the end), and its full thickness (`CanFillArea`). The
+  `icon` setting (`start-here`: Windows 10's logo in our icon theme, its
+  16 px pixels as Windows draws them) at 16 px on whole pixels, in the
+  panel's text colour. Measured in the VM 2026-12-06: hovered, the whole
+  button is lit (white 9.6%, also with Start open) and the logo turns the
+  accent's light shade (26% white: `#429CE3` for `#0078D7`); held, lit
+  6.3% and the logo the accent, not shrunk. Start open keeps it lit,
+  without Plasma's blue line over an open applet
+  (hidden as the clock hides it).
 - **Rail** (`SideBar.qml`): 48 px flush with the left edge; flat 48 px
   buttons, 16 px glyphs (icon theme, see Glyphs) centred 25 px in, lit white over the menu while hovered (`#353535` /
   `#F4F4F4`: white 9.8% / 59%) and while pressed (`#4C4C4C` / `#EFEFEF`:
