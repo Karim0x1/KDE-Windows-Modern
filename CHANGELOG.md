@@ -8,6 +8,9 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- Installer: the window decoration is in the menu (20) and in
+  `./install.sh all`, after the global theme (which selects Aurorae).
+
 - Start menu: a click on the open rail's empty part or on its buttons
   (or on a power menu row), or the wheel over it, no longer reaches the
   applications list underneath.
