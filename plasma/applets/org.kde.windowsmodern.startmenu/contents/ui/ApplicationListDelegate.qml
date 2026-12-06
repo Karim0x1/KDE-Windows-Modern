@@ -7,7 +7,8 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
-import org.kde.plasma.extras as PlasmaExtras
+
+import "win10"
 
 /**
  * Row of the applications list (also used by the "recent additions" section).
@@ -55,6 +56,9 @@ Item {
     readonly property alias descriptionTooltipRequested: row.descriptionTooltipRequested
 
     readonly property bool hovered: mouseArea.containsMouse
+    // Held down with the left button over the row (Windows 10 lets it go
+    // when the pointer leaves).
+    readonly property bool down: mouseArea.containsMouse && (mouseArea.pressedButtons & Qt.LeftButton)
 
     width: root.view ? root.view.width : root.rowWidth
     implicitHeight: Math.max(Kirigami.Units.gridUnit * 2, row.implicitHeight + Kirigami.Units.smallSpacing * 3)
@@ -114,26 +118,30 @@ Item {
         });
     }
 
+    Style {
+        id: w10Colors
+    }
+
+    // Windows 10's list highlight (win10/Style.qml), under the row: lit
+    // while hovered, more while pressed.
+    Rectangle {
+        anchors.fill: parent
+        visible: root.hovered
+        color: root.down ? w10Colors.pressed : w10Colors.listHover
+    }
+
     ApplicationRow {
         id: row
 
         anchors.fill: parent
+        // Pressed, the icon and name shrink a little, as on Windows 10.
+        scale: root.down ? 0.98 : 1
         displayName: root.itemModel?.display ?? ""
         description: root.itemModel?.description ?? ""
         descriptionVisible: root.descriptionVisible
         iconSize: root.rowIconSize
         hovered: mouseArea.containsMouse
         decoration: root.itemModel?.decoration ?? ""
-    }
-
-    // Plasma's list highlight, as in the rest of the applet. Its own width
-    // binding points at ListView.view, which is null when the delegate is used
-    // outside of a view (the "recent additions" section): it is overridden
-    // here so that the highlights have a width in both cases.
-    PlasmaExtras.Highlight {
-        anchors.fill: parent
-        hovered: root.hovered
-        width: root.view !== null ? root.view.width : root.rowWidth
     }
 
     // The description is elided when it does not fit the row: the tooltip then gives

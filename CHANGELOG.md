@@ -8,6 +8,11 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- Start menu: the applications list's rows light up and press as on
+  Windows 10 (measured): hovered white 9.8% dark / 41% light, pressed
+  20% / 41% with the icon and name shrunk a little; moving off a pressed
+  row lets it go. They replace Plasma's list highlight.
+
 - Icons: battery saver (Plasma's power saver profile) shows Windows 10's
   battery saver, a leaf beside the battery, at every level (plugged in,
   the charging battery stays, as on Windows). The tray's Wi-Fi is raised

@@ -20,6 +20,9 @@ import org.kde.kirigami as Kirigami
 //   menu alike                     white 9.8% / 59%   (#353535 / #F4F4F4
 //                                  on the menu)
 //   pressed, the same              white 20% / 41%    (#4C4C4C / #EFEFEF)
+//   hovered applications list row  white 9.8% / 41%   (#353535 / #EFEFEF),
+//   pressed                        white 20% / 41%    (#4C4C4C / #EFEFEF),
+//                                  its icon and name shrunk to 98%
 // Text is white or black.
 // Kirigami.Theme resolves nothing in an invisible item (it reads black):
 // the style is a visible item with no size.
@@ -36,6 +39,7 @@ Item {
     readonly property color tile: dark ? Qt.rgba(1, 1, 1, 0.098) : Qt.rgba(1, 1, 1, 0.41)
     readonly property color hover: dark ? Qt.rgba(1, 1, 1, 0.098) : Qt.rgba(1, 1, 1, 0.59)
     readonly property color pressed: dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.41)
+    readonly property color listHover: dark ? Qt.rgba(1, 1, 1, 0.098) : Qt.rgba(1, 1, 1, 0.41)
     readonly property color tileBorder: dark ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(1, 1, 1, 0.70)
     // The expanded rail's shadow on the list (about 22% black at its edge).
     readonly property color shadow: Qt.rgba(0, 0, 0, 0.22)
