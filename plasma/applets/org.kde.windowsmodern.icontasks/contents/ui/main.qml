@@ -695,29 +695,7 @@ PlasmoidItem {
             mpris2Source,
             backend,
         });
-        const menu = contextMenuComponent.createObject(rootTask, initialArgs);
-        openJumpList = menu;
-        return menu;
-    }
-
-    // Windows Modern: Windows 10 closes a jump list on any click outside it.
-    // Plasma closes it only when another window takes focus, and the panel
-    // never does: while one is open, presses anywhere on our panel close
-    // it, and go on to whatever is under them (so right-clicking another
-    // button opens that button's).
-    property QtObject openJumpList: null
-    readonly property var panelWindow: Window.window
-    MouseArea {
-        parent: tasks.panelWindow ? tasks.panelWindow.contentItem : tasks
-        anchors.fill: parent
-        z: 1000000
-        enabled: !!tasks.openJumpList && tasks.openJumpList.visible
-        visible: enabled
-        acceptedButtons: Qt.AllButtons
-        onPressed: mouse => {
-            tasks.openJumpList.close();
-            mouse.accepted = false;
-        }
+        return contextMenuComponent.createObject(rootTask, initialArgs);
     }
 
     function shouldBeMirrored(reverseMode, layoutDirection, vertical): bool {

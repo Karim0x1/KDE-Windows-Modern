@@ -363,27 +363,6 @@ ContainmentItem {
             }
         }
 
-        // Windows 10 closes the tray's flyouts on any click outside them.
-        // Plasma closes them only when another window takes focus, and the
-        // panel never does: while one is open, presses on the panel
-        // outside the tray close it, and go on to whatever is under them.
-        // Presses on the tray are its own (the chevron toggles, an icon
-        // switches pages).
-        MouseArea {
-            parent: root.Window.window ? root.Window.window.contentItem : root
-            anchors.fill: parent
-            z: 1000000
-            enabled: overflowWindow.visible || dialog.visible
-            visible: enabled
-            acceptedButtons: Qt.AllButtons
-            onPressed: mouse => {
-                if (!root.contains(mapToItem(root, mouse.x, mouse.y))) {
-                    systemTrayState.expanded = false;
-                }
-                mouse.accepted = false;
-            }
-        }
-
         // The chevron's flyout: Windows 10's grid of hidden icons.
         OverflowWindow {
             id: overflowWindow

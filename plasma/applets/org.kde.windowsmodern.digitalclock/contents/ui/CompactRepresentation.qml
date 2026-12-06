@@ -160,27 +160,6 @@ MouseArea {
         }
     }
 
-    // Windows 10 closes the flyout on any click outside it. Plasma closes
-    // it only when another window takes focus, and the panel never does:
-    // while the flyout is open, presses anywhere on our panel (other than
-    // on the clock, which toggles it) close it, and go on to whatever is
-    // under them.
-    readonly property var panelWindow: Window.window
-    MouseArea {
-        parent: main.panelWindow ? main.panelWindow.contentItem : main
-        anchors.fill: parent
-        z: 1000000
-        enabled: main.plasmoidItem.expanded
-        visible: enabled
-        acceptedButtons: Qt.AllButtons
-        onPressed: mouse => {
-            if (!main.contains(mapToItem(main, mouse.x, mouse.y))) {
-                main.plasmoidItem.expanded = false;
-            }
-            mouse.accepted = false;
-        }
-    }
-
     PlasmaClock.Clock {
         id: clock
         timeZone: Plasmoid.configuration.lastSelectedTimezone

@@ -8,6 +8,12 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- The clock flyout, the tray's popups and the taskbar's right-click
+  menu close as Plasma's popups do, when another window or popup takes
+  focus, so clicking another applet while one is open opens it (it used
+  to only close the first). A click on an empty part of the taskbar no
+  longer closes them.
+
 - The taskbar's right-click menu has larger icons and text than Windows
   10's (20 px icons, 14 px text, from 16 and 12), easier to read.
 
@@ -122,8 +128,7 @@ the `Version` field shared by every component's metadata.
   or decade calendar (today filled blue and semibold, the selected day ringed), and
   a "Date and time settings" link at the bottom left; paging slides the
   grid up or down under the day names, as on Windows 10. It has Windows
-  10's thin translucent border, closes on any click on the taskbar, and
-  always opens on this month. Its text and the clock's are sharp and
+  10's thin translucent border, and always opens on this month. Its text and the clock's are sharp and
   greyscale: `./install.sh fonts` now makes Plasma's shell text greyscale
   even when apps use sub-pixel smoothing, as Windows 10 does. The
   agenda, event dots, week numbers and the settings the clock no longer follows are
@@ -140,9 +145,8 @@ the `Version` field shared by every component's metadata.
   panel against the taskbar with the app's places, recent files and
   actions under grey headings, then the app, pin / unpin and close.
   Plasma's entries (media controls, More, virtual desktops, activities)
-  stay, above them; submenus open beside it in the same style. It closes
-  on any click on the taskbar, and an app's actions without an icon
-  show the app's.
+  stay, above them; submenus open beside it in the same style. An app's
+  actions without an icon show the app's.
 
 ### Added
 

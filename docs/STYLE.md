@@ -368,11 +368,12 @@ touching the taskbar and the screen (`removeBorderStrategy`). The shell
 also puts a 1 px line between a panel and its popups (an `SvgItem`, and
 that row added to the popup, `extraHeight`): hidden too, and taken off
 our size, so the window is exactly 361 × 496 px, border included.
-Windows 10 closes the flyout on any click outside it; Plasma only when
-another window takes focus, which the panel never does. While the flyout
-is open, the clock puts a mouse area over its whole panel window that
-closes it on a press anywhere but the clock and passes the press on
-(`mouse.accepted = false`), so the click still does what it does.
+The flyout closes as Plasma's popups do, when another window takes
+focus (an app, another applet's popup): unlike Windows 10, a click on an
+empty part of the taskbar leaves it open. A pass-through mouse area over
+the panel that closed it there stopped another applet's popup from
+opening (it opened while ours was still closing, and lost focus), and
+working around that took more code than the difference is worth.
 Positions are the flyout's own, measured (text by its baseline and its
 first pixel of ink):
 
@@ -451,10 +452,9 @@ Tray icons stay separate, Windows 10 style: each opens its own page
   changes neither the button nor the glyph. Tooltip "Show hidden icons".
   Left of the icons (the "Direction" setting, `reverseIconOrder`,
   mirrors the whole tray).
-- **Closing:** a press on the panel outside the tray closes the grid or
-  a page, as on Windows 10 (Plasma only closes popups when another
-  window takes the focus, and the panel never does); presses on the
-  tray go to it. Same as the clock and the jump list.
+- **Closing:** as Plasma's popups, when another window takes focus; a
+  click on an empty part of the taskbar leaves them open (see the clock
+  flyout).
 - **Tooltips:** on by default, as on Windows; "Show when hovering icons"
   in the tray's settings turns them off (`showTooltips`).
 - **Hidden icons** (`HiddenItemsView.qml` in `OverflowWindow.qml`, its
@@ -586,9 +586,8 @@ upstream with small Windows 10 changes:
   starts at x 42, icon or not. An app action without an icon of its own
   (a `.desktop` action) shows the app's, as Windows does for a task that
   has none (`Backend::jumpListActions`). Separators are dropped. Like the
-  clock flyout, it closes on any press on the panel (a pass-through
-  `MouseArea` over the panel window in `main.qml`), not only when
-  another window takes focus. Being QML, it also works under uinput
+  clock flyout, it closes when another window takes focus (see there).
+  Being QML, it also works under uinput
   input, unlike the native menu it replaces.
 
 No font is forced — the global `Kirigami.Theme.defaultFont` is used
