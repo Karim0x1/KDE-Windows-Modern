@@ -194,6 +194,10 @@ the `Version` field shared by every component's metadata.
 
 ### Fixed
 
+- Show desktop: hovering and clicking work again in a panel thicker
+  than 42 px (the applet was 1 px wide, and the panel handed the events
+  in its end margin to a pixel beside it).
+
 - Taskbar: right-clicking another button while a jump list is open opens
   that button's list instead of closing it at once (seen on a virtual
   desktop other than the apps').

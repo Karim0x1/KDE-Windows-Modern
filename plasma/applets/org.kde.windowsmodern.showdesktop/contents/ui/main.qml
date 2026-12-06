@@ -40,10 +40,13 @@ PlasmoidItem {
     readonly property int size: Math.max(1, Plasmoid.configuration.size)
 
     // The panel leaves a margin after its last applet. The button is the
-    // screen's last `size` pixels, as on Windows 10, so the applet only
-    // takes what that margin does not cover, and draws into the margin.
+    // screen's last `size` pixels, as on Windows 10: it is drawn into that
+    // margin. The applet still takes its full `size`: the panel hands the
+    // margin's pointer events to a pixel a few pixels inside it (its own
+    // padding, which can exceed the margin: 12 against 10 in a 46 px
+    // panel), and a narrower applet misses them all.
     property real edgeGap: 0
-    readonly property int length: Math.max(1, size - Math.round(edgeGap))
+    readonly property int length: size
 
     // Distance from the applet's end to the panel window's end (the
     // screen's edge), measured whenever something may have moved it.
@@ -101,7 +104,7 @@ PlasmoidItem {
 
     // The click area: the applet and the panel's margin after it. Plasma
     // delivers no pointer events past an applet's bounds; the panel moves
-    // events from its margin onto the nearest applet instead, so the
+    // events from its margin onto the applet instead (see `length`), so the
     // screen's last pixel reaches this applet (Fitts' law), as on Windows 10.
     MouseArea {
         id: mouseArea
