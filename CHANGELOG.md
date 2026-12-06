@@ -11,8 +11,10 @@ the `Version` field shared by every component's metadata.
 - Windows 10 port: the icon theme carries Windows 10's shell glyphs
   (Segoe MDL2 Assets) under KDE's names: the tray's volume, microphone,
   network, Wi-Fi (bars over the faint full fan, as Windows 10),
-  Bluetooth, battery, notification, brightness, Night Light, clipboard
-  and removable-device icons, media controls, arrows, refresh and pin,
+  Bluetooth, battery, brightness, Night Light, clipboard, removable-
+  device, update (its dot coloured by urgency, as Plasma's), VPN,
+  display-configuration, Vaults and KDE Connect icons (notifications
+  keep the bell), media controls, arrows, refresh and pin,
   the common toolbar actions (edit, file, view, navigation, text,
   configure, help…) and the devices Plasma's panels show (speakers,
   headphones, microphone, webcam, phone, printer, keyboard, mouse,

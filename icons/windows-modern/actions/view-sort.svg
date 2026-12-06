@@ -4,6 +4,9 @@
   <defs>
     <style type="text/css" id="current-color-scheme">
       .ColorScheme-Text { color:#232629; }
+      .ColorScheme-Accent { color:#3daee9; }
+      .ColorScheme-NeutralText { color:#f67400; }
+      .ColorScheme-NegativeText { color:#da4453; }
     </style>
   </defs>
   <path class="ColorScheme-Text" style="fill:currentColor" d="M1069 499 979 589 641 252 640 2048H512L513 249L173 589L83 499L576 6ZM1876 1459 1967 1549 1474 2042 980 1549 1071 1459 1409 1797 1408 0H1536L1537 1798Z"/>

@@ -4,6 +4,9 @@
   <defs>
     <style type="text/css" id="current-color-scheme">
       .ColorScheme-Text { color:#232629; }
+      .ColorScheme-Accent { color:#3daee9; }
+      .ColorScheme-NeutralText { color:#f67400; }
+      .ColorScheme-NegativeText { color:#da4453; }
     </style>
   </defs>
   <path class="ColorScheme-Text" style="fill:currentColor" d="M896 640h128v1408h-128v-1408zM372 244q-58 58 -103.5 126.5t-76.5 143.5t-47.5 155.5t-16.5 162.5t16.5 162.5t47.5 155.5t76.5 143.5t103.5 126.5l-91 91q-136 -137 -208.5 -311.5t-72.5 -367.5t72.5 -367.5t208.5 -311.5zM1639 153q136 137 208.5 311.5t72.5 367.5 t-72.5 367.5t-208.5 311.5l-91 -91q58 -58 103.5 -126.5t76.5 -143.5t47.5 -155.5t16.5 -162.5t-16.5 -162.5t-47.5 -155.5t-76.5 -143.5t-103.5 -126.5zM1367 425q81 81 125 186.5t44 220.5t-44 220.5t-125 186.5l-90 -90q63 -63 96.5 -145.5t33.5 -171.5t-33.5 -171.5 t-96.5 -145.5zM643 515q-63 63 -97 145.5t-34 171.5t34 171.5t97 145.5l-90 90q-81 -81 -125 -186.5t-44 -220.5t44 -220.5t125 -186.5z"/>

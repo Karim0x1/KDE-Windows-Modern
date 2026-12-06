@@ -48,6 +48,13 @@ def faint(code):
     return [(code, FAINT)]
 
 
+def update(scheme):
+    """Windows 10's update glyph (RestartUpdate) with its status dot
+    (UpdateStatusDot) in one of the colour scheme's colours, as Plasma's
+    update icons colour theirs by urgency."""
+    return [("F83E", 1), ("F83F", 1, scheme)]
+
+
 # (folder, names, glyph, the glyph's name in Segoe MDL2 Assets)
 ICONS = [
     # Start's rail and power menu.
@@ -246,10 +253,29 @@ ICONS = [
        (f"E8{0x5A + n // 10:02X}" if n < 90 else "E83E"), "Battery / BatteryCharging")
       for n in range(0, 101, 10) for c in ("", "-charging")],
 
-    # Notifications (Windows 10's Action Center).
-    ("status", ["notification-inactive"], "E91C", "ActionCenter"),
-    ("status", ["notification-active"], "E7E7", "ActionCenterNotification"),
-    ("status", ["notification-disabled"], "EE79", "ActionCenterQuiet"),
+    # Notifications keep the theme's bell (the user's choice over Windows
+    # 10's Action Center glyphs).
+
+    # The rest of the tray.
+    # Updates: the dot's colour says how urgent, as Plasma's (Accent,
+    # NeutralText, NegativeText); none pending is the arrow alone.
+    ("status", ["software-update-available", "update-low", "updates-notifier"],
+     update("ColorScheme-Accent"), "RestartUpdate + UpdateStatusDot (accent)"),
+    ("status", ["update-medium"], update("ColorScheme-NeutralText"), "RestartUpdate + UpdateStatusDot (neutral)"),
+    ("status", ["software-update-urgent", "update-high"],
+     update("ColorScheme-NegativeText"), "RestartUpdate + UpdateStatusDot (negative)"),
+    ("status", ["update-none", "updates-notifier-inactive"], "F83E", "RestartUpdate"),
+    ("status", ["network-vpn", "nm-vpn-active-lock", "nm-vpn-lock"], "E705", "VPN"),
+    ("status", ["network-wired-no-route"], "EB56", "EthernetWarning"),
+    ("status", ["network-wired-disconnected", "network-wired-unavailable"], "EB55", "EthernetError"),
+    ("status", ["preferences-desktop-display-randr"], "EBC6", "Project"),
+    ("status", ["printer-printing-symbolic"], "E749", "Print"),
+    ("status", ["plasmavault-symbolic"], "E72E", "Lock"),
+    ("status", ["kdeconnect-tray"], "E8EA", "CellPhone"),
+    ("status", ["input-keyboard-virtual-on"], "E765", "KeyboardClassic"),
+    ("status", ["input-keyboard-virtual-off"], faint("E765"), "KeyboardClassic at 35%"),
+    ("status", ["bluetooth", "bluetooth-online", "bluetooth-paired", "bluetooth-radio"], "EC41", "MobBluetooth"),
+    ("status", ["bluetooth-offline", "bluetooth-inactive"], faint("EC41"), "MobBluetooth at 35%"),
 
     # Display and devices.
     ("status", ["brightness-high", "brightness-low", "display-brightness-high-symbolic",
@@ -306,6 +332,9 @@ TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" vie
   <defs>
     <style type="text/css" id="current-color-scheme">
       .ColorScheme-Text {{ color:#232629; }}
+      .ColorScheme-Accent {{ color:#3daee9; }}
+      .ColorScheme-NeutralText {{ color:#f67400; }}
+      .ColorScheme-NegativeText {{ color:#da4453; }}
     </style>
   </defs>
 {paths}
@@ -332,13 +361,14 @@ def convert(src: Path, glyph, label: str):
         return TEMPLATE.format(viewbox=box, source=f"{label}, drawn after U+{glyph}", paths=body), None
     layers = glyph if isinstance(glyph, list) else [(glyph, 1)]
     viewbox, body = None, []
-    for code, opacity in layers:
+    for code, opacity, *scheme in layers:
         found = read(src, code)
         if found is None:
             return None, code
         viewbox = viewbox or found[0]
         style = "fill:currentColor" + ("" if opacity == 1 else f";fill-opacity:{opacity}")
-        body += [f'  <path class="ColorScheme-Text" style="{style}" d="{d}"/>' for d in found[1]]
+        cls = scheme[0] if scheme else "ColorScheme-Text"
+        body += [f'  <path class="{cls}" style="{style}" d="{d}"/>' for d in found[1]]
     # The glyph's em (0 to the box's height, 2048) is 16 of the
     # icon's 22 px: 128 units a pixel, as Windows draws it at 16 px,
     # so its edges land on whole pixels. A square box from the em's
@@ -347,7 +377,7 @@ def convert(src: Path, glyph, label: str):
     h = float(viewbox.split()[3])
     pad = h * 3 / 16
     box = " ".join(f"{v:g}" for v in (-pad, -pad, h + 2 * pad, h + 2 * pad))
-    codes = " + ".join(c if c.endswith(".svg") else f"U+{c}" for c, _ in layers)
+    codes = " + ".join(c if c.endswith(".svg") else f"U+{c}" for c, *_ in layers)
     return TEMPLATE.format(viewbox=box, source=f"{codes} {label}", paths="\n".join(body)), None
 
 
