@@ -285,6 +285,10 @@ ICONS = [
     ("status", ["software-update-urgent", "update-high"],
      update("ColorScheme-NegativeText"), "RestartUpdate + UpdateStatusDot (negative)"),
     ("status", ["update-none", "updates-notifier-inactive"], "E777", "UpdateRestore"),
+    # Discover's notifier once updates are installed and need a restart:
+    # Windows 10's restart-required icon, the dot orange.
+    ("status", ["system-reboot-update"], update("ColorScheme-NeutralText"), "RestartUpdate + UpdateStatusDot (neutral)"),
+    ("status", ["update-busy"], "E895", "Sync"),
     ("status", ["network-vpn", "nm-vpn-active-lock", "nm-vpn-lock"], "E705", "VPN"),
     ("status", ["network-wired-no-route"], "EB56", "EthernetWarning"),
     ("status", ["network-wired-disconnected", "network-wired-unavailable"], "EB55", "EthernetError"),
