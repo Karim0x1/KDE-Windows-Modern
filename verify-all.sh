@@ -103,11 +103,9 @@ else
 fi
 
 # The Start menu's glyphs are icons of the icon pack (Windows 10's own,
-# scripts/theme/mdl2-icons.py). user-symbolic waits for Segoe MDL2's
-# Contact glyph (U+E77B); until then Breeze's is inherited.
+# scripts/theme/mdl2-icons.py).
 missing=""
 for name in $(grep -rhoE '"[a-z-]+-symbolic"' plasma/applets/org.kde.windowsmodern.startmenu/contents/ui | tr -d '"' | sort -u); do
-    [ "$name" = user-symbolic ] && continue
     [ -f "icons/windows-modern/actions/$name.svg" ] || missing="$missing $name"
 done
 if [ -z "$missing" ]; then

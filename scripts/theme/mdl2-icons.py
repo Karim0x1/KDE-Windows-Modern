@@ -22,7 +22,10 @@ Like Windows 10, a level shown by part of a glyph (Wi-Fi strength) is
 drawn over the whole glyph at 35% (Windows' "background" glyph), and an
 off state (Bluetooth, Night Light) is the whole glyph at 35%.
 
-Usage: scripts/theme/mdl2-icons.py DIR    (e.g. ~/Pictures/icons)
+Usage: scripts/theme/mdl2-icons.py DIR [DIR...]
+  Each DIR holds glyph SVGs (e.g. ~/Pictures/icons, the user's exports, then
+  the whole font from scripts/theme/mdl2-extract.py); the first DIR with a
+  glyph wins.
 """
 import re
 import sys
@@ -75,10 +78,75 @@ ICONS = [
     ("status", ["media-playback-stopped"], "E15B", "Stop"),
 
     # Other actions.
-    ("actions", ["view-refresh"], "E117", "Refresh"),
+    ("actions", ["view-refresh"], "E72C", "Refresh"),
     ("actions", ["help-contextual"], "E11B", "Help"),
     ("actions", ["window-pin", "pin"], "E141", "Pin"),
     ("actions", ["window-unpin"], "E196", "Unpin"),
+
+    # Toolbar actions: edit, file, view, navigation, windows, text.
+    ("actions", ["edit-copy"], "E8C8", "Copy"),
+    ("actions", ["edit-cut"], "E8C6", "Cut"),
+    ("actions", ["edit-paste"], "E77F", "Paste"),
+    ("actions", ["edit-undo"], "E7A7", "Undo"),
+    ("actions", ["edit-redo"], "E7A6", "Redo"),
+    ("actions", ["edit-delete"], "E74D", "Delete"),
+    ("actions", ["edit-clear"], "E894", "Clear"),
+    ("actions", ["edit-rename"], "E8AC", "Rename"),
+    ("actions", ["edit-select-all"], "E8B3", "SelectAll"),
+    ("actions", ["edit-find", "system-search", "search"], "E721", "Search"),
+    ("actions", ["document-edit"], "E70F", "Edit"),
+    ("actions", ["document-save"], "E74E", "Save"),
+    ("actions", ["document-save-as"], "E792", "SaveAs"),
+    ("actions", ["document-open"], "E8E5", "OpenFile"),
+    ("actions", ["document-print"], "E749", "Print"),
+    ("actions", ["document-share"], "E72D", "Share"),
+    ("actions", ["folder-new"], "E8F4", "NewFolder"),
+    ("actions", ["window-new"], "E8A7", "OpenInNewWindow"),
+    ("actions", ["list-add"], "E710", "Add"),
+    ("actions", ["list-remove"], "E738", "Remove"),
+    ("actions", ["dialog-ok", "dialog-ok-apply"], "E8FB", "Accept"),
+    ("actions", ["dialog-cancel"], "E711", "Cancel"),
+    ("actions", ["checkmark"], "E73E", "CheckMark"),
+    ("actions", ["go-previous"], "E72B", "Back"),
+    ("actions", ["go-next"], "E72A", "Forward"),
+    ("actions", ["go-home"], "E80F", "Home"),
+    ("actions", ["zoom-in"], "E8A3", "ZoomIn"),
+    ("actions", ["zoom-out"], "E71F", "ZoomOut"),
+    ("actions", ["view-fullscreen"], "E740", "FullScreen"),
+    ("actions", ["view-restore"], "E73F", "BackToWindow"),
+    ("actions", ["view-sort"], "E8CB", "Sort"),
+    ("actions", ["view-filter"], "E71C", "Filter"),
+    ("actions", ["view-list-icons"], "F0E2", "GridView"),
+    ("actions", ["view-list-details"], "EA37", "List"),
+    ("actions", ["view-history"], "E81C", "History"),
+    ("actions", ["overflow-menu"], "E712", "More"),
+    ("actions", ["configure"], "E115", "Settings"),
+    ("actions", ["help-contents"], "E897", "Help"),
+    ("actions", ["object-locked"], "E72E", "Lock"),
+    ("actions", ["object-unlocked"], "E785", "Unlock"),
+    ("actions", ["insert-link"], "E71B", "Link"),
+    ("actions", ["mail-attachment"], "E723", "Attach"),
+    ("actions", ["mail-send"], "E724", "Send"),
+    ("actions", ["bookmarks"], "E8A4", "Bookmarks"),
+    ("actions", ["starred"], "E735", "FavoriteStarFill"),
+    ("actions", ["non-starred"], "E734", "FavoriteStar"),
+    ("actions", ["tag"], "E8EC", "Tag"),
+    ("actions", ["flag"], "E7C1", "Flag"),
+    ("actions", ["format-text-bold"], "E8DD", "Bold"),
+    ("actions", ["format-text-italic"], "E8DB", "Italic"),
+    ("actions", ["format-text-underline"], "E8DC", "Underline"),
+    ("actions", ["format-justify-left"], "E8E4", "AlignLeft"),
+    ("actions", ["format-justify-center"], "E8E3", "AlignCenter"),
+    ("actions", ["format-justify-right"], "E8E2", "AlignRight"),
+    ("actions", ["format-list-unordered"], "E8FD", "BulletedList"),
+    ("actions", ["transform-crop"], "E7A8", "Crop"),
+    ("actions", ["object-rotate-right"], "E7AD", "Rotate"),
+    ("actions", ["media-playlist-shuffle"], "E8B1", "Shuffle"),
+    ("actions", ["media-playlist-repeat"], "E8EE", "RepeatAll"),
+    ("actions", ["media-playlist-repeat-song"], "E8ED", "RepeatOne"),
+    ("actions", ["media-seek-backward"], "EB9E", "Rewind"),
+    ("actions", ["media-seek-forward"], "EB9D", "FastForward"),
+    ("actions", ["media-record"], "E7C8", "Record"),
 
     # Volume.
     ("status", ["audio-volume-muted", "audio-volume-muted-panel"], "audio-volume-muted.svg", "Mute (the user's drawing)"),
@@ -220,9 +288,10 @@ TEMPLATE = """<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" vie
 """
 
 
-def read(src: Path, glyph: str):
-    file = src / (glyph if glyph.endswith(".svg") else f"uni{glyph}_SegoeMDL2Assets.svg")
-    if not file.is_file():
+def read(srcs, glyph: str):
+    name = glyph if glyph.endswith(".svg") else f"uni{glyph}_SegoeMDL2Assets.svg"
+    file = next((src / name for src in srcs if (src / name).is_file()), None)
+    if file is None:
         return None
     text = file.read_text()
     viewbox = re.search(r'viewBox="([^"]+)"', text)
@@ -257,8 +326,14 @@ def convert(src: Path, glyph, label: str):
     return TEMPLATE.format(viewbox=box, source=f"{codes} {label}", paths="\n".join(body)), None
 
 
-def main(folder: str) -> None:
-    src = Path(folder).expanduser()
+# The folders holding monochrome icons. A name is written over its copies
+# there (an older drawing left in devices/ would win over status/); a
+# colour icon of the same name (apps/, places/, mimetypes/…) stays.
+MONOCHROME = ("actions", "status", "devices")
+
+
+def main(*folders: str) -> None:
+    src = [Path(folder).expanduser() for folder in folders]
     written, missing = 0, set()
     for sub, names, glyph, label in ICONS:
         svg, absent = convert(src, glyph, label)
@@ -267,19 +342,17 @@ def main(folder: str) -> None:
             continue
         for name in names:
             for variant in [name] if name.endswith("-symbolic") else [name, name + "-symbolic"]:
-                # Every folder of the theme holding the name (an older
-                # drawing left in devices/ would win over status/), else
-                # the entry's own folder.
-                targets = sorted(THEME.glob(f"*/{variant}.svg")) or [THEME / sub / f"{variant}.svg"]
+                targets = [THEME / d / f"{variant}.svg" for d in MONOCHROME
+                           if (THEME / d / f"{variant}.svg").is_file()] or [THEME / sub / f"{variant}.svg"]
                 for target in targets:
                     target.write_text(svg)
                     written += 1
     print(f"{written} icons written to {THEME}")
     for m in sorted(missing):
-        print(f"  not in {src}: {m}")
+        print(f"  in none of the folders: {m}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) < 2:
         sys.exit(__doc__)
-    main(sys.argv[1])
+    main(*sys.argv[1:])

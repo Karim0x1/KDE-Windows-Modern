@@ -13,10 +13,12 @@ the `Version` field shared by every component's metadata.
   network, Wi-Fi (bars over the faint full fan, as Windows 10),
   Bluetooth, battery, notification, brightness, Night Light, clipboard
   and removable-device icons, media controls, arrows, refresh and pin,
-  padded to KDE's icon margin so they match the size of other icons
-  and on whole pixels (the battery drawn on the pixel grid in Windows
-  10's style). Made by `scripts/theme/mdl2-icons.py DIR` from SVGs
-  exported from a Windows copy.
+  and the common toolbar actions (edit, file, view, navigation, text,
+  configure, help…), padded to KDE's icon margin so they match the
+  size of other icons and on whole pixels (the battery drawn on the
+  pixel grid in Windows 10's style). Made by
+  `scripts/theme/mdl2-icons.py DIR…` from SVGs exported from a Windows
+  copy, or extracted from its font file by `scripts/theme/mdl2-extract.py`.
 - Plasma's own text (clock, calendar, jump lists, Start) follows System
   Settings > Text & Fonts like every app: `./install.sh fonts` no longer
   forces it to greyscale (and removes the rule an earlier install wrote),

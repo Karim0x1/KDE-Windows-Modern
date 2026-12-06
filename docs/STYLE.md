@@ -291,9 +291,8 @@ of its mechanisms come from Kickoff.
   table). A font glyph fills its
   em; the generator pads it to KDE's margin (16 px of a 22 px icon, as
   Breeze), so they match other icons, and the menu draws them as 22 px
-  icons to get Windows' 16 px glyph. `user-symbolic` is
-  Breeze's until the Contact glyph (U+E77B) is exported. Another icon
-  theme gives its own glyphs. `verify-all.sh` checks that each name the
+  icons to get Windows' 16 px glyph. Another icon theme gives its own
+  glyphs. `verify-all.sh` checks that each name the
   menu uses is in the theme.
 - **Tiles** (`FavoriteList.qml`): the favourites on a grid of 52, 104 or
   208 px cells (the Favorite tiles setting): Windows 10's small (48 × 48),
