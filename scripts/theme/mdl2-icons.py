@@ -148,6 +148,31 @@ ICONS = [
     ("actions", ["media-seek-forward"], "EB9D", "FastForward"),
     ("actions", ["media-record"], "E7C8", "Record"),
 
+    # Devices, as Plasma's panels show them (the volume popup's outputs,
+    # connected phones…): only the "-symbolic" names, so the colour device
+    # icons apps show large (System Settings, Dolphin) stay.
+    ("devices", ["audio-speakers-symbolic"], "E7F5", "Speakers"),
+    ("devices", ["audio-headphones-symbolic"], "E7F6", "Headphone"),
+    ("devices", ["audio-headset-symbolic"], "E95B", "Headset"),
+    ("devices", ["audio-input-microphone-symbolic"], "E720", "Microphone"),
+    ("devices", ["camera-web-symbolic"], "E960", "Webcam2"),
+    ("devices", ["camera-photo-symbolic"], "E722", "Camera"),
+    ("devices", ["video-display-symbolic", "monitor-symbolic"], "E7F4", "TVMonitor"),
+    ("devices", ["computer-symbolic"], "EC4E", "ThisPC"),
+    ("devices", ["computer-laptop-symbolic"], "E7F8", "DeviceLaptopNoPic"),
+    ("devices", ["phone-symbolic", "smartphone-symbolic"], "E8EA", "CellPhone"),
+    ("devices", ["tablet-symbolic"], "E70A", "Tablet"),
+    ("devices", ["printer-symbolic"], "E749", "Print"),
+    ("devices", ["scanner-symbolic"], "E8FE", "Scan"),
+    ("devices", ["input-keyboard-symbolic"], "E765", "KeyboardClassic"),
+    ("devices", ["input-mouse-symbolic"], "E962", "Mouse"),
+    ("devices", ["input-touchpad-symbolic"], "EFA5", "Touchpad"),
+    ("devices", ["input-gaming-symbolic"], "E7FC", "Game"),
+    ("devices", ["drive-harddisk-symbolic"], "EDA2", "HardDrive"),
+    ("devices", ["drive-optical-symbolic", "media-optical-symbolic"], "E958", "StorageOptical"),
+    ("devices", ["media-flash-sd-mmc-symbolic"], "E7F1", "SDCard"),
+    ("devices", ["video-projector-symbolic"], "E95D", "Projector"),
+
     # Volume.
     ("status", ["audio-volume-muted", "audio-volume-muted-panel"], "audio-volume-muted.svg", "Mute (the user's drawing)"),
     ("status", ["audio-volume-low-zero-panel", "audio-volume-off"], "E992", "Volume0"),
