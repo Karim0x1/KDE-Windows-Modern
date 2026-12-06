@@ -14,7 +14,7 @@ the `Version` field shared by every component's metadata.
   Bluetooth, battery, brightness, Night Light, clipboard, removable-
   device, update (its dot coloured by urgency, as Plasma's), VPN,
   display-configuration, Vaults and KDE Connect icons (notifications
-  keep the bell), media controls, arrows, refresh and pin,
+  keep the bell), the monochrome message-type and emblem icons, media controls, arrows, refresh and pin,
   the common toolbar actions (edit, file, view, navigation, text,
   configure, help…) and the devices Plasma's panels show (speakers,
   headphones, microphone, webcam, phone, printer, keyboard, mouse,

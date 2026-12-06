@@ -65,7 +65,8 @@ ICONS = [
     ("actions", ["system-shutdown-symbolic"], "E7E8", "PowerButton"),
     ("actions", ["system-shutdown-update"], "F83D", "PowerButtonUpdate"),
     ("actions", ["system-suspend-symbolic"], "E708", "QuietHours (Start's Sleep)"),
-    ("actions", ["system-reboot-symbolic"], "F83E", "RestartUpdate"),
+    # UpdateRestore: RestartUpdate (F83E) has a gap cut for the update dot.
+    ("actions", ["system-reboot-symbolic"], "E777", "UpdateRestore"),
     ("actions", ["user-symbolic"], "E77B", "Contact"),
 
     # Arrows and chevrons.
@@ -180,6 +181,25 @@ ICONS = [
     ("devices", ["media-flash-sd-mmc-symbolic"], "E7F1", "SDCard"),
     ("devices", ["video-projector-symbolic"], "E95D", "Projector"),
 
+    # Message types and emblems, monochrome only ("-symbolic"): message
+    # boxes and Dolphin's file badges use the colour ones, as Windows 10.
+    ("status", ["dialog-information-symbolic"], "E946", "Info"),
+    ("status", ["dialog-warning-symbolic", "emblem-warning-symbolic"], "E7BA", "Warning"),
+    ("status", ["dialog-error-symbolic", "emblem-error-symbolic"], "E783", "Error"),
+    ("status", ["dialog-question-symbolic"], "E897", "Help"),
+    ("emblems", ["emblem-ok-symbolic", "emblem-default-symbolic"], "E73E", "CheckMark"),
+    ("emblems", ["emblem-favorite-symbolic"], "E735", "FavoriteStarFill"),
+    ("emblems", ["emblem-important-symbolic"], "E8C9", "Important"),
+    ("emblems", ["emblem-shared-symbolic"], "E72D", "Share"),
+    ("emblems", ["emblem-synchronizing-symbolic"], "E895", "Sync"),
+    ("emblems", ["emblem-locked-symbolic"], "E72E", "Lock"),
+    ("emblems", ["emblem-unlocked-symbolic"], "E785", "Unlock"),
+    ("emblems", ["emblem-symbolic-link-symbolic"], "E71B", "Link"),
+    ("emblems", ["emblem-documents-symbolic"], "E8A5", "Document"),
+    ("emblems", ["emblem-music-symbolic"], "EC4F", "MusicNote"),
+    ("emblems", ["emblem-photos-symbolic"], "E91B", "Photo"),
+    ("emblems", ["emblem-videos-symbolic"], "E714", "Video"),
+
     # Volume.
     ("status", ["audio-volume-muted", "audio-volume-muted-panel"], "audio-volume-muted.svg", "Mute (the user's drawing)"),
     ("status", ["audio-volume-low-zero-panel", "audio-volume-off"], "E992", "Volume0"),
@@ -264,7 +284,7 @@ ICONS = [
     ("status", ["update-medium"], update("ColorScheme-NeutralText"), "RestartUpdate + UpdateStatusDot (neutral)"),
     ("status", ["software-update-urgent", "update-high"],
      update("ColorScheme-NegativeText"), "RestartUpdate + UpdateStatusDot (negative)"),
-    ("status", ["update-none", "updates-notifier-inactive"], "F83E", "RestartUpdate"),
+    ("status", ["update-none", "updates-notifier-inactive"], "E777", "UpdateRestore"),
     ("status", ["network-vpn", "nm-vpn-active-lock", "nm-vpn-lock"], "E705", "VPN"),
     ("status", ["network-wired-no-route"], "EB56", "EthernetWarning"),
     ("status", ["network-wired-disconnected", "network-wired-unavailable"], "EB55", "EthernetError"),
