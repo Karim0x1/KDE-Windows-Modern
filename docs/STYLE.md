@@ -573,7 +573,11 @@ upstream with small Windows 10 changes:
   text colour), the system font at 14 px from x 50 on a baseline 21 px
   down (a little larger than Windows 10's 16 px icons and 12 px text,
   by choice: `iconSize` and `fontSize` in `JumpListWindow.qml`); headers 30 px tall, text from x 13, baseline 22. A hovered (or
-  keyboard-chosen) row is lit 1 px inside its slot (254 × 30). The
+  keyboard-chosen) row is lit 1 px inside its slot (254 × 30); a pressed
+  one is lit white 20% / 41% (list `#4C4C4C` / `#E6E6E6`, tasks
+  `#404040` / `#EFEFEF`: lighter than hovered in dark mode, darker in
+  light) and shrunk to 248 px wide around its centre, measured
+  2026-12-06. The
   tasks section ends as on Windows 10 with the app (starts it when only
   pinned, another window when running), pin / unpin and close; Plasma's
   entries go above them: media controls, More (window actions,

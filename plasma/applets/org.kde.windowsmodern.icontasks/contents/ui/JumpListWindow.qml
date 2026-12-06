@@ -23,7 +23,8 @@ import org.kde.ksvg as KSvg
 //  - the tasks (the app, pin/unpin, close): the taskbar's own colour.
 // Rows are 32 px: a 16 px icon at x 13, 12 px text from x 42 on a
 // baseline 21 px down (22 for headers); a hovered row is lit 1 px
-// inside its slot. Here icons and text are a little larger (iconSize,
+// inside its slot, a pressed one more (lighter in dark mode, darker in
+// light) and shrunk to 248 px. Here icons and text are a little larger (iconSize,
 // fontSize), as the user prefers.
 // docs/STYLE.md has the colours. Also used for submenus, which open to
 // the side and leave keyboard focus with the menu that opened them.
@@ -72,6 +73,9 @@ PlasmaCore.PopupPlasmaWindow {
     // alike.
     readonly property color listHoverColor: Qt.rgba(1, 1, 1, isDark ? 0.098 : 0.595)
     readonly property color tasksHoverColor: Qt.rgba(1, 1, 1, isDark ? 0.096 : 0.593)
+    // A pressed row, either section: lighter than hovered in dark mode,
+    // darker in light (list #4C4C4C / #E6E6E6, tasks #404040 / #EFEFEF).
+    readonly property color pressedColor: Qt.rgba(1, 1, 1, isDark ? 0.20 : 0.41)
     readonly property color textColor: isDark ? "#FFFFFF" : "#000000"
     readonly property color headerColor: isDark ? "#A5A5A5" : "#555555"
     // Not measured (Windows 10 greys out a row it cannot run).
@@ -437,10 +441,13 @@ PlasmaCore.PopupPlasmaWindow {
                     readonly property bool tasksStyle: modelData.style === "tasks"
                     readonly property bool lit: jumpList.currentIndex === index && jumpList.isSelectable(index)
                     readonly property bool enabledRow: row.enabled !== false
+                    readonly property bool pressed: rowMouse.pressed && rowMouse.containsMouse && enabledRow
 
                     y: modelData.y
                     width: jumpList.contentWidth
                     height: modelData.height
+                    // Windows 10 presses a row down: 254 px wide to 248.
+                    scale: pressed ? 0.976 : 1
 
                     Accessible.role: row.header ? Accessible.StaticText
                         : (row.checked !== undefined ? Accessible.CheckBox : Accessible.MenuItem)
@@ -450,12 +457,13 @@ PlasmaCore.PopupPlasmaWindow {
                     Accessible.onPressAction: jumpList.activate(index)
 
                     Rectangle {
-                        visible: rowItem.lit
+                        visible: rowItem.lit || rowItem.pressed
                         x: 1
                         y: 1
                         width: parent.width - 2
                         height: parent.height - 2
-                        color: rowItem.tasksStyle ? jumpList.tasksHoverColor : jumpList.listHoverColor
+                        color: rowItem.pressed ? jumpList.pressedColor
+                             : rowItem.tasksStyle ? jumpList.tasksHoverColor : jumpList.listHoverColor
                     }
 
                     // A checked row shows a check mark where the icon goes.
@@ -508,6 +516,7 @@ PlasmaCore.PopupPlasmaWindow {
                     }
 
                     MouseArea {
+                        id: rowMouse
                         anchors.fill: parent
                         enabled: !rowItem.row.header
                         hoverEnabled: true
