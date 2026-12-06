@@ -15,9 +15,11 @@ import org.kde.kirigami as Kirigami
 // the panel:
 //   tile                           #353535 / #EFEFEF  (white 9.8% / 41%)
 //   hovered tile's 2 px border     #9A9A9A / #F7F7F7  (white 55% / 70%)
-//   hovered rail button            #353535 / #EFEFEF
 //   expanded rail                  #2C2C2C / #E9E9E9  ("start-pane")
-//   its hovered row                #414141 / #F6F6F6  (white 9.8% / 59%)
+//   hovered rail button or menu row, closed rail, open rail or power
+//   menu alike                     white 9.8% / 59%   (#353535 / #F4F4F4
+//                                  on the menu)
+//   pressed, the same              white 20% / 41%    (#4C4C4C / #EFEFEF)
 // Text is white or black.
 // Kirigami.Theme resolves nothing in an invisible item (it reads black):
 // the style is a visible item with no size.
@@ -32,16 +34,14 @@ Item {
     readonly property color text: dark ? "#FFFFFF" : "#000000"
 
     readonly property color tile: dark ? Qt.rgba(1, 1, 1, 0.098) : Qt.rgba(1, 1, 1, 0.41)
-    readonly property color hover: tile
+    readonly property color hover: dark ? Qt.rgba(1, 1, 1, 0.098) : Qt.rgba(1, 1, 1, 0.59)
+    readonly property color pressed: dark ? Qt.rgba(1, 1, 1, 0.20) : Qt.rgba(1, 1, 1, 0.41)
     readonly property color tileBorder: dark ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(1, 1, 1, 0.70)
-    readonly property color paneHover: dark ? Qt.rgba(1, 1, 1, 0.098) : Qt.rgba(1, 1, 1, 0.59)
     // The expanded rail's shadow on the list (about 22% black at its edge).
     readonly property color shadow: Qt.rgba(0, 0, 0, 0.22)
     readonly property color accent: Kirigami.Theme.highlightColor
-    // Menus (power): #2B2B2B / #E4E4E4 ("start-popup") with a 1 px border,
-    // the hovered row #404040 / #F9F9F9.
+    // Menus (power): #2B2B2B / #E4E4E4 ("start-popup") with a 1 px border.
     readonly property color menuBorder: dark ? "#1C1C1C" : "#C5C5C5"
-    readonly property color menuHover: dark ? Qt.rgba(1, 1, 1, 0.098) : Qt.rgba(1, 1, 1, 0.8)
     readonly property color textDisabled: dark ? Qt.rgba(1, 1, 1, 0.4) : Qt.rgba(0, 0, 0, 0.4)
 
     // The surfaces' opaque colours, where the theme has no surface.

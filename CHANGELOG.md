@@ -8,6 +8,11 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- Start menu: the rail's buttons and the power menu's rows show they
+  are pressed, as on Windows 10 (lighter in dark mode, darker in light;
+  a pressed menu row shrinks a little). Their hover in light mode is
+  Windows 10's measured `#F4F4F4`.
+
 - The clock flyout, the tray's popups and the taskbar's right-click
   menu close as Plasma's popups do, when another window or popup takes
   focus, so clicking another applet while one is open opens it (it used

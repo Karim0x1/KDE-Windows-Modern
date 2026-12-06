@@ -31,7 +31,8 @@ import "win10"
  * button from the menu's left edge: at least 258 px with a 1 px border
  * (#1C1C1C / #C5C5C5) on "start-popup" (#2B2B2B / #E4E4E4), 4 px above and
  * below the rows, 32 px rows, the glyph centred 22 px in, 12 px text 42 px
- * in, the hovered row lit (#404040 / #F9F9F9).
+ * in, the hovered row lit (#404040 / #F4F4F4), lighter still while pressed
+ * in dark mode, darker in light (#555555 / #EFEFEF), and shrunk to 97%.
  */
 Item {
     id: root
@@ -345,6 +346,8 @@ Item {
                         width: menuColumn.width
                         height: 32
                         opacity: row.available ? 1 : 0.4
+                        // Windows 10 presses a menu row down a little.
+                        scale: rowTap.pressed ? 0.97 : 1
 
                         Accessible.role: Accessible.MenuItem
                         Accessible.name: row.modelData.text
@@ -360,8 +363,8 @@ Item {
 
                         Rectangle {
                             anchors.fill: parent
-                            visible: row.available && rowHover.hovered
-                            color: w10Colors.menuHover
+                            visible: row.available && (rowHover.hovered || rowTap.pressed)
+                            color: rowTap.pressed ? w10Colors.pressed : w10Colors.hover
                         }
                         Glyph {
                             source: row.modelData.glyph
@@ -380,6 +383,7 @@ Item {
                             id: rowHover
                         }
                         TapHandler {
+                            id: rowTap
                             onTapped: row.trigger()
                         }
                     }
@@ -388,7 +392,9 @@ Item {
         }
     }
 
-    // A rail button: the whole rail's width, 48 px tall, lit while hovered.
+    // A rail button: the whole rail's width, 48 px tall, lit while hovered
+    // and more so while pressed (Windows 10: lighter in dark mode, darker
+    // in light).
     component RailButton: Item {
         id: button
 
@@ -410,8 +416,8 @@ Item {
         Rectangle {
             anchors.fill: parent
             anchors.margins: 1
-            visible: buttonHover.hovered
-            color: root.open ? w10Colors.paneHover : w10Colors.hover
+            visible: buttonHover.hovered || buttonTap.pressed
+            color: buttonTap.pressed ? w10Colors.pressed : w10Colors.hover
         }
 
         Glyph {
@@ -482,6 +488,7 @@ Item {
             id: buttonHover
         }
         TapHandler {
+            id: buttonTap
             onTapped: button.clicked()
         }
     }

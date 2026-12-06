@@ -263,7 +263,10 @@ of its mechanisms come from Kickoff.
   open applet (hidden as the clock hides it).
 - **Rail** (`SideBar.qml`): 48 px flush with the left edge; flat 48 px
   buttons, 16 px glyphs (icon theme, see Glyphs) centred 25 px in, lit white over the menu while hovered (`#353535` /
-  `#EFEFEF`). The menu button at the top; at the bottom the launcher's
+  `#F4F4F4`: white 9.8% / 59%) and while pressed (`#4C4C4C` / `#EFEFEF`:
+  white 20% / 41%, so lighter than hovered in dark mode and darker in
+  light), measured 2026-12-06 in both modes, as are the power menu's and
+  the open rail's. The menu button at the top; at the bottom the launcher's
   shortcuts in Windows 10's order: the account (its picture in a 20 px
   circle, else a grey head; opens Users), Downloads, Home, Settings,
   Power (Suspend, Shut Down, Restart). Each shortcut but Power can be
@@ -272,12 +275,13 @@ of its mechanisms come from Kickoff.
   1 px border (`#1C1C1C` / `#C5C5C5`) on `start-popup` (`#2B2B2B` /
   `#E4E4E4`), 4 px above and below 32 px rows, glyph (moon, power,
   restart) centred 22 px in, 12 px text 42 px in, the hovered row lit
-  (`#404040` / `#F9F9F9`); an action the session does not offer is dimmed.
+  (`#404040` / `#F4F4F4`), the pressed one `#555555` / `#EFEFEF` and
+  shrunk to 97% around its centre, as Windows 10 presses it; an action the session does not offer is dimmed.
   Resting the pointer on it for 600 ms,
   or the menu button, opens it over the list: 256 px of `start-pane`
   (`#2C2C2C` / `#E9E9E9`), "START" in bold 15 px, each button named in
   15 px 50 px in (the account by the user's name), the hovered row
-  `#414141` / `#F6F6F6`, a 12 px shadow on the list (22% black at its
+  `#414141` / `#F6F6F6` (pressed `#565656` / `#F2F2F2`), a 12 px shadow on the list (22% black at its
   edge). It closes when the pointer leaves, a button is used, or the
   launcher closes. No tooltips: the open rail names the buttons.
 - **Glyphs** (`win10/Glyph.qml`): monochrome icons of the icon theme,
