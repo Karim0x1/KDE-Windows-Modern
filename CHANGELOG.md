@@ -15,7 +15,7 @@ the `Version` field shared by every component's metadata.
   longer closes them.
 
 - The taskbar's right-click menu has larger icons and text than Windows
-  10's (20 px icons, 14 px text, from 16 and 12), easier to read.
+  10's (22 px icons, 14 px text, from 16 and 12), easier to read.
 
 - System tray: "Show when relevant" means what it says in Plasma again:
   an active item shows in the tray, a passive one behind the chevron

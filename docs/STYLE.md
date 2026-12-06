@@ -565,8 +565,8 @@ upstream with small Windows 10 changes:
   | Tasks section | `#101010`, hover `#272727` | `#E4E4E4`, hover `#F4F4F4` |
   | Text / headers | `#FFFFFF` / `#A5A5A5` | `#000000` / `#555555` |
 
-  Rows 32 px: a 20 px icon at x 13 (glyphs such as close or pin in the
-  text colour), the system font at 14 px from x 48 on a baseline 21 px
+  Rows 32 px: a 22 px icon at x 13 (glyphs such as close or pin in the
+  text colour), the system font at 14 px from x 50 on a baseline 21 px
   down (a little larger than Windows 10's 16 px icons and 12 px text,
   by choice: `iconSize` and `fontSize` in `JumpListWindow.qml`); headers 30 px tall, text from x 13, baseline 22. A hovered (or
   keyboard-chosen) row is lit 1 px inside its slot (254 × 30). The

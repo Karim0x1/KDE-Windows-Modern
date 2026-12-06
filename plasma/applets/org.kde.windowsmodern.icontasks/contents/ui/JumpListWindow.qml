@@ -49,7 +49,7 @@ PlasmaCore.PopupPlasmaWindow {
     readonly property int textBaseline: 21
     readonly property int headerBaseline: 22
     // A little larger than Windows 10's 16 px icons and 12 px text.
-    readonly property int iconSize: 20
+    readonly property int iconSize: 22
     readonly property int fontSize: 14
     readonly property int textLeft: 14 + iconSize + 14
 
