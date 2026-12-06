@@ -22,7 +22,6 @@ AbstractItem {
     mainText: model.name
     subText: model.message
     textFormat: Text.AutoText
-    active: Plasmoid.configuration.showTooltips
 
     Kirigami.Icon {
         id: iconItem

@@ -23,8 +23,7 @@ PlasmaCore.ToolTipArea {
     } else {
         return Plasmoid.location;
     }
-    // Plasmoid is the child applet here: the setting is the tray's.
-    active: plasmoidItem ? !plasmoidItem.expanded && Plasmoid.containment?.configuration?.showTooltips !== false : false
+    active: plasmoidItem ? !plasmoidItem.expanded : false
     textFormat: plasmoidItem?.toolTipTextFormat ?? Text.AutoText
     mainItem: plasmoidItem?.toolTipItem ?? null
 

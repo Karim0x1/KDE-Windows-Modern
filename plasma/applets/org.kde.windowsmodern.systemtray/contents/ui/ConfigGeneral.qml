@@ -32,7 +32,6 @@ KCMUtils.ScrollViewKCM {
     property bool cfg_scaleIconsToFit
     property int cfg_iconSpacing
     property bool cfg_reverseIconOrder
-    property bool cfg_showTooltips
     property bool cfg_showAllItems
     property list<string> cfg_shownItems: []
     property list<string> cfg_hiddenItems: []
@@ -301,13 +300,6 @@ KCMUtils.ScrollViewKCM {
 
                 currentIndex: iconsPage.cfg_reverseIconOrder ? 1 : 0
                 onActivated: iconsPage.cfg_reverseIconOrder = currentValue;
-            }
-
-            QQC2.CheckBox {
-                Kirigami.FormData.label: i18nc("@label:checkbox", "Tooltips:")
-                text: i18nc("@option:check", "Show when hovering icons")
-                checked: iconsPage.cfg_showTooltips
-                onToggled: iconsPage.cfg_showTooltips = checked
             }
 
             QQC2.Label {

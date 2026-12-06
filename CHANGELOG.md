@@ -106,8 +106,7 @@ the `Version` field shared by every component's metadata.
   toggles return with the Action Center. The chevron is now left of the
   icons by default, as on Windows 10 (the "Direction" setting mirrors the
   tray, and its labels now say which side the chevron is on). Clicking the
-  taskbar closes the grid or an open page. A new setting turns the tray's
-  tooltips off.
+  taskbar closes the grid or an open page.
 
 - Windows 10 port, part 1: the taskbar, measured against Windows 10 at
   100%. Task buttons are 48 × 40 px flat tiles 1 px apart with 24 px

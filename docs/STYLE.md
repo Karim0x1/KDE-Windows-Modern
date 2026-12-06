@@ -459,8 +459,8 @@ Tray icons stay separate, Windows 10 style: each opens its own page
 - **Closing:** as Plasma's popups, when another window takes focus; a
   click on an empty part of the taskbar leaves them open (see the clock
   flyout).
-- **Tooltips:** on by default, as on Windows; "Show when hovering icons"
-  in the tray's settings turns them off (`showTooltips`).
+- **Tooltips:** on, as on Windows; Plasma's own setting turns them off
+  (System Settings > General Behavior > "Show informational tooltips").
 - **Hidden icons** (`HiddenItemsView.qml` in `OverflowWindow.qml`, its
   own popup window sized by the grid: the applet popup sizes its window
   from the content plus a frame padding that changes while Plasma places

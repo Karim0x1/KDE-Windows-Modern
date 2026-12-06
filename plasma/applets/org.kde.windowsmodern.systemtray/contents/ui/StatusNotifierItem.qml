@@ -22,7 +22,6 @@ AbstractItem {
     mainText: model?.ToolTipTitle || text
     subText: model?.ToolTipSubTitle ?? ""
     textFormat: Text.AutoText
-    active: Plasmoid.configuration.showTooltips
 
     Kirigami.Icon {
         id: iconItem

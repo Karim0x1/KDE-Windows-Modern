@@ -40,7 +40,6 @@ PlasmaCore.ToolTipArea {
     }
 
     subText: i18n("Show hidden icons")
-    active: Plasmoid.configuration.showTooltips
 
     property bool wasExpanded
 
