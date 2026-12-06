@@ -262,8 +262,7 @@ of its mechanisms come from Kickoff.
   hover tile while hovered or open, without Plasma's blue line over an
   open applet (hidden as the clock hides it).
 - **Rail** (`SideBar.qml`): 48 px flush with the left edge; flat 48 px
-  buttons, 16 px line glyphs (`code/glyphs.js`, Segoe MDL2's style)
-  centred 25 px in, lit white over the menu while hovered (`#353535` /
+  buttons, 16 px glyphs (icon theme, see Glyphs) centred 25 px in, lit white over the menu while hovered (`#353535` /
   `#EFEFEF`). The menu button at the top; at the bottom the launcher's
   shortcuts in Windows 10's order: the account (its picture in a 20 px
   circle, else a grey head; opens Users), Downloads, Home, Settings,
@@ -281,11 +280,22 @@ of its mechanisms come from Kickoff.
   `#414141` / `#F6F6F6`, a 12 px shadow on the list (22% black at its
   edge). It closes when the pointer leaves, a button is used, or the
   launcher closes. No tooltips: the open rail names the buttons.
-- **Glyphs** (`win10/Glyph.qml`): Windows 10's own (Segoe MDL2 Assets)
-  where the user installed them as SVG with `scripts/install-mdl2-glyphs.sh
-  DIR` (into `~/.local/share/windows-modern/glyphs/`, white and black); the
-  font is Microsoft's and is never shipped, like Segoe UI. Otherwise the
-  menu's drawings in `code/glyphs.js`, in the same 1 px line style.
+- **Glyphs** (`win10/Glyph.qml`): monochrome icons of the icon theme,
+  asked for by standard names (`application-menu-symbolic`,
+  `folder-download-symbolic`, `system-file-manager-symbolic`,
+  `preferences-system-symbolic`, `system-shutdown-symbolic`,
+  `system-suspend-symbolic`, `system-reboot-symbolic`, `user-symbolic`)
+  and drawn in the menu's text colour. The windows-modern icon theme
+  carries Windows 10's own (Segoe MDL2 Assets) under those names, made by
+  `scripts/theme/mdl2-icons.py DIR` from SVGs exported from a Windows copy;
+  so every app asking for those names gets them too (the same script
+  gives the tray, media, arrow and pin names Windows 10's glyphs; see its
+  table). A font glyph fills its
+  em; the generator pads it to KDE's margin (16 px of a 22 px icon, as
+  Breeze), so they match other icons, and the menu draws them as 22 px
+  icons to get Windows' 16 px glyph. Another icon theme gives its own
+  glyphs. `verify-all.sh` checks that each name the
+  menu uses is in the theme.
 - **Tiles** (`FavoriteList.qml`): the favourites on a grid of 52, 104 or
   208 px cells (the Favorite tiles setting): Windows 10's small (48 × 48),
   medium (100 × 100) and large (204 × 204) tiles, 4 px apart, six, three

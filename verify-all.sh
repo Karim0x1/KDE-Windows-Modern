@@ -102,6 +102,18 @@ else
     fail "Transparency theme files differ from their generator (${drift# }) — run: scripts/theme/transparency.py plasma/desktoptheme/Windows-modern-*"
 fi
 
+# The Start menu's glyphs are icons of the icon pack (Windows 10's own,
+# scripts/theme/mdl2-icons.py).
+missing=""
+for name in $(grep -rhoE '"[a-z-]+-symbolic"' plasma/applets/org.kde.windowsmodern.startmenu/contents/ui | tr -d '"' | sort -u); do
+    [ -f "icons/windows-modern/actions/$name.svg" ] || missing="$missing $name"
+done
+if [ -z "$missing" ]; then
+    pass "Start menu glyphs are in the icon pack"
+else
+    fail "Start menu glyphs missing from icons/windows-modern/actions:$missing — run: scripts/theme/mdl2-icons.py DIR"
+fi
+
 # ── Layout ──────────────────────────────────────────────────────────
 echo ""
 echo " Layout:"

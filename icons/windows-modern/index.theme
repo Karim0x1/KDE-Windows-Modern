@@ -23,21 +23,22 @@ DialogSizes=16,22,24,32,48,64
 Directories=status,actions,apps,devices,places,mimetypes,categories,emblems,emotes,animations
 
 # ============================================================
-# Status icons (panel/tray - 16-24px)
+# Status icons (panel/tray - 16-24px; up to 256 px, so Breeze's
+# large sizes don't win on the logout screen)
 # ============================================================
 [status]
 Context=Status
 Type=Scalable
 Size=22
 MinSize=16
-MaxSize=48
+MaxSize=256
 
 [status@2x]
 Context=Status
 Type=Scalable
 Size=44
 MinSize=32
-MaxSize=96
+MaxSize=512
 
 # ============================================================
 # Actions icons (toolbar/menu - 16-32px)
@@ -47,14 +48,14 @@ Context=Actions
 Type=Scalable
 Size=22
 MinSize=16
-MaxSize=48
+MaxSize=256
 
 [actions@2x]
 Context=Actions
 Type=Scalable
 Size=44
 MinSize=32
-MaxSize=96
+MaxSize=512
 
 # ============================================================
 # Apps icons (launcher - 32-256px)
@@ -81,14 +82,14 @@ Context=Devices
 Type=Scalable
 Size=48
 MinSize=16
-MaxSize=128
+MaxSize=256
 
 [devices@2x]
 Context=Devices
 Type=Scalable
 Size=96
 MinSize=32
-MaxSize=256
+MaxSize=512
 
 # ============================================================
 # Places icons (file manager - 16-256px)
@@ -132,14 +133,14 @@ Context=Categories
 Type=Scalable
 Size=48
 MinSize=16
-MaxSize=128
+MaxSize=256
 
 [categories@2x]
 Context=Categories
 Type=Scalable
 Size=96
 MinSize=32
-MaxSize=256
+MaxSize=512
 
 # ============================================================
 # Emblems icons (file overlays - 8-24px)
@@ -149,14 +150,14 @@ Context=Emblems
 Type=Scalable
 Size=16
 MinSize=8
-MaxSize=48
+MaxSize=256
 
 [emblems@2x]
 Context=Emblems
 Type=Scalable
 Size=32
 MinSize=16
-MaxSize=96
+MaxSize=512
 
 # ============================================================
 # Emotes icons (chat - 16-24px)
@@ -166,14 +167,14 @@ Context=Emotes
 Type=Scalable
 Size=22
 MinSize=16
-MaxSize=48
+MaxSize=256
 
 [emotes@2x]
 Context=Emotes
 Type=Scalable
 Size=44
 MinSize=32
-MaxSize=96
+MaxSize=512
 
 # ============================================================
 # Animations icons (loading spinners - 16-24px)
@@ -183,11 +184,11 @@ Context=Animations
 Type=Scalable
 Size=22
 MinSize=16
-MaxSize=48
+MaxSize=256
 
 [animations@2x]
 Context=Animations
 Type=Scalable
 Size=44
 MinSize=32
-MaxSize=96
+MaxSize=512
