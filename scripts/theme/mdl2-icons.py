@@ -62,11 +62,11 @@ ICONS = [
     ("actions", ["folder-download-symbolic", "download"], "E118", "Download"),
     ("actions", ["system-file-manager-symbolic"], "EC50", "FileExplorer"),
     ("actions", ["preferences-system-symbolic"], "E115", "Settings"),
-    ("actions", ["system-shutdown-symbolic"], "E7E8", "PowerButton"),
+    ("actions", ["system-shutdown", "system-shutdown-symbolic"], "E7E8", "PowerButton"),
     ("actions", ["system-shutdown-update"], "F83D", "PowerButtonUpdate"),
-    ("actions", ["system-suspend-symbolic"], "E708", "QuietHours (Start's Sleep)"),
+    ("actions", ["system-suspend", "system-suspend-symbolic"], "E708", "QuietHours (Start's Sleep)"),
     # UpdateRestore: RestartUpdate (F83E) has a gap cut for the update dot.
-    ("actions", ["system-reboot-symbolic"], "E777", "UpdateRestore"),
+    ("actions", ["system-reboot", "system-reboot-symbolic"], "E777", "UpdateRestore"),
     ("actions", ["user-symbolic"], "E77B", "Contact"),
 
     # Arrows and chevrons.
