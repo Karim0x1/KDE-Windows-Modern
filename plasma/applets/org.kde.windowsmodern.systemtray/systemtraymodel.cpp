@@ -62,19 +62,17 @@ Plasma::Types::ItemStatus BaseModel::calculateEffectiveStatus(bool canRender, Pl
     bool isDisabledSni = m_settings->isDisabledStatusNotifier(itemId);
     if (!forcedShown && (status == Plasma::Types::ItemStatus::HiddenStatus || isDisabledSni))
         return Plasma::Types::ItemStatus::HiddenStatus;
-    // Windows 11: an unpinned icon shows only if it is one of the defaults,
-    // or while it needs attention (or has its popup open).
-    // (Unknown is what applets report when they never set a status.)
-    const bool needsUser = status == Plasma::Types::ItemStatus::NeedsAttentionStatus
-        || status == Plasma::Types::ItemStatus::RequiresAttentionStatus
-        || status == Plasma::Types::ItemStatus::AcceptingInputStatus;
-    const bool active = status == Plasma::Types::ItemStatus::ActiveStatus
-        || status == Plasma::Types::ItemStatus::UnknownStatus;
-    const bool wantsTray = needsUser || (active && WindowsTray::shownByDefault(itemId))
-        || WindowsTray::alwaysShown(itemId); // Hidden (e.g. no battery) returned above
-    if (forcedShown || (!forcedHidden && wantsTray))
+    // Plasma's meaning: "Show when relevant" puts an item in the tray while
+    // it is active (Unknown is what applets report when they never set a
+    // status) and behind the chevron while passive; "Show only in popup"
+    // keeps it behind the chevron.
+    if (forcedShown || WindowsTray::alwaysShown(itemId)) // Hidden (e.g. no battery) returned above
         return Plasma::Types::ItemStatus::ActiveStatus;
-    if (!forcedHidden && !needsUser && WindowsTray::hiddenByDefault(itemId))
+    if (forcedHidden)
+        return Plasma::Types::ItemStatus::PassiveStatus;
+    if (status != Plasma::Types::ItemStatus::PassiveStatus)
+        return Plasma::Types::ItemStatus::ActiveStatus;
+    if (WindowsTray::hiddenByDefault(itemId))
         return Plasma::Types::ItemStatus::HiddenStatus;
     return Plasma::Types::ItemStatus::PassiveStatus;
 }

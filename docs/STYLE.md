@@ -121,11 +121,13 @@ The `contents/layout.js` creates:
      "Direction" setting mirrors the whole tray).
      The tray always ends with input language, network, volume, battery,
      in that order, as on Windows 11 (`s_windowsTail` in
-     `windowstray.h`; checked by `tests/panel/e2e.py tray-order`). Only
-     those four, notifications and the camera-in-use indicator show without
-     being pinned; every other icon waits behind the chevron until it needs
-     attention or is set to "Always shown" (`calculateEffectiveStatus` in
-     `systemtraymodel.cpp`).
+     `windowstray.h`; checked by `tests/panel/e2e.py tray-order`).
+     Network, volume and a laptop's battery are always shown. Every other
+     item follows Plasma's settings: "Show when relevant" puts it in the
+     tray while it is active and behind the chevron while passive, "Show
+     only in popup" keeps it behind the chevron (`calculateEffectiveStatus`
+     in `systemtraymodel.cpp`). Bluetooth, Brightness & Color, Weather,
+     Vaults and the video bridge are not behind the chevron while passive.
   6. **Digital clock** — `org.kde.windowsmodern.digitalclock` (with a
       fallback to `org.kde.plasma.digitalclock`). Windows 10's taskbar
       clock: the time over the date, no seconds by default,

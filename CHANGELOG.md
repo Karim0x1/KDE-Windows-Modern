@@ -8,6 +8,13 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- System tray: "Show when relevant" means what it says in Plasma again:
+  an active item shows in the tray, a passive one behind the chevron
+  ("Show only in popup" keeps it there). Before, only the defaults
+  (input language, network, volume, battery, notifications, camera) and
+  items needing attention left the chevron. Network, volume and a
+  laptop's battery are still always shown.
+
 - Plasma's own text (clock, calendar, jump lists, Start) follows System
   Settings > Text & Fonts like every app: `./install.sh fonts` no longer
   forces it to greyscale (and removes the rule an earlier install wrote),

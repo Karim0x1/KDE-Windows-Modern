@@ -58,8 +58,8 @@ inline bool alwaysShown(const QString &itemId)
         || itemId == QLatin1String("org.kde.plasma.volume");
 }
 
-// Not in the tray nor behind the chevron unless pinned, set to "Always
-// hidden" (which puts them behind the chevron) or needing attention:
+// Not behind the chevron while passive, unless pinned or set to "Show
+// only in popup" (active, they show in the tray like any other item):
 // - Bluetooth and Brightness & Color: Quick Settings below the chevron's
 //   grid already has their toggle/slider, and its ">" opens their page.
 // - Weather (a widget), Vaults and the X11 video bridge: KDE plumbing that
@@ -77,13 +77,4 @@ inline bool hiddenByDefault(const QString &itemId)
     return ids.contains(itemId);
 }
 
-// Icons that appear in the tray without being pinned. As on Windows 11,
-// every other icon (apps, Bluetooth, clipboard, brightness...) waits behind
-// the chevron until it needs attention or the user pins it ("Always shown").
-inline bool shownByDefault(const QString &itemId)
-{
-    return tail().contains(itemId)
-        || itemId == QLatin1String("org.kde.plasma.notifications")
-        || itemId == QLatin1String("org.kde.plasma.cameraindicator"); // privacy: camera in use
-}
 }
