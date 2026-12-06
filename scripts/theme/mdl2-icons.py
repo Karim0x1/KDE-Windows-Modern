@@ -39,9 +39,18 @@ FAINT = 0.35
 
 WIFI_FULL = "E701"   # Wifi: the full fan Windows draws faintly behind
 
+# Glyphs raised by whole pixels (of Windows' 16), by their bottom layer.
+# The Wi-Fi fan sits on the em's bottom edge (its ink 4-16 px): raised 2 px
+# its centre is on the tray's other glyphs' line (the speaker's, update's).
+RAISE = {WIFI_FULL: 2}
+
 
 def wifi(level):
     return [(WIFI_FULL, FAINT)] + ([(level, 1)] if level else [])
+
+
+# Windows 10's battery saver glyphs, by level (0 to 10).
+BATTERY_SAVER = [f"E8{0x63 + n:02X}" for n in range(9)] + ["EA94", "EA95"]
 
 
 def faint(code):
@@ -268,10 +277,18 @@ ICONS = [
     ("status", ["battery-caution-charging"], "E85B", "BatteryCharging1"),
     ("status", ["battery-empty-charging"], "E85A", "BatteryCharging0"),
     # With a power profile Plasma appends "-profile-<profile>" to the level.
-    *[("status", [f"battery-{n:03d}{c}-profile-{prof}" for prof in ("balanced", "performance", "powersave")],
+    *[("status", [f"battery-{n:03d}{c}-profile-{prof}" for prof in ("balanced", "performance")],
        (f"E8{0x50 + n // 10:02X}" if n < 100 else "E83F") if not c else
        (f"E8{0x5A + n // 10:02X}" if n < 90 else "E83E"), "Battery / BatteryCharging")
       for n in range(0, 101, 10) for c in ("", "-charging")],
+    # Power saver: Windows 10's battery saver (BatterySaver0-8 E863-E86B,
+    # BatterySaver9 EA94, BatterySaver10 EA95). Plugged in, Windows turns
+    # the saver off and shows the charging battery.
+    *[("status", [f"battery-{n:03d}-profile-powersave"], BATTERY_SAVER[n // 10], f"BatterySaver{n // 10}")
+      for n in range(0, 101, 10)],
+    *[("status", [f"battery-{n:03d}-charging-profile-powersave"],
+       f"E8{0x5A + n // 10:02X}" if n < 90 else "E83E", "BatteryCharging")
+      for n in range(0, 101, 10)],
 
     # Notifications keep the theme's bell (the user's choice over Windows
     # 10's Action Center glyphs).
@@ -320,17 +337,19 @@ ICONS = [
 # instead, on the 22 px grid in Windows 10's style: a 1 px outline
 # 18 x 9 px with a terminal, the level a solid bar 1 px inside it; while
 # charging, Windows' plug (prongs, socket, stem) on the left of a
-# shorter body. Its code points stand for these drawings and their level.
-BATTERY_LEVELS = {**{f"E8{0x50 + n:02X}": (n / 10, False) for n in range(10)}, "E83F": (1.0, False),
-                  **{f"E8{0x5A + n:02X}": (n / 9, True) for n in range(9)}, "E83E": (1.0, True)}
+# shorter body; in battery saver, a leaf on its stem in the plug's place.
+# Its code points stand for these drawings and their level.
+BATTERY_LEVELS = {**{f"E8{0x50 + n:02X}": (n / 10, None) for n in range(10)}, "E83F": (1.0, None),
+                  **{f"E8{0x5A + n:02X}": (n / 9, "charging") for n in range(9)}, "E83E": (1.0, "charging"),
+                  **{code: (n / 10, "saver") for n, code in enumerate(BATTERY_SAVER)}}
 
 
 def rect(x, y, w, h):
     return f"M{x} {y}h{w}v{h}h{-w}z"
 
 
-def battery(level, charging):
-    left = 5 if charging else 1           # the body's left edge
+def battery(level, badge):
+    left = 5 if badge else 1              # the body's left edge
     right, top, bottom = 19, 7, 16        # its right edge, top and bottom
     shapes = [
         # The body's outline (evenodd: the outer box minus the inner).
@@ -341,10 +360,15 @@ def battery(level, charging):
     bar = round(inner * level)
     if bar:
         shapes.append(rect(left + 2, top + 2, bar, bottom - top - 4))
-    if charging:
+    if badge == "charging":
         shapes += [rect(1, 4, 1, 2), rect(3, 4, 1, 2),          # prongs
                    rect(0, 6, 5, 1), rect(0, 7, 1, 2), rect(4, 7, 1, 2), rect(1, 9, 3, 1),  # socket
                    rect(2, 10, 1, 7)]                           # stem
+    elif badge == "saver":
+        shapes += [rect(2, 4, 1, 1), rect(1, 5, 1, 1), rect(3, 5, 1, 1),  # the leaf's tip
+                   rect(0, 6, 1, 2), rect(4, 6, 1, 2),          # its sides
+                   rect(1, 8, 1, 1), rect(3, 8, 1, 1),          # its base
+                   rect(2, 6, 1, 11)]                           # the vein and stem
     body = "\n".join(f'  <path class="ColorScheme-Text" style="fill:currentColor;fill-rule:evenodd" d="{d}"/>'
                      for d in shapes)
     return "0 0 22 22", body
@@ -400,7 +424,8 @@ def convert(src: Path, glyph, label: str):
     # 15.94 px, a fraction off the grid, and blur every edge.
     h = float(viewbox.split()[3])
     pad = h * 3 / 16
-    box = " ".join(f"{v:g}" for v in (-pad, -pad, h + 2 * pad, h + 2 * pad))
+    raise_ = RAISE.get(layers[0][0], 0) * h / 16
+    box = " ".join(f"{v:g}" for v in (-pad, -pad + raise_, h + 2 * pad, h + 2 * pad))
     codes = " + ".join(c if c.endswith(".svg") else f"U+{c}" for c, *_ in layers)
     return TEMPLATE.format(viewbox=box, source=f"{codes} {label}", paths="\n".join(body)), None
 

@@ -8,6 +8,11 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- Icons: battery saver (Plasma's power saver profile) shows Windows 10's
+  battery saver, a leaf beside the battery, at every level (plugged in,
+  the charging battery stays, as on Windows). The tray's Wi-Fi is raised
+  2 px, level with the other tray icons.
+
 - Installer: the window decoration is in the menu (20) and in
   `./install.sh all`, after the global theme (which selects Aurorae).
 
