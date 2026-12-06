@@ -8,6 +8,10 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- Start menu: a click on the open rail's empty part or on its buttons
+  (or on a power menu row), or the wheel over it, no longer reaches the
+  applications list underneath.
+
 - Start menu: the rail's buttons and the power menu's rows show they
   are pressed, as on Windows 10 (lighter in dark mode, darker in light;
   a pressed menu row shrinks a little). Their hover in light mode is

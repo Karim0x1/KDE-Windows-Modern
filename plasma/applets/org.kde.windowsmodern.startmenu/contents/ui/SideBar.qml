@@ -159,6 +159,19 @@ Item {
             }
         }
 
+        // The open rail lies over the applications list: a press on its
+        // empty part stops here instead of reaching the list.
+        TapHandler {
+            gesturePolicy: TapHandler.WithinBounds
+            acceptedButtons: Qt.AllButtons
+        }
+        // Nor does the wheel scroll the list under it (the handler only
+        // takes the wheel: no target to move).
+        WheelHandler {
+            enabled: root.open
+            target: null
+        }
+
         Behavior on width {
             NumberAnimation {
                 duration: Kirigami.Units.longDuration
@@ -384,6 +397,9 @@ Item {
                         }
                         TapHandler {
                             id: rowTap
+                            // Takes the press (nothing beneath gets it) and
+                            // runs on a release over the row, as a button.
+                            gesturePolicy: TapHandler.ReleaseWithinBounds
                             onTapped: row.trigger()
                         }
                     }
@@ -489,6 +505,9 @@ Item {
         }
         TapHandler {
             id: buttonTap
+            // Takes the press (nothing beneath gets it) and runs on a
+            // release over the button, as a button.
+            gesturePolicy: TapHandler.ReleaseWithinBounds
             onTapped: button.clicked()
         }
     }

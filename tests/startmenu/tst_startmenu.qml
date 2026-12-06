@@ -165,6 +165,23 @@ Item {
             }
         }
 
+        // The open rail covers the list (here the tiles): neither its
+        // empty part nor its buttons let a click through to what is under.
+        function test_openRailTakesClicks() {
+            tiles.cellSize = 208; // the first tile spans x 52-256, y 0-204
+            wait(20);
+            favorites.launched = [];
+            rail.expanded = true;
+            tryCompare(rail.powerButtonItem, "width", 256);
+            mouseClick(rail, 150, 120); // the rail's empty part
+            compare(favorites.launched, [], "a click on the empty rail");
+            verify(rail.expanded);
+            mouseClick(rail, 150, 24); // the menu button: closes the rail
+            compare(favorites.launched, [], "a click on a rail button");
+            verify(!rail.expanded);
+            tryCompare(rail.powerButtonItem, "width", 48);
+        }
+
         function test_tileLaunches() {
             favorites.launched = [];
             const t = tiles.gridView.itemAtIndex(1);

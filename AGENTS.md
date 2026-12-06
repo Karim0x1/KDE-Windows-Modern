@@ -92,6 +92,11 @@ loads. Verify in the live session:
   loses focus and hides 20 ms after opening, with no QML in the trace.
   Turn the flag off when showing it and back on once it is `active`
   (`ContextMenu.qml`), not with a timer.
+- **A `TapHandler` lets the press through**: with its default gesture
+  policy it only watches a press, so whatever lies beneath gets the click
+  too (an app in the Start list under the open rail). Buttons use
+  `gesturePolicy: TapHandler.ReleaseWithinBounds`, and a surface over
+  other UI takes its empty part's presses the same way (`SideBar.qml`).
 - **Native Qt menus close instantly under uinput input** (e.g. the
   taskbar's right-click menu); a real mouse works. Check those by hand.
 - **`spectacle --output` rewrites the user's settings**: Spectacle stores
