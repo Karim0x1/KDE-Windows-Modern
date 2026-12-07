@@ -209,6 +209,8 @@ the `Version` field shared by every component's metadata.
 
 ### Fixed
 
+- Taskbar: app icons are centred on their buttons; they sat 1 px to the
+  right (Qt rounded the half pixel left by the gap between buttons).
 - Show desktop: hovering and clicking work again in a panel thicker
   than 42 px (the applet was 1 px wide, and the panel handed the events
   in its end margin to a pixel beside it).

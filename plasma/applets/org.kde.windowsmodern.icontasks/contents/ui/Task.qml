@@ -612,20 +612,17 @@ FloatingToolTipArea {
                 name: "standalone"
                 when: !label.visible && task.parent
 
+                // Windows Modern: centred both ways on the tile (the frame,
+                // which leaves out the gap after it), Windows 10's icon size.
+                // Centred on the button instead, the gap makes the space odd
+                // (51 - 24 px): anchors round the half up (alignWhenCentered),
+                // before any offset, and the icon sat 1 px right.
                 AnchorChanges {
                     target: iconBox
                     anchors.left: undefined
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    // Windows Modern: centred both ways, Windows 10's icon size.
+                    anchors.horizontalCenter: frame.horizontalCenter
                     anchors.top: undefined
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-
-                // Centred on the tile, not on the tile and the gap after it:
-                // whole pixels (12 px from a 48 px tile's edge), never a half.
-                PropertyChanges {
-                    iconBox.anchors.horizontalCenterOffset: task.onVerticalPanel ? 0 : -task.tileGap / 2
-                    iconBox.anchors.verticalCenterOffset: task.onVerticalPanel ? -task.tileGap / 2 : 0
+                    anchors.verticalCenter: frame.verticalCenter
                 }
 
                 PropertyChanges {
