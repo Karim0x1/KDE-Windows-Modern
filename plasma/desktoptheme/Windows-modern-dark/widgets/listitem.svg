@@ -73,7 +73,7 @@
         color:#4A4A4A;
       }
       .ColorScheme-ViewFocus{
-        color:#60CDFF;
+        color:#0078D7;
       }
       .ColorScheme-ButtonText {
         color:#FFFFFF;
@@ -85,7 +85,7 @@
         color:#4A4A4A;
       }
       .ColorScheme-ButtonFocus{
-        color:#60CDFF;
+        color:#0078D7;
       }</style>
   </defs>
   <rect

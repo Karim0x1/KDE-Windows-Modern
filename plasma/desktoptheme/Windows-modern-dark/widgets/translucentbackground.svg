@@ -3,15 +3,15 @@
     <style id="current-color-scheme" type="text/css">
       .ColorScheme-Text { color:#FFFFFF; stop-color:#FFFFFF; }
       .ColorScheme-Background { color:#2C2C2C; stop-color:#2C2C2C; }
-      .ColorScheme-Highlight { color:#60CDFF; stop-color:#60CDFF; }
+      .ColorScheme-Highlight { color:#0078D7; stop-color:#0078D7; }
       .ColorScheme-ViewText { color:#FFFFFF; stop-color:#FFFFFF; }
       .ColorScheme-ViewBackground { color:#2C2C2C; stop-color:#2C2C2C; }
       .ColorScheme-ViewHover { color:#4A4A4A; stop-color:#4A4A4A; }
-      .ColorScheme-ViewFocus { color:#60CDFF; stop-color:#60CDFF; }
+      .ColorScheme-ViewFocus { color:#0078D7; stop-color:#0078D7; }
       .ColorScheme-ButtonText { color:#FFFFFF; stop-color:#FFFFFF; }
       .ColorScheme-ButtonBackground { color:#3D3D3D; stop-color:#3D3D3D; }
       .ColorScheme-ButtonHover { color:#4A4A4A; stop-color:#4A4A4A; }
-      .ColorScheme-ButtonFocus { color:#60CDFF; stop-color:#60CDFF; }
+      .ColorScheme-ButtonFocus { color:#0078D7; stop-color:#0078D7; }
     </style>
   </defs>
 

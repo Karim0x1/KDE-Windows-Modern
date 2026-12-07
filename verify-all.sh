@@ -102,6 +102,37 @@ else
     fail "Transparency theme files differ from their generator (${drift# }) — run: scripts/theme/transparency.py plasma/desktoptheme/Windows-modern-*"
 fi
 
+# The text fields (lineedit.svg) are generated too.
+le_tmp="$(mktemp -d)"
+mkdir -p "$le_tmp"/Windows-modern-{dark,light}/widgets
+python3 -I scripts/theme/lineedit.py "$le_tmp" >/dev/null
+drift=""
+for v in dark light; do
+    cmp -s "plasma/desktoptheme/Windows-modern-${v}/widgets/lineedit.svg" "$le_tmp/Windows-modern-${v}/widgets/lineedit.svg" || drift+=" ${v}"
+done
+rm -rf "$le_tmp"
+if [ -z "$drift" ]; then
+    pass "Text fields match scripts/theme/lineedit.py"
+else
+    fail "lineedit.svg differs from its generator (${drift# }) — run: scripts/theme/lineedit.py"
+fi
+
+# Kvantum's buttons, combo boxes and text fields are generated in place:
+# running the generator on a copy must change nothing.
+kv_tmp="$(mktemp -d)"
+cp Kvantum/Windows-modern/* "$kv_tmp"/
+python3 -I scripts/theme/kvantum.py "$kv_tmp" >/dev/null
+drift=""
+for f in Windows-modern.svg Windows-modern.kvconfig Windows-modernDark.svg Windows-modernDark.kvconfig; do
+    cmp -s "Kvantum/Windows-modern/$f" "$kv_tmp/$f" || drift+=" $f"
+done
+rm -rf "$kv_tmp"
+if [ -z "$drift" ]; then
+    pass "Kvantum controls match scripts/theme/kvantum.py"
+else
+    fail "Kvantum theme differs from its generator (${drift# }) — run: scripts/theme/kvantum.py"
+fi
+
 # The Start menu's glyphs are icons of the icon pack (Windows 10's own,
 # scripts/theme/mdl2-icons.py).
 missing=""

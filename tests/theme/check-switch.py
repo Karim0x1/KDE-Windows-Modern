@@ -22,7 +22,17 @@ HERE = pathlib.Path(__file__).resolve().parent
 THEMES = HERE.parents[1] / "plasma/desktoptheme"
 QML = next((q for q in ("/usr/lib64/qt6/bin/qml", "/usr/lib/qt6/bin/qml", shutil.which("qml6") or "",
                         shutil.which("qml") or "") if q and os.access(q, os.X_OK)), None)
-SWITCH_W, PITCH, X0 = 40, 52, 6   # Switches.qml layout
+# Switches.qml layout: the row starts at 6; each Switch is its indicator
+# (switch.svg's hint-bar-size, 47 px) and 4 px of padding, 12 px apart.
+SWITCH_W, PITCH, X0 = 47, 47 + 4 + 12, 6
+# In an indicator: the pill's straight part, and the "on" knob's centre
+# (scripts/gen-switch-svg.py: 10 px from the pill's end at x 46).
+PILL_X, KNOB_X = 12, 36
+# How far a pixel may stray from the accent's blends. The off outline has
+# the on pill's shape (Windows 10's), so under the pill's antialiased edge
+# its own edge shows faintly (up to ~46 levels); an outline peeking out
+# around the pill, which this check is for, strays by 150 or more.
+RIM = 50
 
 
 def render(theme, png, bg):
@@ -44,12 +54,12 @@ def stray_pixels(png):
     bad = 0
     for i in (1, 3):                                    # the "on" switches
         left = X0 + i * PITCH
-        accent = im.getpixel((left + 12, im.height // 2))
-        knob = im.getpixel((left + 30, im.height // 2))
+        accent = im.getpixel((left + PILL_X, im.height // 2))
+        knob = im.getpixel((left + KNOB_X, im.height // 2))
         for x in range(left - 2, left + SWITCH_W + 2):
             for y in range(im.height):
                 p = im.getpixel((x, y))
-                if min(_off_line(p, bg, accent), _off_line(p, accent, knob)) > 24:
+                if min(_off_line(p, bg, accent), _off_line(p, accent, knob)) > RIM:
                     bad += 1
     return bad
 

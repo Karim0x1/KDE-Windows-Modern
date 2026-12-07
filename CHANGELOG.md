@@ -8,6 +8,54 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- Accent: Windows 10's `#0078D7` in both modes, for selection, focus,
+  links and controls, in the colour schemes, Plasma themes and Kvantum,
+  instead of Windows 11's light blue (dark) and dark blue (light).
+
+- Switches: Windows 10's toggle (44 × 20 px, 2 px outline, 10 px knobs,
+  a white knob on the accent), measured in both modes. Hover and press
+  show on the knob only, which is all Plasma's switch theme allows.
+
+- Text fields: Windows 10's text box, square with a 2 px border that
+  darkens (light) or lightens (dark) on hover and turns the accent when
+  focused, measured in both modes. A focused dark-mode field stays dark
+  (Windows turns it white with black text; Plasma's text stays white).
+
+- Apps (Kvantum): buttons, combo boxes and text fields are Windows 10's
+  desktop controls, square with 1 px borders, measured: grey buttons that
+  turn light blue with an accent border when hovered, a 2 px accent
+  border on the default button, white text fields with an accent border
+  when focused. The dark variant applies the same rules to dark colours
+  (Windows 10 has no dark desktop controls). Text fields show no hover:
+  Kvantum has no such state.
+
+- Apps (Kvantum): check boxes, radio buttons, tabs, scroll bars, progress
+  bars and menus are Windows 10's desktop ones, measured: 13 px check
+  boxes and radios drawn from Windows' pixels; white selected tabs open
+  into the page; always-shown 17 px scroll bars with arrow buttons
+  (instead of thin overlay ones); green progress bars; opaque square
+  menus with a grey border, flat white (light) or grey (dark) hover,
+  inset separators and Windows' shadow to the right and below. Menu items
+  are lit inside the menu's padding, submenus open against their menu,
+  and checked menu items show Windows' bare check or dot; submenus show
+  Windows' thin arrow; menu text is black (light), and disabled text is
+  Windows' grey in both modes. Scroll arrows
+  stay as they are at the end of a list. Check boxes show no pressed
+  state: Kvantum has none.
+- Apps (Kvantum): items in lists and Dolphin are Explorer's: hovered pale
+  blue (light) or grey (dark); selected pale blue with a blue border and
+  black text (light) or grey with a border (dark); grey when the view or
+  window is not focused; rows no longer alternate in Details view and
+  other lists. The rubber band stays visible over items, and
+  text selected in fields is black on blue (light).
+- Apps (Kvantum): tooltips are Windows 10's, opaque and square with a
+  grey border and shadow; Dolphin's back, forward and split buttons show
+  their menu arrow again (Explorer's small chevron).
+- Apps (Kvantum) are opaque, like Windows 10's: no see-through, blurred
+  windows or Dolphin view. The Transparency setting
+  (`./install.sh transparency`) now only changes the shell's blur and
+  leaves apps alone.
+
 - Start button: Windows 10's logo instead of Windows 11's, pixel-sharp at
   16 px in the taskbar's text colour, the light accent while hovered and
   the accent while held. The button fills the taskbar's thickness and is

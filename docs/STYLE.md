@@ -33,7 +33,7 @@ look-and-feel package.
 | Surface border (inactive) | `#2A2A2A` | Inactive window borders |
 | Text (primary) | `#FFFFFF` | Title bar text, popup text, icons |
 | Text (inactive) | `30,30,30 @ 50%` | Inactive title bar text |
-| Highlight/accent | `#4CC2FF` | Focus indicators, links (Win11 SystemAccentColorLight2 — lighter shade for dark mode) |
+| Highlight/accent | `#0078D7` | Focus indicators, links, selection, controls (Windows 10's accent, the same in both modes) |
 | Button hover bg | `#3F3F3F` | Hover states |
 | Button bg | `#2C2C2C` | Button backgrounds |
 | Close hover | `#C42B1C` | Close button hover (Win11 red) |
@@ -50,7 +50,7 @@ look-and-feel package.
 | Surface border (inactive) | `#D5D5D5` | Inactive window borders |
 | Text (primary) | `#1E1E1E` | Title bar text, popup text, icons |
 | Text (inactive) | `153,153,153` | Inactive title bar text |
-| Highlight/accent | `#0067C0` | Focus indicators, links (Win11 SystemAccentColorDark1 — darker shade for light mode) |
+| Highlight/accent | `#0078D7` | Focus indicators, links, selection, controls (Windows 10's accent, the same in both modes) |
 | Button hover bg | `#E9E9E9` | Hover states |
 | Button bg | `#F3F3F3` | Button backgrounds |
 | Close hover | `#C42B1C` | Close button hover (Win11 red) |
@@ -404,8 +404,7 @@ first pixel of ink):
 | Date and time settings | 15 px link, x 24, baseline 477; opens System Settings' Date & Time page |
 
 Links are the accent's shade, base at 60% when hovered and 40% pressed.
-The accent is Windows 10's `#0078D7` (the colour schemes still carry
-Windows 11's light blue). The year view shows the year's 12 months and
+The accent is Windows 10's `#0078D7`, as in the colour schemes. The year view shows the year's 12 months and
 the next year's first four (dimmed); the decade view (`2020 - 2029`)
 shows 2018 to 2033, outside the decade dimmed. The title zooms out
 month → year → decade; picking a tile zooms back in. The chevrons, Page
@@ -737,7 +736,7 @@ inherits the themed look.
 
 | Element | Dark | Light |
 |---|---|---|
-| Filled track | `ColorScheme-Highlight` = `#4CC2FF` (luminous cyan) | `ColorScheme-Highlight` = `#0067C0` (royal blue) |
+| Filled track | `ColorScheme-Highlight` = `#0078D7` | `ColorScheme-Highlight` = `#0078D7` |
 | Unfilled track | `ColorScheme-Text` @ 25% opacity (medium grey) | `ColorScheme-Text` @ 25% opacity (medium-dark grey) |
 | Knob outer ring | `ColorScheme-Background` (dark grey) | `ColorScheme-Background` (white) with `#D5D5D5` border |
 | Knob inner circle | `ColorScheme-Highlight` (cyan) | `ColorScheme-Highlight` (royal blue) |
@@ -758,25 +757,59 @@ inherits the themed look.
 #### Switch / toggle (`widgets/switch.svg`)
 
 The on/off switches in Plasma popups (Wi-Fi, Bluetooth, airplane mode…),
-styled like Windows 11. Both themes' files are **generated** by
+styled like Windows 10's toggle, measured in the VM (Settings, both modes,
+2026-12-06). Both themes' files are **generated** by
 `scripts/gen-switch-svg.py`; edit the script, then run
 `tests/theme/check-switch.py`, which renders the real Plasma switch and
 fails if anything but accent shows around the on-pill.
 
-| State | Track | Knob |
+| State | Windows 10 | Ours |
 |---|---|---|
-| Off | 36×20 1 px outline, `ColorScheme-Text` at 55 % (dark) / 45 % (light) | 11 px, `ColorScheme-Text` at 79 % / 62 % |
-| On | 37×20 solid `ColorScheme-Highlight` pill | 12 px, `ColorScheme-Background` |
-| Hover / pressed | unchanged | 12 px accent ring around a 10 px `ColorScheme-Background` dot |
+| Off | 44×20, 2 px outline and 10 px knob 3 px inside it, `#CCCCCC` (dark) / `#333333` (light) | the same (`ColorScheme-Text` at 80 % / 90 %) |
+| On | accent pill, white 10 px knob 5 px from its end | the same |
+| Off, hovered | outline and knob white / black | knob only |
+| Pressed | pill filled `#999999` / `#666666`, white knob | knob turns the text colour (white / black) |
+| On, hovered | pill 10 % darker (dark) / 30 % lighter (light) | knob turns the text colour |
 
-Geometry follows Plasma's `SwitchIndicator.qml`, which draws the on-pill
-1 px further right than the off-outline. The on-pill's ends (9 px wide,
-10 px tall, so slightly oval and full height) are therefore centred on
-the knob, and the off-outline's ends (8.5 × 10) sit just inside them. If the outline is as large as the pill, it shows as
-a white (dark) or black (light) rim on the left of every switched-on
-switch. Hover and pressed use one element for both states, so the accent
-ring merges into the on-pill and only highlights the off knob. There is
-no knob shadow.
+Plasma's `SwitchIndicator.qml` has one element for the off frame and one
+for the on frame, with no hover or pressed variants, and its hover and
+pressed knobs are shared by both states: only the knob can show them, in
+the text colour (right for every dark-mode state and for light mode's off
+switch; Windows 10's on knob stays white in light mode).
+
+Geometry: the switch is 47 px (`hint-bar-size`); Plasma draws the off
+frame from x 1 and the on pill from x 2, so the off outline starts 1 px
+into its frame and both cover Windows 10's 44 px. The knob's box is
+23 px, which puts one knob drawn at x 12 exactly where Windows 10 has it
+in both states. Plasma always draws the off outline under the on pill;
+both have Windows 10's shape, so the outline's antialiased edge shows
+faintly through the pill's (up to ~46 levels, invisible at 100%), which
+`check-switch.py` allows while still catching an outline that peeks out.
+Insetting the outline instead made its ends step into the straight edges.
+There is no knob shadow.
+
+#### Text field (`widgets/lineedit.svg`)
+
+Plasma's text fields (search fields, passwords in the network popup…),
+styled like Windows 10's text box, measured in the VM (Settings' search
+field, both modes, 2026-12-06). Both themes' files are **generated** by
+`scripts/theme/lineedit.py` (`verify-all.sh` fails on a hand edit).
+
+| State | Border (2 px, square) | Fill |
+|---|---|---|
+| Rest | text colour 40 % | black (dark) / white (light) at 40 % |
+| Hovered | text colour 60 % | the same at 60 % |
+| Focused | accent | unchanged (dark) / white (light) |
+
+The text starts 12 px in (the border and WinUI's 10, 3, 6, 5 padding);
+the field is Windows 10's 32 px tall with Plasma's 10 pt text (a pixel
+more padding above and below than WinUI's, for its 18 px line instead of
+Windows' 20 px).
+Plasma draws the hover frame over the resting one, so it adds a third
+(40 % + 60 % / 3 = 60 %), and the focus frame over both. Windows 10's
+focused dark-mode field is white with black text; Plasma keeps the
+theme's white text, so ours keeps its dark fill and shows only the accent
+border.
 
 #### Taskbar (`widgets/tasks.svg`)
 
@@ -978,34 +1011,158 @@ proportions (`check_size=20`, `progressbar_thickness=10`,
 cleaner SVG element set (`flatbutton`, `tbutton`, proper inactive
 text colors, fuller frame definitions).
 
+#### Buttons, combo boxes and text fields (Windows 10)
+
+`scripts/theme/kvantum.py` replaces the `button`, `combo` and `lineedit`
+elements of both SVGs with square, whole-pixel frames, and sets their
+frame widths in the `.kvconfig` files; `verify-all.sh` checks they match.
+`tests/kvantum/render.py OUT` builds a small Qt Widgets window
+(`tests/kvantum/controls.cpp`) and renders it offscreen with a copy of
+the theme, one PNG per state, for both variants.
+
+Light is Windows 10's Win32 controls (Folder Options, a folder's
+Properties; measured in the VM at 100%):
+
+| Control | Rest | Hovered | Pressed | Disabled |
+|---|---|---|---|---|
+| Button, combo | `#ADADAD` border, `#E1E1E1` fill | accent border, `#E5F1FB` | `#005499`, `#CCE4F7` | `#BFBFBF`, `#CCCCCC` |
+| Default button | 2 px accent border | as a button | as a button | — |
+| Text field | `#7A7A7A` border, white | (none: see below) | focused: accent border | `#CCCCCC` |
+
+Windows 10 has no dark Win32 controls, so the dark variant applies the
+same rules to dark colours: Explorer's dark search box (`#535353` on
+`#191919`, measured) for text fields, `#333333` buttons lit by the accent.
+
+Check boxes and radio buttons are 13 px, drawn from Windows' own pixels
+(the outline, check and dot, their antialiasing kept as opacity), in
+`#333333` on white, `#0078D7` when hovered, `#CCCCCC` when disabled.
+
+Tabs (Folder Options): the selected tab is white, open into the page and
+2 px taller; the others show the window's colour with the same `#D9D9D9`
+border, `#D8EAF9` when hovered. Every tab has a 3 px top frame whose
+upper 2 px only the selected one paints.
+
+Scroll bars are Windows 10's desktop bars, always shown: 17 px, an
+`#F0F0F0` track, a `#CDCDCD` thumb 1 px in from the sides (`#A6A6A6`
+hovered; `#606060` dragged, Windows' value, not measured), arrow buttons
+with a `#606060` chevron (`#DADADA` and black when hovered). An arrow
+that cannot scroll further looks the same (Windows doesn't grey it;
+Kvantum calls it `disabled`). They replace the thin overlay (transient)
+scroll bars.
+
+Progress bars: 15 px, a 1 px `#BCBCBC` border round `#E6E6E6`, filled
+green `#06B025` (Windows 10's desktop bar; its standard colours, not
+measured).
+
+Menus (Explorer's context menus, both modes, measured): opaque and
+square, a 1 px `#A0A0A0` border with 4 px inside it above and below and
+2 px at the sides, items lit flat inside that (`#FFFFFF` light, `#414141`
+dark; `spread_menuitems=false`), separators a 1 px line (`#919191` /
+`#808080`) in a 7 px row, 8 px in from the items' sides, and Windows' 5 px
+shadow to the right and below only. A checked item shows a bare check
+and a selected radio item a 6 px dot, in the text's colour, drawn from
+Windows' pixels (the desktop's View menu) at `check_size`; unchecked ones
+show nothing. A submenu's arrow is Windows' thin 13 px chevron
+(`menuitem-right-*`, `[MenuItem] indicator.size=13`). Menu text is black
+(light) or white (dark); disabled text is Windows' `#6D6D6D` in both modes
+(`disabled.text.color`, so every disabled label in apps uses it).
+
+The dark variant derives what Windows 10 has no dark version of (tabs,
+scroll bars, progress bars, check boxes) from the same rules.
+
+Kvantum limits:
+
+- **No pressed check box or radio**: Kvantum draws a held one hovered
+  (Windows: `#005499` on `#CCE4F7`).
+- **Scroll buttons have no background element**: Kvantum draws only the
+  arrow, so each `scrollarrow-*` element is the whole 17 px button.
+- **A hovered menu item is `toggled`** to Kvantum, and a missing state
+  falls back to `normal`; `menuitem-normal` is empty.
+- **Composited menus are drawn from `menu-shadow-*`**, over the frame and
+  the shadow depth together (`menu-normal-*` only without compositing), so
+  those elements carry the shadow, then the border and padding.
+- **Stretched edges are drawn as runs**, never as single pixels: Kvantum
+  scales each edge element to its length, and the seams between 1 px
+  rects would land between screen pixels (faint marks along a menu).
+- **No arrow on an instant-menu tool button** (Dolphin's ☰): Kvantum
+  draws arrows for delayed and split buttons only; Breeze draws one.
+- **Qt Quick spin boxes are clipped** (System Settings' number fields):
+  for a control without a widget Kvantum sizes the field to its text,
+  and KDE's Qt Quick SpinBox pads its text 6 px above and below inside
+  that. No theme key reaches that path; it needs a Kvantum change.
+- **The rubber band follows the palette's selection colour**, not the
+  theme (`CE_RubberBand`).
+- **Menu items are the font's height + 8 px** (Qt's minimum): 25 px with
+  a 10 pt font, where Windows' Segoe UI 9 pt gives 22.
+- **The submenu arrow sits 2 px left of Windows'**: Kvantum keeps 2 px
+  between it and the item's text area (`frame.right`, which the text
+  also uses).
+- **No hover on a scroll arrow that cannot scroll further**: Kvantum
+  draws such an arrow `disabled` whatever the pointer does. It still
+  clicks; Windows lights it as usual.
+- **The separator is stretched to its row**, so its 8 px insets are exact
+  only at `SEPARATOR_W` (a Dolphin menu's width) and scale with the menu.
+- **Submenus open against the parent's border** (on Wayland Kvantum
+  anchors them at its right edge, and `submenu_overlap` only applies on
+  X11): Windows overlaps them by 5 px and lines up their first item with
+  the hovered one; ours sits 5 px lower, level with the hovered item's top.
+- **No hovered text field.** Kvantum draws a line edit at rest or
+  focused only (Windows 10 darkens a hovered field's border to `#171717`).
+- **The default button is a frame.** Kvantum draws `button-default-*`
+  in place of the button's frame in every state, over the state's
+  interior, so buttons have 2 px frames (border, then a pixel of fill) to
+  give the default button Windows' 2 px accent border.
+
 #### List and file selection
 
-Windows 11 Explorer marks selected items with a light accent tint and
-keeps the normal text colour. The dark variant does the same: the
-`itemview-pressed` / `-toggled` elements are the accent at 32 % / 24 %
-over the background (a blue-grey), with white text. The light variant
-still uses the solid accent with white text: Dolphin draws a selected
-file's name in the palette's highlighted-text colour, which is also the
-colour of selected text in editors, so a light tint with dark text needs
-a palette-level change first.
+Explorer, measured in both modes; Kvantum's `itemview-*` states map onto
+Windows' (`focused` hovered, `pressed` selected in a focused view,
+`toggled` selected in an unfocused one, `-inactive` in an inactive window):
+
+| | Hovered | Selected (also hovered) | View or window not focused |
+|---|---|---|---|
+| Light | `#E5F3FF` | `#CCE8FF`, 1 px `#99D1FF` border | `#D9D9D9` |
+| Dark | `#4D4D4D` | `#777777`, 1 px `#3C3C3C` border | `#333333`, 1 px `#232323` border |
+
+Dolphin writes a selected file's name in the palette's highlighted-text
+colour (with every style but Breeze), so the light palette's is black
+(`highlight.text.color`, and `[ItemView]`'s selected text), with
+`inactive.highlight.color=#D9D9D9`. `highlight.color` stays Windows' blue
+`#0078D7`: Kvantum draws the rubber band in it (a 1 px border, filled at
+20 %; Windows: `#0066CC` at 33 %, measured). Text selected in fields is
+therefore black on blue (Windows: white). Dolphin paints the rubber band
+beneath its items, so the item fills are translucent, each the least
+opaque colour that gives Windows' value over the view's background
+(`base.color`). Rows don't alternate (`alt.base.color` is `base.color`),
+as in Explorer. `scripts/theme/kvantum.py` writes all of these.
+
+Tooltips (Explorer, measured in both modes): square and opaque, a 1 px
+`#767676` border, white with `#575757` text (light) or `#2B2B2B` with
+white text (dark), and the menus' shadow; the text sits 4 px inside the
+border (Kvantum uses one frame width for every side; Windows: 5 at the
+sides, about 2 above).
+
+Tool buttons with a menu (Dolphin's back, forward and split buttons) show
+Explorer's 7 × 5 recent-locations chevron (`tarrow-*`): `#808080`,
+`#515151` hovered (light); white (dark). `[PanelButtonTool]
+indicator.size` must not be 0: Kvantum sizes these arrows from it.
 
 #### Compositing model
 
-Both variants use the **translucent model** — `composite=true`,
-`translucent_windows=true`, `blurring=true`, `popup_blurring=true`.
-Kvantum handles popup shadows (`menu_shadow_depth=5`,
-`tooltip_shadow_depth=2`, `shadowless_popup=false`) and acrylic-style
-blur behind menus/tooltips. The SVG `menu-shadow-*` and
-`tooltip-shadow-*` element trees are intact and render as soft drop
-shadows via compositing.
+Windows 10's apps are opaque (its Transparency effects are for Start,
+the taskbar and the Action Center only), so both variants have
+`translucent_windows=false`, `blurring=false`, `popup_blurring=false`
+and, in `[Hacks]`, `blur_translucent` and the `transparent_*_view` keys
+off; `scripts/theme/kvantum.py` sets them and `./install.sh
+transparency` leaves Kvantum alone. `composite=true` stays: Kvantum
+draws a menu's shadow (`menu-shadow-*`) only on a composited popup.
 
 #### `[GeneralColors]` palette
 
 The Fluent neutrals were replaced with authentic Win11 values sourced
-from WinUI 3. Win11 uses different accent shades per mode:
-`SystemAccentColorLight2` (`#4CC2FF`) in dark mode and
-`SystemAccentColorDark1` (`#0067C0`) in light mode — both derived from
-the base `SystemAccentColor` (`#0078D4`). The accent is baked into the
+from WinUI 3. The accent is Windows 10's `#0078D7` in both modes
+(Windows 11 used a lighter shade in dark mode and a darker one in
+light mode). The accent is baked into the
 SVG indicator elements (checkbox marks, radio dots, progressbar fill,
 focus rings).
 
@@ -1017,21 +1174,23 @@ focus rings).
 | `light` (hover) | `#3F3F3F` | `#E9E9E9` |
 | `mid.light` | `#3F3F3F` | `#E9E9E9` |
 | `dark` | `#1F1F1F` | `#E5E5E5` |
-| `highlight` / `link` | `#4CC2FF` | `#0067C0` |
-| `inactive.highlight` | `#4CC2FF74` | `#0067C074` |
+| `highlight` / `link` | `#0078D7` | `#0078D7` |
+| `inactive.highlight` | `#0078D774` | `#0078D774` |
 | `text` | `#FFFFFF` | `#1E1E1E` |
 | `disabled.text` | `#5A5A5A` | `#A0A0A0` |
 
 Per-section `text.*.color` values throughout the config follow the
 same mapping (dark = `#FFFFFF`, light = `#1E1E1E`), with `#ffffff`
 preserved for pressed/toggled states (white-on-accent) and the
-per-variant accent (`#4CC2FF` dark / `#0067C0` light) for GroupBox
+accent (`#0078D7`) for GroupBox
 focus labels.
 
 #### Key `[%General]` behavior
 
 Inherited from Fluent (already Win11-correct):
-- `spread_menuitems=true` — menu items span full menu width (Win11).
+- `spread_menuitems=false` (set by `scripts/theme/kvantum.py`) — items
+  inside the menu's padding, as in Windows 10. When true, Kvantum also
+  counts the frame as shadow and misplaces submenus.
 - `attach_active_tab=true` — active tab attaches to content below.
 - `merge_menubar_with_toolbar=false`, `toolbutton_style=0`.
 - `progressbar_thickness=10`, `check_size=20` (Win11 proportions).
@@ -1043,8 +1202,7 @@ Inherited from Fluent (already Win11-correct):
 #### `[Hacks]`
 
 Inherited from Fluent: `transparent_ktitle_label=true`,
-`transparent_dolphin_view=true`, `transparent_pcmanfm_sidepane=true`,
-`transparent_pcmanfm_view=true`, `transparent_menutitle=true`,
+`transparent_menutitle=true`,
 `transparent_arrow_button=true`, `respect_darkness=true` (both
 variants), `force_size_grip=true`, `iconless_pushbutton=false` (both
 variants), `single_top_toolbar=true`, `kcapacitybar_as_progressbar=true`.
@@ -1052,7 +1210,7 @@ variants), `single_top_toolbar=true`, `kcapacitybar_as_progressbar=true`.
 #### SVG element fills
 
 The Fluent SVG fills were remapped to Win11 neutrals. The accent was
-updated to per-variant shades (`#4CC2FF` dark / `#0067C0` light). Key
+Windows 10's `#0078D7` in both variants. Key
 mappings:
 
 | Fluent color | Win11 target | Role |
@@ -1062,7 +1220,7 @@ mappings:
 | `#3C3C3C` | `#3F3F3F` | header/dock borders |
 | `#dedede` | `#FFFFFF` (dark text/icons) | secondary text, unchecked marks |
 | `#000000` | unchanged | bevel/shadow overlays (translucent) |
-| `#0078D4` | `#4CC2FF` (dark) / `#0067C0` (light) | accent (checkbox/radio marks, progress, focus) |
+| `#0078D4` | `#0078D7` | accent (checkbox/radio marks, progress, focus) |
 | `#202020` | unchanged | window/menubar/titlebar bg (dark) |
 | `#f04a50` | `#C42B1C` (close) / text color (others) | mdi caption-button hover glyphs |
 | `#0078D4` (pressed) | text color | mdi caption-button pressed glyphs |
@@ -1081,10 +1239,12 @@ selections, tooltips, etc. Rewritten with Win11 values:
 `ColorScheme=WindowsModernDark` / `WindowsModernLight` (the previous
 `McMojave` / `McMojaveLight` leftovers were removed). Dark uses
 `BackgroundNormal=32,32,32` for windows and `44,44,44` for buttons;
-light uses `249,249,249` / `243,243,243`. Selection accent is
-`76,194,255` (`#4CC2FF`) in dark and `0,103,192` (`#0067C0`) in light —
-matching Win11's `SystemAccentColorLight2` and `SystemAccentColorDark1`
-respectively.
+light uses `249,249,249` / `243,243,243`. Selection, focus and links
+are Windows 10's accent `0,120,215` (`#0078D7`) in both, with white text
+on it, as Windows 10 draws its accent marks in both modes (links, focus
+borders, selection bars; measured in Settings 2026-12-06). Windows 10's
+pale (light) and deep (dark) list-selection fills derived from it are
+not used: Plasma has one highlight colour for lists and controls.
 
 ### Look-and-Feel
 

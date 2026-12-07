@@ -4,7 +4,7 @@
     <style id="current-color-scheme" type="text/css">
       .ColorScheme-Text { color:#ffffff; }
       .ColorScheme-Background { color:#202020; }
-      .ColorScheme-Highlight { color:#4CC2FF; }
+      .ColorScheme-Highlight { color:#0078D7; }
       .ColorScheme-ButtonBackground { color:#2C2C2C; }
       .ColorScheme-ButtonText { color:#ffffff; }
       .ColorScheme-Frame { color:#ffffff; }

@@ -57,7 +57,7 @@
         stop-color:#2C2C2C;
       }
       .ColorScheme-Highlight {
-        color:#60CDFF;
+        color:#0078D7;
         stop-color:#3daee9;
       }
       .ColorScheme-ViewText {
@@ -73,7 +73,7 @@
         stop-color:#93cee9;
       }
       .ColorScheme-ViewFocus{
-        color:#60CDFF;
+        color:#0078D7;
         stop-color:#3daee9;
       }
       .ColorScheme-ButtonText {
@@ -89,7 +89,7 @@
         stop-color:#93cee9;
       }
       .ColorScheme-ButtonFocus{
-        color:#60CDFF;
+        color:#0078D7;
         stop-color:#3daee9;
       }</style>
   </defs>

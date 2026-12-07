@@ -47,7 +47,7 @@
         stop-color:#2C2C2C;
       }
       .ColorScheme-Highlight {
-        color:#60CDFF;
+        color:#0078D7;
         stop-color:#3281ea;
       }
       .ColorScheme-ViewText {
@@ -63,7 +63,7 @@
         stop-color:#93cee9;
       }
       .ColorScheme-ViewFocus{
-        color:#60CDFF;
+        color:#0078D7;
         stop-color:#3281ea;
       }
       .ColorScheme-ButtonText {
@@ -79,7 +79,7 @@
         stop-color:#93cee9;
       }
       .ColorScheme-ButtonFocus{
-        color:#60CDFF;
+        color:#0078D7;
         stop-color:#3281ea;
       }</style>
     <linearGradient

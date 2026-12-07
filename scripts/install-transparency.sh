@@ -6,12 +6,12 @@
 #    ./install.sh transparency on    translucent again (the default)
 #    ./install.sh transparency       show the current state
 #
-#  Off turns off Kvantum's translucent windows (Dolphin and other apps)
-#  and KWin's blur effect; without blur, Plasma draws its popups, the
-#  Start menu and flyouts with the theme's solid variant. Like Windows'
-#  Settings → Personalization → Colors → Transparency effects, it is for
-#  looks or for slower machines. The choice is remembered, so reinstalling
-#  the theme keeps it; "on" puts back the blur setting you had.
+#  Off turns off KWin's blur effect; without blur, Plasma draws its
+#  popups, the Start menu and flyouts with the theme's solid variant.
+#  Like Windows 10's Settings → Personalization → Colors → Transparency
+#  effects, it leaves app windows alone (they are always opaque) and is
+#  for looks or for slower machines. "on" puts back the blur setting you
+#  had.
 # ───────────────────────────────────────────────────────────────────
 # shellcheck source=scripts/install-lib.sh
 source "$(dirname "$0")/install-lib.sh"
@@ -33,11 +33,9 @@ case "$mode" in
         ensure_dir "$(dirname "$state")"
         # Remember the blur setting as it was ("" = never set: KWin's default, on).
         echo "blurEnabled=$(kreadconfig6 --file kwinrc --group Plugins --key blurEnabled)" > "$state"
-        kvantum_transparency false
         kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled false
         kwin_reconfigure
         info "Transparency effects off."
-        step "Apps already open stay translucent until you restart them."
         ;;
     on)
         if [ ! -f "$state" ]; then
@@ -50,11 +48,9 @@ case "$mode" in
         else
             kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled --delete
         fi
-        kvantum_transparency true
         rm -f "$state"
         kwin_reconfigure
         info "Transparency effects on."
-        step "Apps already open stay solid until you restart them."
         ;;
     status)
         if [ -f "$state" ]; then

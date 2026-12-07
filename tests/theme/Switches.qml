@@ -9,7 +9,7 @@ Rectangle {
     readonly property var args: Qt.application.arguments
     property var plasmaTheme: PlasmaCore.Theme // loads the Plasma theme into KSvg
 
-    width: 4 * 52 + 12
+    width: 6 + 4 * (47 + 4) + 3 * 12 + 6 // see check-switch.py
     height: 32
     color: args[args.length - 1]
 
