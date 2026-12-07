@@ -1413,6 +1413,17 @@ entries and correct `Context=Categories` (was `Applications`)
 labeling. Inherits `breeze-dark,hicolor`. The `icon-theme.cache`
 is rebuilt at install time via `gtk-update-icon-cache`.
 
+#### Clear button (`actions/edit-clear-locationbar-{ltr,rtl}.svg`)
+
+Text fields' clear button (Qt Widgets fields through Kvantum, Kirigami
+and Plasma fields) is Windows 10's: Explorer's search box draws a 10 × 10
+cross with 2 px antialiased strokes, `#8B8B8B` on white and `#777777`
+on `#191919` (measured). The icon is those pixels in a 16 px box, in the
+text colour at 47 % (one value for both modes: `#949494` light,
+`#858585` dark). Explorer also lights the button when hovered (a flat
+`#4D4D4D` tile in both modes, `#808080` pressed); Qt and Kirigami draw
+only the icon there, so that is not copied.
+
 #### Start-here icon
 
 A custom Windows-logo start menu icon is shipped as

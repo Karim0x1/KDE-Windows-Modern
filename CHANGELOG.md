@@ -20,6 +20,8 @@ the `Version` field shared by every component's metadata.
   darkens (light) or lightens (dark) on hover and turns the accent when
   focused, measured in both modes. A focused dark-mode field stays dark
   (Windows turns it white with black text; Plasma's text stays white).
+  Their clear button is Windows 10's thin grey cross (Explorer's search
+  box) instead of a backspace key.
 
 - Apps (Kvantum): buttons, combo boxes and text fields are Windows 10's
   desktop controls, square with 1 px borders, measured: grey buttons that
