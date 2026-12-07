@@ -1092,6 +1092,17 @@ Kvantum limits:
   that. No theme key reaches that path; it needs a Kvantum change.
 - **The rubber band follows the palette's selection colour**, not the
   theme (`CE_RubberBand`).
+- **Spin buttons have no frames**: Windows 10 stacks two framed 15 × 9
+  buttons (`#ACACAC` border, a grey gradient; `#7EB4EA` and pale blue
+  hovered, `#569DE5` pressed, measured), but Kvantum draws stacked
+  buttons as one square arrow each, over the field. Side by side they
+  could have frames; the stacked arrows were chosen instead.
+- **Slider thumbs are 18 px across, all rectangles**: Kvantum makes the
+  thumb's thickness even (Windows: 19), and a thumb without ticks square
+  unless the theme has no `slidercursor-tickless-*`; without those, a
+  slider with ticks gets the same rectangle (Windows points it at them).
+- **The sort arrow sits at the label's end**, vertically centred;
+  Explorer centres it above the label.
 - **Menu items are the font's height + 8 px** (Qt's minimum): 25 px with
   a 10 pt font, where Windows' Segoe UI 9 pt gives 22.
 - **The submenu arrow sits 2 px left of Windows'**: Kvantum keeps 2 px
@@ -1146,6 +1157,30 @@ Tool buttons with a menu (Dolphin's back, forward and split buttons) show
 Explorer's 7 × 5 recent-locations chevron (`tarrow-*`): `#808080`,
 `#515151` hovered (light); white (dark). `[PanelButtonTool]
 indicator.size` must not be 0: Kvantum sizes these arrows from it.
+
+Column headers (Explorer's Details view, measured in both modes): 25 px,
+no fill, a 1 px separator at each column's end (`#E5E5E5` light,
+`#636363` dark), labels `#4C607A` / `#DEDEDE`. A hovered column fills
+flat `#D9EBF9` / `#434343`, a pressed one `#BCDCF4` / `#838383`, both
+over the column's own separator: with no `header-separator` element,
+Kvantum draws each separator from its column's frame (`header-<state>`'s
+right part). The fills are opaque (Kvantum paints that edge twice). The
+sort arrow is Explorer's thin 9 × 5 chevron (`harrow-*`, `#595959` /
+`#ACACAC`), ^ for ascending: Qt calls ascending `SortDown`, so the
+`-down-` element holds it.
+
+Sliders (Windows 10's trackbar, measured in Mouse settings): a 4 px track,
+a 1 px `#D6D6D6` border around `#E7EAEA`, the same on both sides of the
+thumb; the thumb 11 px long in the accent, `#171717` hovered, `#CCCCCC`
+pressed; ticks `#C4C4C4`, 1 × 3 px. Windows has no dark trackbar: the
+dark variant uses a `#6B6B6B` border, `#404040` fill, a `#F2F2F2` hovered
+and `#6D6D6D` pressed thumb (not measured). The disabled thumb (`#CCCCCC`)
+is not measured either.
+
+Spin boxes: stacked arrows (`vertical_spin_indicators`), Windows 10's
+black 5 × 3 triangles (white in dark, `#6D6D6D` disabled) at Windows'
+place: 5 px below the field's top and above its bottom, 5 px from its
+right border (measured on the screen saver's delay field).
 
 #### Compositing model
 

@@ -22,6 +22,8 @@
 #include <QToolTip>
 #include <QSpinBox>
 #include <QLabel>
+#include <QHeaderView>
+#include <QTreeWidget>
 
 static QWidget *window;
 
@@ -110,7 +112,18 @@ int main(int argc, char **argv)
     spin->setSuffix(QStringLiteral(" ms"));
     grid->addWidget(new QLabel(QStringLiteral("Double-click interval:")), 9, 0);
     grid->addWidget(spin, 9, 1);
-    window->resize(380, 560);
+    // A Details view: column headers, sorted by name (ascending).
+    auto *tree = new QTreeWidget;
+    tree->setHeaderLabels({QStringLiteral("Name"), QStringLiteral("Date"), QStringLiteral("Type")});
+    tree->setRootIsDecorated(false);
+    for (const QString &name : {QStringLiteral("Pictures"), QStringLiteral("Camera roll")}) {
+        tree->addTopLevelItem(new QTreeWidgetItem({name, QStringLiteral("29/11/2026 20:50"), QStringLiteral("Folder")}));
+    }
+    tree->setSortingEnabled(true);
+    tree->sortByColumn(0, Qt::AscendingOrder);
+    tree->setFixedHeight(80);
+    grid->addWidget(tree, 10, 0, 1, 3);
+    window->resize(380, 660);
     window->show();
     QTest::qWaitForWindowExposed(window);
 
@@ -149,6 +162,13 @@ int main(int argc, char **argv)
         if (w->inherits("QTipLabel") && w->isVisible()) w->grab().save(QStringLiteral("tooltip.png"));
     }
     QToolTip::hideText();
+    // The Date column's header hovered; the spin box's up arrow hovered.
+    QHeaderView *header = tree->header();
+    QTest::mouseMove(header->viewport(), QPoint(header->sectionViewportPosition(1) + 20, header->height() / 2));
+    shot(QStringLiteral("header-hover"));
+    QTest::mouseMove(spin, QPoint(spin->width() - 6, spin->height() / 4));
+    shot(QStringLiteral("spin-hover"));
+    away();
     // The second tab, the list's second row and its scroll bar, hovered.
     const QRect second = tabs->tabBar()->tabRect(1);
     QTest::mouseMove(tabs->tabBar(), second.center());

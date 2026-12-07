@@ -683,6 +683,124 @@ def add_tool_arrows(root, colours, x0, y0):
             x += n + 4
 
 
+# Column headers (Explorer's Details view, measured in both modes): no
+# fill and a 1 px separator at each column's right end; a hovered or
+# pressed column is filled flat, its separator included. 25 px tall.
+# Labels #4C607A (light) or #DEDEDE (dark). Kvantum draws a column's
+# separator from its frame's right part when the theme has no
+# "header-separator", so each state can cover its own. The fills are
+# opaque (Kvantum paints that edge twice: a translucent one doubles).
+LIGHT_HEADER = {"separator": "#E5E5E5", "focused": "#D9EBF9", "pressed": "#BCDCF4",
+                "text": "#4C607A", "arrow": "#595959"}
+DARK_HEADER = {"separator": "#636363", "focused": "#434343", "pressed": "#838383",
+               "text": "#DEDEDE", "arrow": "#ACACAC"}
+HEADERS = {"Windows-modern": LIGHT_HEADER, "Windows-modernDark": DARK_HEADER}
+HEADER_TEXT_MARGIN = (3, 4, 7, 7)     # top, bottom, left, right: 25 px with Segoe UI 10 pt
+# Explorer's sort chevron, 9 x 5 (measured; its coverage, light), for an
+# ascending column. Qt calls ascending "SortDown" (QHeaderView, Dolphin),
+# which Kvantum draws with "<element>-down-": that one gets this glyph.
+SORT_ARROW = """
+...070...
+..0X690..
+.0X4.290.
+0X4...290
+03.....22
+"""
+SORT_ARROW_SIZE = 9
+
+
+def add_header(root, colours, x0, y0):
+    x = x0
+    for state in STATES:
+        fill = colours[state] if state in ("focused", "pressed") else None
+        edge = fill or colours["separator"]
+
+        def pixel(ax, ay, w, h, edge=edge, fill=fill):
+            return edge if ax == w - 1 else fill
+        add_pixel_frame(root, f"header-{state}", (0, 0, 0, 1), pixel, fill, x, y0)
+        x += CELL + 5
+    n = SORT_ARROW_SIZE
+    art = SORT_ARROW.strip("\n")
+    flipped = "\n".join(reversed(art.split("\n")))
+    rows = art.split("\n")
+    dx, dy = (n - len(rows[0])) // 2, (n - len(rows)) // 2
+    for direction, glyph in (("down", art), ("up", flipped)):
+        for state in STATES:
+            g = ET.SubElement(root, f"{{{SVG_NS}}}g", id=f"harrow-{direction}-{state}")
+            ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x), y=str(y0), width=str(n), height=str(n), fill="#000", opacity="0")
+            pixels(g, glyph, x + dx, y0 + dy, colours["arrow"] if state != "disabled" else DISABLED_TEXT)
+            x += n + 4
+
+
+# Spin boxes: Windows 10's up-down buttons are two framed 15 x 9 buttons
+# stacked at the field's end (measured), but Kvantum draws stacked
+# buttons as a square arrow each, over the field: only their triangles
+# are Windows'. A 5 x 3 triangle, black (light) or white (dark), grey
+# when disabled (#6D6D6D, measured), centred in a 9 px square.
+SPIN_ARROW = """
+..X..
+.XXX.
+XXXXX
+"""
+SPIN_ARROW_SIZE = 9
+SPIN_BUTTON_WIDTH = 17     # Windows' 18 px column, sharing the field's border
+LIGHT_SPIN = {"normal": "#000000", "focused": "#000000", "pressed": "#000000", "toggled": "#000000",
+              "disabled": DISABLED_TEXT}
+DARK_SPIN = {"normal": "#FFFFFF", "focused": "#FFFFFF", "pressed": "#FFFFFF", "toggled": "#FFFFFF",
+             "disabled": DISABLED_TEXT}
+SPINS = {"Windows-modern": LIGHT_SPIN, "Windows-modernDark": DARK_SPIN}
+
+
+def add_spin_arrows(root, colours, x0, y0):
+    n = SPIN_ARROW_SIZE
+    up = SPIN_ARROW.strip("\n")
+    down = "\n".join(reversed(up.split("\n")))
+    rows = up.split("\n")
+    dx, dy = (n - len(rows[0])) // 2, (n - len(rows)) // 2
+    x = x0
+    for prefix in ("", "flat-"):
+        for direction, art in (("up", up), ("down", down)):
+            for state, colour in colours.items():
+                g = ET.SubElement(root, f"{{{SVG_NS}}}g", id=f"{prefix}spin-{direction}-{state}")
+                ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x), y=str(y0), width=str(n), height=str(n), fill="#000", opacity="0")
+                pixels(g, art, x + dx, y0 + dy, colour)
+                x += n + 4
+
+
+# Sliders (Windows 10's trackbar, measured in Mouse settings; Windows has
+# no dark one, so the dark variant applies the same rules to dark
+# colours): a 4 px track, a 1 px border around its fill, the same on both
+# sides of the thumb; an 11 x 18 thumb in the accent, near-black hovered,
+# light grey pressed; ticks 1 px wide, 3 long. Windows points a thumb at
+# its ticks; Kvantum makes a tickless thumb square, so every thumb is
+# Windows' rectangle (no "-tickless" element).
+LIGHT_SLIDER = {"border": "#D6D6D6", "fill": "#E7EAEA", "tick": "#C4C4C4",
+                "thumb": {"normal": hexc(ACCENT), "focused": "#171717", "pressed": "#CCCCCC",
+                          "toggled": hexc(ACCENT), "disabled": "#CCCCCC"}}
+DARK_SLIDER = {"border": "#6B6B6B", "fill": "#404040", "tick": "#6B6B6B",
+               "thumb": {"normal": hexc(ACCENT), "focused": "#F2F2F2", "pressed": "#6D6D6D",
+                         "toggled": hexc(ACCENT), "disabled": "#6D6D6D"}}
+SLIDERS = {"Windows-modern": LIGHT_SLIDER, "Windows-modernDark": DARK_SLIDER}
+SLIDER_TRACK = 4
+# Along the track, across it: Windows' is 19 px across, but Kvantum
+# makes that even (SC_SliderGroove), and 18 sits evenly on the track.
+SLIDER_THUMB = (11, 18)
+
+
+def add_slider(root, colours, x0, y0):
+    x = x0
+    for state in STATES:
+        add_frame(root, "slider", state, colours["border"], colours["fill"], x, y0)
+        x += CELL + 6
+    w, h = SLIDER_THUMB
+    for state, colour in colours["thumb"].items():
+        rect(root, f"slidercursor-{state}", x, y0, w, h, colour)
+        x += w + 4
+    g = ET.SubElement(root, f"{{{SVG_NS}}}g", id="slider-tick-normal")
+    ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x), y=str(y0), width="5", height="1", fill="#000", opacity="0")
+    ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x + 1), y=str(y0), width="3", height="1", fill=colours["tick"])
+
+
 def set_keys(text, section, keys):
     """Set `keys` in [section] of a .kvconfig, keeping everything else."""
     lines = text.split("\n")
@@ -695,6 +813,11 @@ def set_keys(text, section, keys):
         for i in range(start + 1, end):
             if lines[i].split("=", 1)[0].strip() == key:
                 lines[i] = f"{key}={value}"
+                # A key given twice: Kvantum would read the last one.
+                dupes = [j for j in range(i + 1, end) if lines[j].split("=", 1)[0].strip() == key]
+                for j in reversed(dupes):
+                    del lines[j]
+                end -= len(dupes)
                 break
         else:
             at = end
@@ -764,6 +887,17 @@ def main():
         remove(root, re.compile(r"^tarrow-(up|down|left|right)-(%s)$" % "|".join(STATES)))
         add_tool_arrows(root, TOOL_ARROWS[theme], ORIGIN_X, y)
         y += TOOL_ARROW_SIZE + 10
+        remove(root, re.compile(r"^header-(%s)(-(%s))?$|^header-separator$|^harrow-(up|down)-(%s)$"
+                                % ("|".join(STATES), "|".join(PARTS), "|".join(STATES))))
+        add_header(root, HEADERS[theme], ORIGIN_X, y)
+        y += CELL + 10
+        remove(root, re.compile(r"^(flat-)?spin-(up|down)-(%s)$" % "|".join(STATES)))
+        add_spin_arrows(root, SPINS[theme], ORIGIN_X, y)
+        y += SPIN_ARROW_SIZE + 10
+        remove(root, re.compile(r"^slider-(%s)(-(%s))?$|^slidercursor(-tickless)?-(%s)$|^slider-tick-normal$"
+                                % ("|".join(STATES), "|".join(PARTS), "|".join(STATES))))
+        add_slider(root, SLIDERS[theme], ORIGIN_X, y)
+        y += CELL + 10
         ET.indent(tree, space=" ")
         tree.write(svg, encoding="unicode", xml_declaration=False)
         conf = kdir / f"{theme}.kvconfig"
@@ -815,6 +949,19 @@ def main():
         text = set_keys(text, "ItemView", {"text.press.color": SELECTED_TEXT[theme],
                                            "text.toggle.color": SELECTED_TEXT[theme]})
         text = set_keys(text, "TabFrame", {"frame.top": 1, "frame.bottom": 1, "frame.left": 1, "frame.right": 1})
+        ht, hb, hl, hr = HEADER_TEXT_MARGIN
+        hc = HEADERS[theme]["text"]
+        text = set_keys(text, "HeaderSection", {"frame.top": 0, "frame.bottom": 0, "frame.left": 0, "frame.right": 1,
+                                                "indicator.element": "harrow", "indicator.size": SORT_ARROW_SIZE,
+                                                "text.margin.top": ht, "text.margin.bottom": hb,
+                                                "text.margin.left": hl, "text.margin.right": hr,
+                                                "text.normal.color": hc, "text.focus.color": hc,
+                                                "text.press.color": hc, "text.toggle.color": hc})
+        text = set_keys(text, "%General", {"vertical_spin_indicators": "true", "spin_button_width": SPIN_BUTTON_WIDTH})
+        text = set_keys(text, "IndicatorSpinBox", {"indicator.element": "spin", "indicator.size": SPIN_ARROW_SIZE})
+        text = set_keys(text, "%General", {"slider_width": SLIDER_TRACK, "slider_handle_length": SLIDER_THUMB[0],
+                                           "slider_handle_width": SLIDER_THUMB[1], "tickless_slider_handle_size": 0})
+        text = set_keys(text, "Slider", {"frame.top": 1, "frame.bottom": 1, "frame.left": 1, "frame.right": 1})
         conf.write_text(text)
 
 

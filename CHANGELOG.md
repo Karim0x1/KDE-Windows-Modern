@@ -50,6 +50,13 @@ the `Version` field shared by every component's metadata.
   window is not focused; rows no longer alternate in Details view and
   other lists. The rubber band stays visible over items, and
   text selected in fields is black on blue (light).
+- Apps (Kvantum): column headers, sliders and number fields are Windows
+  10's, measured in both modes: Explorer's headers (no fill, thin
+  separators, blue-grey labels, a flat pale blue hover and its thin sort
+  chevron); the trackbar's 4 px grey track and rectangular accent thumb
+  (black hovered, grey pressed); and stacked black triangles in number
+  fields, without Windows' button frames, which Kvantum cannot draw
+  there.
 - Apps (Kvantum): tooltips are Windows 10's, opaque and square with a
   grey border and shadow; Dolphin's back, forward and split buttons show
   their menu arrow again (Explorer's small chevron).

@@ -35,7 +35,6 @@
  </g>
  <rect id="grip-focused" x="336" y="822.26" width="10" height="10" opacity="0" />
  <rect id="grip-pressed" x="351" y="822.26" width="10" height="10" opacity="0" />
- <rect id="slider-tick-normal" x="210" y="789.99" width="5" height="1" fill="#1E1E1E" />
  <g id="resize-grip-normal" transform="translate(86.5,-88)" opacity=".001">
   <rect x="375" y="87.5" width="25" height="25" opacity="0" />
   <path d="m400 95-17.5 17.5h17.5z" opacity=".3" />
@@ -66,26 +65,6 @@
  <path id="menubaritem-focused-bottomright" d="m136 953c3.2999 0 5.9999-2.7 5.9999-5.9999l-5.9999-1e-4z" fill="#000000" opacity=".1" stroke-width="1.04" />
  <path id="titlebar-normal" d="m223.93 399.69v32h32v-32z" fill="#F3F3F3" />
  <path id="titlebar-focused" d="m223.93 354.69v32h32v-32z" fill="#F9F9F9" />
- <g id="slider-normal-right" transform="translate(295.49 133.02)">
-  <rect x="34" y="162" width="8" height="8" fill="#8B8B8B" />
- </g>
- <rect id="slider-toggled-topright" x="309.49" y="287.02" width="8" height="8" fill="#0078D7" />
- <rect id="slider-toggled-bottomright" x="309.49" y="303.02" width="8" height="8" fill="#0078D7" />
- <rect id="slider-toggled-topleft" x="301.49" y="287.02" width="8" height="8" fill="#0078D7" />
- <rect id="slider-toggled-bottomleft" x="301.49" y="303.02" width="8" height="8" fill="#0078D7" />
- <rect id="slider-normal-topright" x="329.49" y="287.02" width="8" height="8" fill="#8B8B8B" />
- <rect id="slider-normal-bottomright" x="329.49" y="303.02" width="8" height="8" fill="#8B8B8B" />
- <rect id="slider-normal-topleft" x="321.49" y="287.02" width="8" height="8" fill="#8B8B8B" />
- <rect id="slider-normal-bottomleft" x="321.49" y="303.02" width="8" height="8" fill="#8B8B8B" />
- <g id="slider-toggled-right" transform="translate(275.49 133.02)">
-  <rect x="34" y="162" width="8" height="8" fill="#0078D7" />
- </g>
- <g id="slider-toggled-left" transform="translate(267.49 133.02)">
-  <rect x="34" y="162" width="8" height="8" fill="#0078D7" />
- </g>
- <g id="slider-normal-left" transform="translate(287.49 133.02)">
-  <rect x="34" y="162" width="8" height="8" fill="#8B8B8B" />
- </g>
  <rect id="tab-tear" x="95" y="615" width="15" height="15" fill="#0078D7" />
  <g id="menuitem-tearoff-focused" transform="translate(83.742 -272.34)">
   <rect transform="rotate(90)" x="686.5" y="-229.5" width="7" height="9" opacity="0" />
@@ -220,19 +199,6 @@
  <path id="menubaritem-toggled-bottom" d="m171 947h-17.999v6h18z" fill="#000000" opacity=".15" stroke-width="1.007" />
  <path id="menubaritem-toggled-bottomleft" d="m152 953c-3.2999 0-5.9999-2.7-5.9999-5.9999l5.9999-1.2e-4z" fill="#000000" opacity=".15" stroke-width="1.04" />
  <path id="menubaritem-toggled-bottomright" d="m172 953c3.2999 0 5.9999-2.7 5.9999-5.9999l-5.9999-1.2e-4z" fill="#000000" opacity=".15" stroke-width="1.04" />
- <path id="header-pressed" d="m146 104h-6v6h6z" fill="#E9E9E9" />
- <path id="header-toggled" d="m124 104h-6v6h6z" fill="#0078D7" />
- <path id="header-focused" d="m107 104h-6v6h6z" fill="#E9E9E9" />
- <path id="header-normal-bottom" d="m78 116h-6v6h6z" fill="#E5E5E5" />
- <path id="header-normal-bottomleft" d="m84 116h-6v6h6z" fill="#E5E5E5" />
- <path id="header-normal-bottomright" d="m90 116h-6v6h6z" fill="#E5E5E5" />
- <path id="header-normal-left" d="m90 110v-6h-6v6z" opacity=".001" />
- <path id="header-normal-right" d="m84 110v-6h-6v6z" opacity=".001" />
- <path id="header-normal-top" d="m78 110h-6v6h6z" fill="#E5E5E5" />
- <path id="header-normal-topright" d="m84 110h-6v6h6z" fill="#E5E5E5" />
- <path id="header-normal-topleft" d="m90 110h-6v6h6z" fill="#E5E5E5" />
- <path id="header-normal" d="m78 110v-6h-6v6z" fill="#fff" />
- <path id="header-separator" d="m72 110v-6h-6v6z" fill="#E5E5E5" />
  <path id="toolbar-handle" d="m245 107a5 5 0 0 1-10 0 5 5 0 1 1 10 0z" fill="#fff" opacity=".16" />
  <g id="focus-left" transform="translate(0 -21)">
   <path d="m183 121v10h2v-10z" opacity=".16" />
@@ -578,38 +544,6 @@
   <rect x="25" y="317" width="8" height="8" opacity=".001" />
   <rect transform="rotate(90)" x="320" y="-33" width="2" height="8" fill="#444" opacity=".3" />
  </g>
- <g id="spin-up-normal" transform="translate(187 -21)">
-  <rect x="15" y="317" width="8" height="8" opacity=".001" />
-  <path d="m18 317v3h-3v2h3v3h2v-3h3v-2h-3v-3z" fill="#444" />
- </g>
- <g id="spin-down-normal" transform="translate(177 -10)">
-  <rect x="25" y="317" width="8" height="8" opacity=".001" />
-  <rect transform="rotate(90)" x="320" y="-33" width="2" height="8" fill="#444" />
- </g>
- <g id="spin-up-focused" transform="translate(197 -21)">
-  <rect x="15" y="317" width="8" height="8" opacity=".001" />
-  <path d="m18 317v3h-3v2h3v3h2v-3h3v-2h-3v-3z" fill="#444" />
- </g>
- <g id="spin-down-focused" transform="translate(187 -10)">
-  <rect x="25" y="317" width="8" height="8" opacity=".001" />
-  <rect transform="rotate(90)" x="320" y="-33" width="2" height="8" fill="#444" />
- </g>
- <g id="spin-up-pressed" transform="translate(207 -21)">
-  <rect x="15" y="317" width="8" height="8" opacity=".001" />
-  <path d="m18 317v3h-3v2h3v3h2v-3h3v-2h-3v-3z" fill="#444" />
- </g>
- <g id="spin-down-pressed" transform="translate(197 -10)">
-  <rect x="25" y="317" width="8" height="8" opacity=".001" />
-  <rect transform="rotate(90)" x="320" y="-33" width="2" height="8" fill="#444" />
- </g>
- <g id="spin-up-disabled" transform="translate(217 -21)">
-  <rect x="15" y="317" width="8" height="8" opacity=".001" />
-  <path d="m18 317v3h-3v2h3v3h2v-3h3v-2h-3v-3z" fill="#444" opacity=".3" />
- </g>
- <g id="spin-down-disabled" transform="translate(207 -10)">
-  <rect x="25" y="317" width="8" height="8" opacity=".001" />
-  <rect transform="rotate(90)" x="320" y="-33" width="2" height="8" fill="#444" opacity=".3" />
- </g>
  <g id="flat-spin-plus-normal" transform="translate(228 -42)">
   <rect x="15" y="317" width="8" height="8" opacity=".001" />
   <path d="m18 317v3h-3v2h3v3h2v-3h3v-2h-3v-3z" fill="#fff" />
@@ -641,82 +575,6 @@
  <g id="flat-spin-minus-disabled" transform="translate(248 -31)">
   <rect x="25" y="317" width="8" height="8" opacity=".001" />
   <rect transform="rotate(90)" x="320" y="-33" width="2" height="8" fill="#fff" opacity=".3" />
- </g>
- <g id="flat-spin-up-normal" transform="translate(228 -21)">
-  <rect x="15" y="317" width="8" height="8" opacity=".001" />
-  <path d="m18 317v3h-3v2h3v3h2v-3h3v-2h-3v-3z" fill="#fff" />
- </g>
- <g id="flat-spin-down-normal" transform="translate(218 -10)">
-  <rect x="25" y="317" width="8" height="8" opacity=".001" />
-  <rect transform="rotate(90)" x="320" y="-33" width="2" height="8" fill="#fff" />
- </g>
- <g id="flat-spin-up-focused" transform="translate(238 -21)">
-  <rect x="15" y="317" width="8" height="8" opacity=".001" />
-  <path d="m18 317v3h-3v2h3v3h2v-3h3v-2h-3v-3z" fill="#fff" />
- </g>
- <g id="flat-spin-down-focused" transform="translate(228 -10)">
-  <rect x="25" y="317" width="8" height="8" opacity=".001" />
-  <rect transform="rotate(90)" x="320" y="-33" width="2" height="8" fill="#fff" />
- </g>
- <g id="flat-spin-up-pressed" transform="translate(248 -21)">
-  <rect x="15" y="317" width="8" height="8" opacity=".001" />
-  <path d="m18 317v3h-3v2h3v3h2v-3h3v-2h-3v-3z" fill="#fff" />
- </g>
- <g id="flat-spin-down-pressed" transform="translate(238 -10)">
-  <rect x="25" y="317" width="8" height="8" opacity=".001" />
-  <rect transform="rotate(90)" x="320" y="-33" width="2" height="8" fill="#fff" />
- </g>
- <g id="flat-spin-up-disabled" transform="translate(258 -21)">
-  <rect x="15" y="317" width="8" height="8" opacity=".001" />
-  <path d="m18 317v3h-3v2h3v3h2v-3h3v-2h-3v-3z" fill="#fff" opacity=".3" />
- </g>
- <g id="flat-spin-down-disabled" transform="translate(248 -10)">
-  <rect x="25" y="317" width="8" height="8" opacity=".001" />
-  <rect transform="rotate(90)" x="320" y="-33" width="2" height="8" fill="#fff" opacity=".3" />
- </g>
- <g id="slidercursor-tickless-normal" transform="translate(57.063 -130.71)">
-  <rect x="317" y="405" width="16" height="16" opacity=".001" />
-  <circle cx="325" cy="413" r="7" fill="#FFFFFF" stroke="#D5D5D5" stroke-width="1" />
-  <circle cx="325" cy="413" r="4" fill="#0078D7" />
- </g>
- <g id="slidercursor-tickless-pressed" transform="translate(57.063 -130.71)">
-  <rect x="361" y="405" width="16" height="16" opacity=".001" />
-  <circle cx="369" cy="413" r="9" fill="#0078D7" opacity=".3" />
-  <circle cx="369" cy="413" r="7" fill="#FFFFFF" stroke="#D5D5D5" stroke-width="1" />
-  <circle cx="369" cy="413" r="4" fill="#0078D7" />
- </g>
- <g id="slidercursor-tickless-focused" transform="translate(57.063 -130.71)">
-  <rect x="339" y="405" width="16" height="16" opacity=".001" />
-  <circle cx="347" cy="413" r="9" fill="#0078D7" opacity=".2" />
-  <circle cx="347" cy="413" r="7" fill="#FFFFFF" stroke="#D5D5D5" stroke-width="1" />
-  <circle cx="347" cy="413" r="4" fill="#0078D7" />
- </g>
- <g id="slidercursor-tickless-disabled" transform="translate(57.063 -130.71)">
-  <rect x="295" y="405" width="16" height="16" opacity=".001" />
-  <circle cx="303" cy="413" r="7" fill="#E5E5E5" stroke="#D5D5D5" stroke-width="1" />
-  <circle cx="303" cy="413" r="4" fill="#A0A0A0" />
- </g>
- <g id="slidercursor-normal" transform="translate(57.063 -130.71)">
-  <rect x="317" y="427" width="16" height="16" opacity=".001" />
-  <circle cx="325" cy="435" r="7" fill="#FFFFFF" stroke="#D5D5D5" stroke-width="1" />
-  <circle cx="325" cy="435" r="4" fill="#0078D7" />
- </g>
- <g id="slidercursor-focused" transform="translate(57.063 -130.71)">
-  <rect x="339" y="427" width="16" height="16" opacity=".001" />
-  <circle cx="347" cy="435" r="9" fill="#0078D7" opacity=".2" />
-  <circle cx="347" cy="435" r="7" fill="#FFFFFF" stroke="#D5D5D5" stroke-width="1" />
-  <circle cx="347" cy="435" r="4" fill="#0078D7" />
- </g>
- <g id="slidercursor-pressed" transform="translate(57.063 -130.71)">
-  <rect x="361" y="427" width="16" height="16" opacity=".001" />
-  <circle cx="369" cy="435" r="9" fill="#0078D7" opacity=".3" />
-  <circle cx="369" cy="435" r="7" fill="#FFFFFF" stroke="#D5D5D5" stroke-width="1" />
-  <circle cx="369" cy="435" r="4" fill="#0078D7" />
- </g>
- <g id="slidercursor-disabled" transform="translate(57.063 -130.71)">
-  <rect x="295" y="427" width="16" height="16" opacity=".001" />
-  <circle cx="303" cy="435" r="7" fill="#E5E5E5" stroke="#D5D5D5" stroke-width="1" />
-  <circle cx="303" cy="435" r="4" fill="#A0A0A0" />
  </g>
  <rect id="dock-normal" x="355.99" y="946.25" width="30" height="30" fill="#F9F9F9" />
  <g transform="translate(.99479 -223.75)" fill="#A0A0A0">
@@ -4327,5 +4185,751 @@
   <rect x="2230" y="259" width="1" height="1" fill="#BFBFBF" opacity="1" />
   <rect x="2231" y="259" width="1" height="1" fill="#BFBFBF" opacity="0.55" />
   <rect x="2230" y="260" width="1" height="1" fill="#BFBFBF" opacity="0.45" />
+ </g>
+ <g id="header-normal">
+  <rect x="2000" y="272" width="4" height="4" fill="#000" opacity="0" />
+ </g>
+ <g id="header-normal-right">
+  <rect x="2004" y="272" width="1" height="4" fill="#000" opacity="0" />
+  <rect x="2004" y="272" width="1" height="4" fill="#E5E5E5" />
+ </g>
+ <g id="header-focused">
+  <rect x="2009" y="272" width="4" height="4" fill="#000" opacity="0" />
+  <rect x="2009" y="272" width="4" height="4" fill="#D9EBF9" />
+ </g>
+ <g id="header-focused-right">
+  <rect x="2013" y="272" width="1" height="4" fill="#000" opacity="0" />
+  <rect x="2013" y="272" width="1" height="4" fill="#D9EBF9" />
+ </g>
+ <g id="header-pressed">
+  <rect x="2018" y="272" width="4" height="4" fill="#000" opacity="0" />
+  <rect x="2018" y="272" width="4" height="4" fill="#BCDCF4" />
+ </g>
+ <g id="header-pressed-right">
+  <rect x="2022" y="272" width="1" height="4" fill="#000" opacity="0" />
+  <rect x="2022" y="272" width="1" height="4" fill="#BCDCF4" />
+ </g>
+ <g id="header-toggled">
+  <rect x="2027" y="272" width="4" height="4" fill="#000" opacity="0" />
+ </g>
+ <g id="header-toggled-right">
+  <rect x="2031" y="272" width="1" height="4" fill="#000" opacity="0" />
+  <rect x="2031" y="272" width="1" height="4" fill="#E5E5E5" />
+ </g>
+ <g id="header-disabled">
+  <rect x="2036" y="272" width="4" height="4" fill="#000" opacity="0" />
+ </g>
+ <g id="header-disabled-right">
+  <rect x="2040" y="272" width="1" height="4" fill="#000" opacity="0" />
+  <rect x="2040" y="272" width="1" height="4" fill="#E5E5E5" />
+ </g>
+ <g id="harrow-down-normal">
+  <rect x="2045" y="272" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2048" y="274" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2049" y="274" width="1" height="1" fill="#595959" opacity="0.75" />
+  <rect x="2050" y="274" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2047" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2048" y="275" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2049" y="275" width="1" height="1" fill="#595959" opacity="0.65" />
+  <rect x="2050" y="275" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2051" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2046" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2047" y="276" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2048" y="276" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2050" y="276" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2051" y="276" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2052" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2045" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2046" y="277" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2047" y="277" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2051" y="277" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2052" y="277" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2053" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2045" y="278" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2046" y="278" width="1" height="1" fill="#595959" opacity="0.35" />
+  <rect x="2052" y="278" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2053" y="278" width="1" height="1" fill="#595959" opacity="0.25" />
+ </g>
+ <g id="harrow-down-focused">
+  <rect x="2058" y="272" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2061" y="274" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2062" y="274" width="1" height="1" fill="#595959" opacity="0.75" />
+  <rect x="2063" y="274" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2060" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2061" y="275" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2062" y="275" width="1" height="1" fill="#595959" opacity="0.65" />
+  <rect x="2063" y="275" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2064" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2059" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2060" y="276" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2061" y="276" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2063" y="276" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2064" y="276" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2065" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2058" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2059" y="277" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2060" y="277" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2064" y="277" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2065" y="277" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2066" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2058" y="278" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2059" y="278" width="1" height="1" fill="#595959" opacity="0.35" />
+  <rect x="2065" y="278" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2066" y="278" width="1" height="1" fill="#595959" opacity="0.25" />
+ </g>
+ <g id="harrow-down-pressed">
+  <rect x="2071" y="272" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2074" y="274" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2075" y="274" width="1" height="1" fill="#595959" opacity="0.75" />
+  <rect x="2076" y="274" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2073" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2074" y="275" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2075" y="275" width="1" height="1" fill="#595959" opacity="0.65" />
+  <rect x="2076" y="275" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2077" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2072" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2073" y="276" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2074" y="276" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2076" y="276" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2077" y="276" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2078" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2071" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2072" y="277" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2073" y="277" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2077" y="277" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2078" y="277" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2079" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2071" y="278" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2072" y="278" width="1" height="1" fill="#595959" opacity="0.35" />
+  <rect x="2078" y="278" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2079" y="278" width="1" height="1" fill="#595959" opacity="0.25" />
+ </g>
+ <g id="harrow-down-toggled">
+  <rect x="2084" y="272" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2087" y="274" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2088" y="274" width="1" height="1" fill="#595959" opacity="0.75" />
+  <rect x="2089" y="274" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2086" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2087" y="275" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2088" y="275" width="1" height="1" fill="#595959" opacity="0.65" />
+  <rect x="2089" y="275" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2090" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2085" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2086" y="276" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2087" y="276" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2089" y="276" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2090" y="276" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2091" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2084" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2085" y="277" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2086" y="277" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2090" y="277" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2091" y="277" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2092" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2084" y="278" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2085" y="278" width="1" height="1" fill="#595959" opacity="0.35" />
+  <rect x="2091" y="278" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2092" y="278" width="1" height="1" fill="#595959" opacity="0.25" />
+ </g>
+ <g id="harrow-down-disabled">
+  <rect x="2097" y="272" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2100" y="274" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2101" y="274" width="1" height="1" fill="#6D6D6D" opacity="0.75" />
+  <rect x="2102" y="274" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2099" y="275" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2100" y="275" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2101" y="275" width="1" height="1" fill="#6D6D6D" opacity="0.65" />
+  <rect x="2102" y="275" width="1" height="1" fill="#6D6D6D" opacity="0.95" />
+  <rect x="2103" y="275" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2098" y="276" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2099" y="276" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2100" y="276" width="1" height="1" fill="#6D6D6D" opacity="0.45" />
+  <rect x="2102" y="276" width="1" height="1" fill="#6D6D6D" opacity="0.25" />
+  <rect x="2103" y="276" width="1" height="1" fill="#6D6D6D" opacity="0.95" />
+  <rect x="2104" y="276" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2097" y="277" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2098" y="277" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2099" y="277" width="1" height="1" fill="#6D6D6D" opacity="0.45" />
+  <rect x="2103" y="277" width="1" height="1" fill="#6D6D6D" opacity="0.25" />
+  <rect x="2104" y="277" width="1" height="1" fill="#6D6D6D" opacity="0.95" />
+  <rect x="2105" y="277" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2097" y="278" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2098" y="278" width="1" height="1" fill="#6D6D6D" opacity="0.35" />
+  <rect x="2104" y="278" width="1" height="1" fill="#6D6D6D" opacity="0.25" />
+  <rect x="2105" y="278" width="1" height="1" fill="#6D6D6D" opacity="0.25" />
+ </g>
+ <g id="harrow-up-normal">
+  <rect x="2110" y="272" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2110" y="274" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2111" y="274" width="1" height="1" fill="#595959" opacity="0.35" />
+  <rect x="2117" y="274" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2118" y="274" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2110" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2111" y="275" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2112" y="275" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2116" y="275" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2117" y="275" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2118" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2111" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2112" y="276" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2113" y="276" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2115" y="276" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2116" y="276" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2117" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2112" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2113" y="277" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2114" y="277" width="1" height="1" fill="#595959" opacity="0.65" />
+  <rect x="2115" y="277" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2116" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2113" y="278" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2114" y="278" width="1" height="1" fill="#595959" opacity="0.75" />
+  <rect x="2115" y="278" width="1" height="1" fill="#595959" opacity="0.05" />
+ </g>
+ <g id="harrow-up-focused">
+  <rect x="2123" y="272" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2123" y="274" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2124" y="274" width="1" height="1" fill="#595959" opacity="0.35" />
+  <rect x="2130" y="274" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2131" y="274" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2123" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2124" y="275" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2125" y="275" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2129" y="275" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2130" y="275" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2131" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2124" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2125" y="276" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2126" y="276" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2128" y="276" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2129" y="276" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2130" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2125" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2126" y="277" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2127" y="277" width="1" height="1" fill="#595959" opacity="0.65" />
+  <rect x="2128" y="277" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2129" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2126" y="278" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2127" y="278" width="1" height="1" fill="#595959" opacity="0.75" />
+  <rect x="2128" y="278" width="1" height="1" fill="#595959" opacity="0.05" />
+ </g>
+ <g id="harrow-up-pressed">
+  <rect x="2136" y="272" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2136" y="274" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2137" y="274" width="1" height="1" fill="#595959" opacity="0.35" />
+  <rect x="2143" y="274" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2144" y="274" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2136" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2137" y="275" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2138" y="275" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2142" y="275" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2143" y="275" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2144" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2137" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2138" y="276" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2139" y="276" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2141" y="276" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2142" y="276" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2143" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2138" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2139" y="277" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2140" y="277" width="1" height="1" fill="#595959" opacity="0.65" />
+  <rect x="2141" y="277" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2142" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2139" y="278" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2140" y="278" width="1" height="1" fill="#595959" opacity="0.75" />
+  <rect x="2141" y="278" width="1" height="1" fill="#595959" opacity="0.05" />
+ </g>
+ <g id="harrow-up-toggled">
+  <rect x="2149" y="272" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2149" y="274" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2150" y="274" width="1" height="1" fill="#595959" opacity="0.35" />
+  <rect x="2156" y="274" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2157" y="274" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2149" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2150" y="275" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2151" y="275" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2155" y="275" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2156" y="275" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2157" y="275" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2150" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2151" y="276" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2152" y="276" width="1" height="1" fill="#595959" opacity="0.45" />
+  <rect x="2154" y="276" width="1" height="1" fill="#595959" opacity="0.25" />
+  <rect x="2155" y="276" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2156" y="276" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2151" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2152" y="277" width="1" height="1" fill="#595959" opacity="1" />
+  <rect x="2153" y="277" width="1" height="1" fill="#595959" opacity="0.65" />
+  <rect x="2154" y="277" width="1" height="1" fill="#595959" opacity="0.95" />
+  <rect x="2155" y="277" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2152" y="278" width="1" height="1" fill="#595959" opacity="0.05" />
+  <rect x="2153" y="278" width="1" height="1" fill="#595959" opacity="0.75" />
+  <rect x="2154" y="278" width="1" height="1" fill="#595959" opacity="0.05" />
+ </g>
+ <g id="harrow-up-disabled">
+  <rect x="2162" y="272" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2162" y="274" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2163" y="274" width="1" height="1" fill="#6D6D6D" opacity="0.35" />
+  <rect x="2169" y="274" width="1" height="1" fill="#6D6D6D" opacity="0.25" />
+  <rect x="2170" y="274" width="1" height="1" fill="#6D6D6D" opacity="0.25" />
+  <rect x="2162" y="275" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2163" y="275" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2164" y="275" width="1" height="1" fill="#6D6D6D" opacity="0.45" />
+  <rect x="2168" y="275" width="1" height="1" fill="#6D6D6D" opacity="0.25" />
+  <rect x="2169" y="275" width="1" height="1" fill="#6D6D6D" opacity="0.95" />
+  <rect x="2170" y="275" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2163" y="276" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2164" y="276" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2165" y="276" width="1" height="1" fill="#6D6D6D" opacity="0.45" />
+  <rect x="2167" y="276" width="1" height="1" fill="#6D6D6D" opacity="0.25" />
+  <rect x="2168" y="276" width="1" height="1" fill="#6D6D6D" opacity="0.95" />
+  <rect x="2169" y="276" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2164" y="277" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2165" y="277" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2166" y="277" width="1" height="1" fill="#6D6D6D" opacity="0.65" />
+  <rect x="2167" y="277" width="1" height="1" fill="#6D6D6D" opacity="0.95" />
+  <rect x="2168" y="277" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2165" y="278" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+  <rect x="2166" y="278" width="1" height="1" fill="#6D6D6D" opacity="0.75" />
+  <rect x="2167" y="278" width="1" height="1" fill="#6D6D6D" opacity="0.05" />
+ </g>
+ <g id="spin-up-normal">
+  <rect x="2000" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2004" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2003" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2004" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2005" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2002" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2003" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2004" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2005" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2006" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="spin-up-focused">
+  <rect x="2013" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2017" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2016" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2017" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2018" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2015" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2016" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2017" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2018" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2019" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="spin-up-pressed">
+  <rect x="2026" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2030" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2029" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2030" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2031" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2028" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2029" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2030" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2031" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2032" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="spin-up-toggled">
+  <rect x="2039" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2043" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2042" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2043" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2044" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2041" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2042" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2043" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2044" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2045" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="spin-up-disabled">
+  <rect x="2052" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2056" y="289" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2055" y="290" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2056" y="290" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2057" y="290" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2054" y="291" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2055" y="291" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2056" y="291" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2057" y="291" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2058" y="291" width="1" height="1" fill="#6D6D6D" opacity="1" />
+ </g>
+ <g id="spin-down-normal">
+  <rect x="2065" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2067" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2068" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2069" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2070" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2071" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2068" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2069" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2070" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2069" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="spin-down-focused">
+  <rect x="2078" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2080" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2081" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2082" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2083" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2084" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2081" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2082" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2083" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2082" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="spin-down-pressed">
+  <rect x="2091" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2093" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2094" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2095" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2096" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2097" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2094" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2095" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2096" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2095" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="spin-down-toggled">
+  <rect x="2104" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2106" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2107" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2108" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2109" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2110" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2107" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2108" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2109" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2108" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="spin-down-disabled">
+  <rect x="2117" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2119" y="289" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2120" y="289" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2121" y="289" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2122" y="289" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2123" y="289" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2120" y="290" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2121" y="290" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2122" y="290" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2121" y="291" width="1" height="1" fill="#6D6D6D" opacity="1" />
+ </g>
+ <g id="flat-spin-up-normal">
+  <rect x="2130" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2134" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2133" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2134" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2135" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2132" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2133" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2134" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2135" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2136" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="flat-spin-up-focused">
+  <rect x="2143" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2147" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2146" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2147" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2148" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2145" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2146" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2147" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2148" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2149" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="flat-spin-up-pressed">
+  <rect x="2156" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2160" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2159" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2160" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2161" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2158" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2159" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2160" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2161" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2162" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="flat-spin-up-toggled">
+  <rect x="2169" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2173" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2172" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2173" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2174" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2171" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2172" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2173" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2174" y="291" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2175" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="flat-spin-up-disabled">
+  <rect x="2182" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2186" y="289" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2185" y="290" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2186" y="290" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2187" y="290" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2184" y="291" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2185" y="291" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2186" y="291" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2187" y="291" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2188" y="291" width="1" height="1" fill="#6D6D6D" opacity="1" />
+ </g>
+ <g id="flat-spin-down-normal">
+  <rect x="2195" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2197" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2198" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2199" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2200" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2201" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2198" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2199" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2200" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2199" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="flat-spin-down-focused">
+  <rect x="2208" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2210" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2211" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2212" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2213" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2214" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2211" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2212" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2213" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2212" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="flat-spin-down-pressed">
+  <rect x="2221" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2223" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2224" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2225" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2226" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2227" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2224" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2225" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2226" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2225" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="flat-spin-down-toggled">
+  <rect x="2234" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2236" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2237" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2238" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2239" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2240" y="289" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2237" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2238" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2239" y="290" width="1" height="1" fill="#000000" opacity="1" />
+  <rect x="2238" y="291" width="1" height="1" fill="#000000" opacity="1" />
+ </g>
+ <g id="flat-spin-down-disabled">
+  <rect x="2247" y="286" width="9" height="9" fill="#000" opacity="0" />
+  <rect x="2249" y="289" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2250" y="289" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2251" y="289" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2252" y="289" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2253" y="289" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2250" y="290" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2251" y="290" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2252" y="290" width="1" height="1" fill="#6D6D6D" opacity="1" />
+  <rect x="2251" y="291" width="1" height="1" fill="#6D6D6D" opacity="1" />
+ </g>
+ <g id="slider-normal">
+  <rect x="2001" y="306" width="4" height="4" fill="#000" opacity="0" />
+  <rect x="2001" y="306" width="4" height="4" fill="#E7EAEA" />
+ </g>
+ <g id="slider-normal-top">
+  <rect x="2001" y="305" width="4" height="1" fill="#000" opacity="0" />
+  <rect x="2001" y="305" width="4" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-normal-bottom">
+  <rect x="2001" y="310" width="4" height="1" fill="#000" opacity="0" />
+  <rect x="2001" y="310" width="4" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-normal-left">
+  <rect x="2000" y="306" width="1" height="4" fill="#000" opacity="0" />
+  <rect x="2000" y="306" width="1" height="4" fill="#D6D6D6" />
+ </g>
+ <g id="slider-normal-right">
+  <rect x="2005" y="306" width="1" height="4" fill="#000" opacity="0" />
+  <rect x="2005" y="306" width="1" height="4" fill="#D6D6D6" />
+ </g>
+ <g id="slider-normal-topleft">
+  <rect x="2000" y="305" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2000" y="305" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-normal-topright">
+  <rect x="2005" y="305" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2005" y="305" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-normal-bottomleft">
+  <rect x="2000" y="310" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2000" y="310" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-normal-bottomright">
+  <rect x="2005" y="310" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2005" y="310" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-focused">
+  <rect x="2011" y="306" width="4" height="4" fill="#000" opacity="0" />
+  <rect x="2011" y="306" width="4" height="4" fill="#E7EAEA" />
+ </g>
+ <g id="slider-focused-top">
+  <rect x="2011" y="305" width="4" height="1" fill="#000" opacity="0" />
+  <rect x="2011" y="305" width="4" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-focused-bottom">
+  <rect x="2011" y="310" width="4" height="1" fill="#000" opacity="0" />
+  <rect x="2011" y="310" width="4" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-focused-left">
+  <rect x="2010" y="306" width="1" height="4" fill="#000" opacity="0" />
+  <rect x="2010" y="306" width="1" height="4" fill="#D6D6D6" />
+ </g>
+ <g id="slider-focused-right">
+  <rect x="2015" y="306" width="1" height="4" fill="#000" opacity="0" />
+  <rect x="2015" y="306" width="1" height="4" fill="#D6D6D6" />
+ </g>
+ <g id="slider-focused-topleft">
+  <rect x="2010" y="305" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2010" y="305" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-focused-topright">
+  <rect x="2015" y="305" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2015" y="305" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-focused-bottomleft">
+  <rect x="2010" y="310" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2010" y="310" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-focused-bottomright">
+  <rect x="2015" y="310" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2015" y="310" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-pressed">
+  <rect x="2021" y="306" width="4" height="4" fill="#000" opacity="0" />
+  <rect x="2021" y="306" width="4" height="4" fill="#E7EAEA" />
+ </g>
+ <g id="slider-pressed-top">
+  <rect x="2021" y="305" width="4" height="1" fill="#000" opacity="0" />
+  <rect x="2021" y="305" width="4" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-pressed-bottom">
+  <rect x="2021" y="310" width="4" height="1" fill="#000" opacity="0" />
+  <rect x="2021" y="310" width="4" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-pressed-left">
+  <rect x="2020" y="306" width="1" height="4" fill="#000" opacity="0" />
+  <rect x="2020" y="306" width="1" height="4" fill="#D6D6D6" />
+ </g>
+ <g id="slider-pressed-right">
+  <rect x="2025" y="306" width="1" height="4" fill="#000" opacity="0" />
+  <rect x="2025" y="306" width="1" height="4" fill="#D6D6D6" />
+ </g>
+ <g id="slider-pressed-topleft">
+  <rect x="2020" y="305" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2020" y="305" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-pressed-topright">
+  <rect x="2025" y="305" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2025" y="305" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-pressed-bottomleft">
+  <rect x="2020" y="310" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2020" y="310" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-pressed-bottomright">
+  <rect x="2025" y="310" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2025" y="310" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-toggled">
+  <rect x="2031" y="306" width="4" height="4" fill="#000" opacity="0" />
+  <rect x="2031" y="306" width="4" height="4" fill="#E7EAEA" />
+ </g>
+ <g id="slider-toggled-top">
+  <rect x="2031" y="305" width="4" height="1" fill="#000" opacity="0" />
+  <rect x="2031" y="305" width="4" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-toggled-bottom">
+  <rect x="2031" y="310" width="4" height="1" fill="#000" opacity="0" />
+  <rect x="2031" y="310" width="4" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-toggled-left">
+  <rect x="2030" y="306" width="1" height="4" fill="#000" opacity="0" />
+  <rect x="2030" y="306" width="1" height="4" fill="#D6D6D6" />
+ </g>
+ <g id="slider-toggled-right">
+  <rect x="2035" y="306" width="1" height="4" fill="#000" opacity="0" />
+  <rect x="2035" y="306" width="1" height="4" fill="#D6D6D6" />
+ </g>
+ <g id="slider-toggled-topleft">
+  <rect x="2030" y="305" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2030" y="305" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-toggled-topright">
+  <rect x="2035" y="305" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2035" y="305" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-toggled-bottomleft">
+  <rect x="2030" y="310" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2030" y="310" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-toggled-bottomright">
+  <rect x="2035" y="310" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2035" y="310" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-disabled">
+  <rect x="2041" y="306" width="4" height="4" fill="#000" opacity="0" />
+  <rect x="2041" y="306" width="4" height="4" fill="#E7EAEA" />
+ </g>
+ <g id="slider-disabled-top">
+  <rect x="2041" y="305" width="4" height="1" fill="#000" opacity="0" />
+  <rect x="2041" y="305" width="4" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-disabled-bottom">
+  <rect x="2041" y="310" width="4" height="1" fill="#000" opacity="0" />
+  <rect x="2041" y="310" width="4" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-disabled-left">
+  <rect x="2040" y="306" width="1" height="4" fill="#000" opacity="0" />
+  <rect x="2040" y="306" width="1" height="4" fill="#D6D6D6" />
+ </g>
+ <g id="slider-disabled-right">
+  <rect x="2045" y="306" width="1" height="4" fill="#000" opacity="0" />
+  <rect x="2045" y="306" width="1" height="4" fill="#D6D6D6" />
+ </g>
+ <g id="slider-disabled-topleft">
+  <rect x="2040" y="305" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2040" y="305" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-disabled-topright">
+  <rect x="2045" y="305" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2045" y="305" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-disabled-bottomleft">
+  <rect x="2040" y="310" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2040" y="310" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slider-disabled-bottomright">
+  <rect x="2045" y="310" width="1" height="1" fill="#000" opacity="0" />
+  <rect x="2045" y="310" width="1" height="1" fill="#D6D6D6" />
+ </g>
+ <g id="slidercursor-normal">
+  <rect x="2050" y="305" width="11" height="18" fill="#0078D7" />
+ </g>
+ <g id="slidercursor-focused">
+  <rect x="2065" y="305" width="11" height="18" fill="#171717" />
+ </g>
+ <g id="slidercursor-pressed">
+  <rect x="2080" y="305" width="11" height="18" fill="#CCCCCC" />
+ </g>
+ <g id="slidercursor-toggled">
+  <rect x="2095" y="305" width="11" height="18" fill="#0078D7" />
+ </g>
+ <g id="slidercursor-disabled">
+  <rect x="2110" y="305" width="11" height="18" fill="#CCCCCC" />
+ </g>
+ <g id="slider-tick-normal">
+  <rect x="2125" y="305" width="5" height="1" fill="#000" opacity="0" />
+  <rect x="2126" y="305" width="3" height="1" fill="#C4C4C4" />
  </g>
 </svg>
