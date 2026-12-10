@@ -50,6 +50,11 @@ the `Version` field shared by every component's metadata.
   window is not focused; rows no longer alternate in Details view and
   other lists. The rubber band stays visible over items, and
   text selected in fields is black on blue (light).
+- Apps (Kvantum) at fractional scales (175%): check marks, radio dots and
+  every arrow and chevron are drawn as shapes following Windows' glyphs
+  instead of copies of its 100% pixels, which blurred when scaled; button
+  borders are 1 px, so they stay sharp too (the default button's accent
+  border is 1 px instead of Windows' 2).
 - Apps (Kvantum): toolbar buttons and menu bar items are Windows 10's,
   measured (Device Manager, Notepad): flat at rest, pale blue with a thin
   blue border when hovered, a shade deeper when held, open or checked

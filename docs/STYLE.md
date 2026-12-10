@@ -1026,16 +1026,16 @@ Properties; measured in the VM at 100%):
 | Control | Rest | Hovered | Pressed | Disabled |
 |---|---|---|---|---|
 | Button, combo | `#ADADAD` border, `#E1E1E1` fill | accent border, `#E5F1FB` | `#005499`, `#CCE4F7` | `#BFBFBF`, `#CCCCCC` |
-| Default button | 2 px accent border | as a button | as a button | — |
+| Default button | 1 px accent border (Windows: 2 px) | as a button | as a button | — |
 | Text field | `#7A7A7A` border, white | (none: see below) | focused: accent border | `#CCCCCC` |
 
 Windows 10 has no dark Win32 controls, so the dark variant applies the
 same rules to dark colours: Explorer's dark search box (`#535353` on
 `#191919`, measured) for text fields, `#333333` buttons lit by the accent.
 
-Check boxes and radio buttons are 13 px, drawn from Windows' own pixels
-(the outline, check and dot, their antialiasing kept as opacity), in
-`#333333` on white, `#0078D7` when hovered, `#CCCCCC` when disabled.
+Check boxes and radio buttons are 13 px, in `#333333` on white, `#0078D7`
+when hovered, `#CCCCCC` when disabled; the check, ring and dot are shapes
+following Windows' (see "Marks are shapes" below).
 
 Tabs (Folder Options): the selected tab is white, open into the page and
 2 px taller; the others show the window's colour with the same `#D9D9D9`
@@ -1054,8 +1054,8 @@ font, Notepad's 19). Dark: Explorer's dark list colours (no dark Win32
 toolbars exist).
 
 The drop-down arrow of combo boxes and menu buttons
-(`[PanelButtonCommand]`, `arrow-*`) is the Run dialog's 10 × 6 chevron,
-its coverage kept as opacity, black (white in dark), in a 10 px square.
+(`[PanelButtonCommand]`, `arrow-*`) is the Run dialog's thin 10 × 6
+chevron, black (white in dark), in a 10 px square.
 
 Group boxes (the Mouse control panel): a square 1 px `#DCDCDC` frame
 (`group-normal`; `#3F3F3F` dark), the title on its top line
@@ -1079,8 +1079,8 @@ square, a 1 px `#A0A0A0` border with 4 px inside it above and below and
 dark; `spread_menuitems=false`), separators a 1 px line (`#919191` /
 `#808080`) in a 7 px row, 8 px in from the items' sides, and Windows' 5 px
 shadow to the right and below only. A checked item shows a bare check
-and a selected radio item a 6 px dot, in the text's colour, drawn from
-Windows' pixels (the desktop's View menu) at `check_size`; unchecked ones
+and a selected radio item a 6 px dot, in the text's colour, shaped as
+Windows' (the desktop's View menu) at `check_size`; unchecked ones
 show nothing. A submenu's arrow is Windows' thin 13 px chevron
 (`menuitem-right-*`, `[MenuItem] indicator.size=13`). Menu text is black
 (light) or white (dark); disabled text is Windows' `#6D6D6D` in both modes
@@ -1091,13 +1091,15 @@ scroll bars, progress bars, check boxes) from the same rules.
 
 Kvantum limits:
 
-- **Fractional scales (175%) soften measured pixel art**: Kvantum
-  stretches each element to the device size, so 1 px borders stay sharp
-  (a solid 2 px at 175%) but the 13 px check marks, radio dots, arrows and
-  chevrons, drawn from Windows' pixels, blur a little, and the buttons'
-  2 px frame (border, then a pixel of fill) gets 3 device px, its inner
-  edge blended. A single SVG cannot be both Windows' exact pixels at 100%
-  and sharp at 175%; the theme keeps the 100% pixels.
+- **Marks are shapes, not Windows' pixels** (sharp at 175% over exact at
+  100%): Kvantum stretches each element to the device size, and one SVG
+  cannot be both. Checks, radio rings and dots, and every arrow and
+  chevron (combo, scroll bar, sort, spin, tool button and submenu arrows)
+  are lines, polygons and circles that follow the measured glyphs' size,
+  position and weight (`GLYPHS` in `scripts/theme/kvantum.py`): close to
+  Windows' pixels at 100%, clean when scaled. Copied pixel art (its
+  antialiasing kept as opacity) blurred into a patchwork at 175%. 1 px
+  borders were already sharp (a solid 2 px at 175%).
 
 - **No pressed check box or radio**: Kvantum draws a held one hovered
   (Windows: `#005499` on `#CCE4F7`).
@@ -1146,10 +1148,11 @@ Kvantum limits:
   the hovered one; ours sits 5 px lower, level with the hovered item's top.
 - **No hovered text field.** Kvantum draws a line edit at rest or
   focused only (Windows 10 darkens a hovered field's border to `#171717`).
-- **The default button is a frame.** Kvantum draws `button-default-*`
-  in place of the button's frame in every state, over the state's
-  interior, so buttons have 2 px frames (border, then a pixel of fill) to
-  give the default button Windows' 2 px accent border.
+- **The default button's border is 1 px** (Windows: 2 px). Kvantum draws
+  `button-default-*` in place of the button's frame, over the state's
+  interior, so a 2 px accent border needs 2 px frames on every button
+  (the border, then a pixel of fill), whose inner edge blurs at 175%.
+  Buttons have 1 px frames; the default one a 1 px accent border.
 
 #### List and file selection
 

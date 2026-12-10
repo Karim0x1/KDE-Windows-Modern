@@ -18,7 +18,8 @@ Light: Windows 10's Win32 controls, measured in a Windows 10 VM at 100%
     hovered       accent border, accent 10% over white (#E5F1FB)
     pressed       accent darkened 30% (#005499), accent 20% over white (#CCE4F7)
     disabled      #BFBFBF border, #CCCCCC fill
-  default button  a 2 px accent border (lit like the others when hovered)
+  default button  a 2 px accent border (lit like the others when hovered);
+                  ours is 1 px (sharp when scaled, see WIDTH)
   text field      1 px #7A7A7A border, white fill; focused, the accent
                   (Windows 10's Edit; its read-only field has #CCCCCC)
 
@@ -26,8 +27,7 @@ Light: Windows 10's Win32 controls, measured in a Windows 10 VM at 100%
                   check, a 7 px square for "partly", a 7 px dot) in the
                   outline's colour; hovered #0078D7; disabled #CCCCCC
                   (pressed, #005499 on #CCE4F7: Kvantum has no such
-                  state). The outline, check and dot are Windows' own
-                  pixels (their antialiasing kept as opacity).
+                  state). The marks are drawn as shapes (see GLYPHS).
   tabs, scroll bars, progress bars, menus: see their sections below.
 
 Windows 10 darkens a hovered text field's border (#171717); Kvantum draws
@@ -110,10 +110,16 @@ VARIANTS = {
     "Windows-modern": {"button": LIGHT_BUTTON, "combo": LIGHT_BUTTON, "lineedit": LIGHT_FIELD},
     "Windows-modernDark": {"button": DARK_BUTTON, "combo": DARK_BUTTON, "lineedit": DARK_FIELD},
 }
-# Frame width per element. Windows 10's default button has a 2 px accent
-# border; Kvantum draws it with the button's frame, so buttons (and combos,
-# which look the same) get 2 px frames: the border and a pixel of fill.
-WIDTH = {"button": 2, "combo": 2, "lineedit": 1}
+# Frame width per element: 1 px. Windows 10's default button has a 2 px
+# accent border, which Kvantum could only draw with 2 px frames on every
+# button (the border, then a pixel of fill); scaled (175%) that inner
+# pixel's edge falls mid-pixel and blurs the border. Ours has a 1 px one.
+WIDTH = {"button": 1, "combo": 1, "lineedit": 1}
+# The text's margins inside the frame, one more than Fluent's so buttons
+# keep their size with the thinner frame.
+TEXT_MARGIN = {"PanelButtonCommand": {"text.margin.top": 4, "text.margin.bottom": 4, "text.margin.left": 4, "text.margin.right": 4},
+               "ComboBox": {"text.margin.top": 3, "text.margin.bottom": 3,
+                            "text.margin.left": 3, "text.margin.right": 3}}
 CELL = 4          # the size an element is drawn at in the file (Kvantum stretches)
 ORIGIN_X = 2000   # new elements are drawn right of the old artwork
 
@@ -133,55 +139,66 @@ DARK_CHECK = {
 CHECKS = {"Windows-modern": LIGHT_CHECK, "Windows-modernDark": DARK_CHECK}
 CHECK_SIZE = 13
 
-# Windows 10's marks, measured at 100% (Folder Options): each pixel's
-# opacity of the outline colour (see _alpha), the radio's symmetrised.
-RADIO_RING = """
-...268X862...
-..5731.1375..
-.55.......55.
-27.........72
-63.........36
-90.........09
-X...........X
-90.........09
-63.........36
-27.........72
-.55.......55.
-..5731.1375..
-...268X862...
-"""
-RADIO_DOT = """
-.38X83.
-3XXXXX3
-8XXXXX8
-XXXXXXX
-8XXXXX8
-3XXXXX3
-.38X83.
-"""
-CHECK_MARK = """
-........183
-.......187.
-......187..
-381..187...
-.781187....
-..7887.....
-...77......
-"""
+# GLYPHS. Marks (checks, dots, arrows, chevrons) are drawn as shapes, not as
+# Windows' pixels: copied pixel art (its antialiasing kept as opacity) is
+# exact at 100% but blurs into a patchwork when Kvantum scales it (175%).
+# Each shape follows the measured glyph's size, position and weight, so
+# at 100% it renders close to Windows' pixels, and smoothly at any scale.
+# A glyph is (width, height, parts) in px, a part ("line", points, width)
+# (a stroked polyline), ("fill", points) (a polygon), ("circle", cx, cy, r)
+# or ("ring", cx, cy, r, width).
+CHECK_MARK = (11, 7, [("line", [(0.7, 3.4), (3.9, 6.5), (10.6, -0.1)], 1.2)])
+RADIO_RING = (13, 13, [("ring", 6.5, 6.5, 6.0, 1.0)])
+RADIO_DOT = (7, 7, [("circle", 3.5, 3.5, 3.5)])
 
 
-def _alpha(art):
-    """Opacity per pixel: "." 0, a digit d (d + 0.5) / 10, "X" 1."""
-    rows = [r for r in art.strip("\n").split("\n")]
-    return [[0 if ch == "." else 1 if ch == "X" else (int(ch) + 0.5) / 10 for ch in row] for row in rows]
+def _map(glyph, f, size=None):
+    """The glyph with every point moved by f(x, y)."""
+    w, h, parts = glyph
+    out = []
+    for part in parts:
+        kind = part[0]
+        if kind in ("line", "fill"):
+            out.append((kind, [f(x, y) for x, y in part[1]], *part[2:]))
+        else:
+            cx, cy = f(part[1], part[2])
+            out.append((kind, cx, cy, *part[3:]))
+    return (*(size or (w, h)), out)
 
 
-def pixels(g, art, x0, y0, colour):
-    for y, row in enumerate(_alpha(art)):
-        for x, a in enumerate(row):
-            if a:
-                ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x0 + x), y=str(y0 + y), width="1", height="1",
-                              fill=colour, opacity=f"{a:g}")
+def turned(glyph):
+    """The glyph turned a quarter clockwise."""
+    w, h, _ = glyph
+    return _map(glyph, lambda x, y: (h - y, x), (h, w))
+
+
+def flipped(glyph):
+    """The glyph upside down."""
+    return _map(glyph, lambda x, y: (x, glyph[1] - y))
+
+
+def mirrored(glyph):
+    """The glyph left to right."""
+    return _map(glyph, lambda x, y: (glyph[0] - x, y))
+
+
+def draw(g, glyph, x0, y0, colour):
+    """The glyph's shapes into g, its top-left corner at x0, y0."""
+    def pts(points):
+        return " ".join(f"{x0 + x:g},{y0 + y:g}" for x, y in points)
+    for part in glyph[2]:
+        kind = part[0]
+        if kind == "line":
+            ET.SubElement(g, f"{{{SVG_NS}}}polyline", points=pts(part[1]), fill="none", stroke=colour,
+                          **{"stroke-width": f"{part[2]:g}", "stroke-linecap": "butt", "stroke-linejoin": "miter"})
+        elif kind == "fill":
+            ET.SubElement(g, f"{{{SVG_NS}}}polygon", points=pts(part[1]), fill=colour)
+        elif kind == "circle":
+            ET.SubElement(g, f"{{{SVG_NS}}}circle", cx=f"{x0 + part[1]:g}", cy=f"{y0 + part[2]:g}", r=f"{part[3]:g}",
+                          fill=colour)
+        else:
+            ET.SubElement(g, f"{{{SVG_NS}}}circle", cx=f"{x0 + part[1]:g}", cy=f"{y0 + part[2]:g}", r=f"{part[3]:g}",
+                          fill="none", stroke=colour, **{"stroke-width": f"{part[4]:g}"})
 
 
 def add_indicator(root, ident, kind, mark, colour, fill, x0, y0):
@@ -193,14 +210,14 @@ def add_indicator(root, ident, kind, mark, colour, fill, x0, y0):
         ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x0 + 1), y=str(y0 + 1), width=str(n - 2), height=str(n - 2), fill=fill)
         ET.SubElement(g, f"{{{SVG_NS}}}path", fill=colour, d=f"M{x0},{y0}h{n}v{n}h-{n}z M{x0 + 1},{y0 + 1}v{n - 2}h{n - 2}v-{n - 2}z")
         if mark == "check":
-            pixels(g, CHECK_MARK, x0 + 1, y0 + 3, colour)
+            draw(g, CHECK_MARK, x0 + 1, y0 + 3, colour)
         elif mark == "partly":
             ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x0 + 3), y=str(y0 + 3), width="7", height="7", fill=colour)
     else:
         ET.SubElement(g, f"{{{SVG_NS}}}circle", cx=str(x0 + n / 2), cy=str(y0 + n / 2), r="5.6", fill=fill)
-        pixels(g, RADIO_RING, x0, y0, colour)
+        draw(g, RADIO_RING, x0, y0, colour)
         if mark == "dot":
-            pixels(g, RADIO_DOT, x0 + 3, y0 + 3, colour)
+            draw(g, RADIO_DOT, x0 + 3, y0 + 3, colour)
 
 
 INDICATORS = (("checkbox", "checkbox", None), ("checkbox-checked", "checkbox", "check"),
@@ -362,15 +379,9 @@ DARK_SCROLL = {"track": "#171717", "thumb": {"normal": "#4D4D4D", "focused": "#7
                "button": {"normal": ("#171717", "#A6A6A6"), "focused": ("#373737", "#FFFFFF"),
                           "pressed": ("#A6A6A6", "#000000"), "disabled": ("#171717", "#A6A6A6")}}
 SCROLLS = {"Windows-modern": LIGHT_SCROLL, "Windows-modernDark": DARK_SCROLL}
-# The up arrow's chevron, 7 x 6, 6 px down and 5 px in from the button's corner.
-CHEVRON = """
-...X...
-..XXX..
-.XXXXX.
-XXX.XXX
-XX...XX
-X.....X
-"""
+# The up arrow's chevron, 7 x 6, 6 px down and 5 px in from the button's
+# corner: a thick caret (measured: a 2 px stroke on whole pixels).
+CHEVRON = (7, 6, [("fill", [(3, 0), (4, 0), (7, 3), (7, 6), (6, 6), (3.5, 3), (1, 6), (0, 6), (0, 3)])])
 
 
 def add_scrollbar(root, colours, x0, y0):
@@ -387,21 +398,12 @@ def add_scrollbar(root, colours, x0, y0):
     # Kvantum paints no scroll button background, only its arrow, centred
     # in the 17 px button, so each arrow element is the whole button,
     # background included. Horizontal bars use these turned a quarter.
-    rows = [r for r in CHEVRON.strip("\n").split("\n")]
     for state, (fill, glyph) in colours["button"].items():
-        for direction in ("up", "down"):
-            w = h = n
+        for direction, chevron, top in (("up", CHEVRON, 6), ("down", flipped(CHEVRON), n - 6 - CHEVRON[1])):
             g = ET.SubElement(root, f"{{{SVG_NS}}}g", id=f"scrollarrow-{direction}-{state}")
-            ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x), y=str(y0), width=str(w), height=str(h), fill="#000", opacity="0")
-            paint(g, x, y0, w, h, fill)
-            for ry, row in enumerate(rows):
-                for rx, ch in enumerate(row):
-                    if ch != "X":
-                        continue
-                    px, py = 5 + rx, 6 + ry           # up
-                    if direction == "down":
-                        py = n - 1 - py
-                    paint(g, x + px, y0 + py, 1, 1, glyph)
+            ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x), y=str(y0), width=str(n), height=str(n), fill="#000", opacity="0")
+            paint(g, x, y0, n, n, fill)
+            draw(g, chevron, x + 5, y0 + top, glyph)
             x += n + 4
 
 
@@ -443,46 +445,15 @@ DARK_MENU = {"border": "#A0A0A0", "fill": "#2B2B2B", "hover": "#414141", "separa
 # Disabled text: Windows' grey (GrayText), in menus of both modes. Kvantum
 # takes a disabled menu item's text from the palette.
 DISABLED_TEXT = "#6D6D6D"
-# The submenu arrow: a thin chevron, 13 px tall, measured (dark, its
-# luminance kept as opacity). Kvantum draws "menuitem-right-<state>" in a
-# square [MenuItem] indicator.size wide, 2 px in from the item's text area.
+# The submenu arrow: a thin chevron, 8 x 13, measured (dark). Kvantum
+# draws "menuitem-right-<state>" in a square [MenuItem] indicator.size
+# wide, 2 px in from the item's text area.
 MENU_ARROW_SIZE = 13
-MENU_ARROW = """
-53......
-.83.....
-..83....
-...83...
-....83..
-.....83.
-......X2
-.....83.
-....83..
-...83...
-..83....
-.83.....
-53......
-"""
-# Windows 10's menu check (ClearType, its luminance kept as opacity) and
-# radio dot, measured on the desktop's View menu (dark).
-MENU_CHECK = """
-...........4
-..........47
-.........470
-........470.
-1......470..
-45....470...
-.45..470....
-..46570.....
-...470......
-"""
-MENU_DOT = """
-.6XX6.
-6XXXX6
-XXXXXX
-XXXXXX
-6XXXX6
-.6XX6.
-"""
+MENU_ARROW = (8, 13, [("line", [(0.6, 0.4), (6.7, 6.5), (0.6, 12.6)], 1.1)])
+# Windows 10's menu check (12 x 9) and radio dot (6 px), measured on the
+# desktop's View menu (dark).
+MENU_CHECK = (12, 9, [("line", [(0.3, 4.6), (3.9, 8.2), (11.9, 0.2)], 1.15)])
+MENU_DOT = (6, 6, [("circle", 3, 3, 3)])
 MENUS = {"Windows-modern": LIGHT_MENU, "Windows-modernDark": DARK_MENU}
 SEPARATOR_W = 290   # Kvantum stretches the separator to the row: 8 px in at this width (a Dolphin menu)
 
@@ -553,20 +524,18 @@ def add_menu(root, colours, x0, y0):
             g = ET.SubElement(root, f"{{{SVG_NS}}}g", id=f"menu-{kind}-{state}")
             ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x), y=str(y0), width=str(CHECK_SIZE), height=str(CHECK_SIZE), fill="#000", opacity="0")
             if state.startswith("checked"):
-                pixels(g, mark, x + offset[0], y0 + offset[1], colours["text"])
+                draw(g, mark, x + offset[0], y0 + offset[1], colours["text"])
             elif state.startswith("tristate"):
                 paint(g, x + 3, y0 + 5, 7, 2, colours["text"])
             x += 20
     # Submenu arrows, right-aligned in their square; mirrored for
     # right-to-left menus.
     n = MENU_ARROW_SIZE
-    rows = MENU_ARROW.strip("\n").split("\n")
-    mirrored = "\n".join(r[::-1] for r in rows)
-    for direction, art, dx in (("right", MENU_ARROW, n - len(rows[0])), ("left", mirrored, 0)):
+    for direction, art, dx in (("right", MENU_ARROW, n - MENU_ARROW[0]), ("left", mirrored(MENU_ARROW), 0)):
         for state, colour in (("normal", colours["text"]), ("focused", colours["text"]), ("disabled", DISABLED_TEXT)):
             g = ET.SubElement(root, f"{{{SVG_NS}}}g", id=f"menuitem-{direction}-{state}")
             ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x), y=str(y0), width=str(n), height=str(n), fill="#000", opacity="0")
-            pixels(g, art, x + dx, y0, colour)
+            draw(g, art, x + dx, y0, colour)
             x += n + 4
 
 
@@ -643,27 +612,15 @@ def add_tooltip(root, colours, x0, y0):
 
 # Tool button menu arrows ("tarrow-<direction>-<state>", the toolbar's
 # indicator): the chevron of Explorer's recent-locations button, 7 x 5,
-# measured (light; its luminance kept as opacity) in an 8 px square:
+# measured (light) in an 8 px square:
 # #808080 at rest, #515151 hovered (light); white at rest (dark).
-TOOL_ARROW = """
-.4...4.
-4X5.5X4
-.5X8X5.
-..5X5..
-...2...
-"""
+TOOL_ARROW = (7, 5, [("line", [(0.4, 0.9), (3.5, 4.0), (6.6, 0.9)], 1.25)])
 TOOL_ARROW_SIZE = 8
 LIGHT_TOOL_ARROW = {"normal": "#808080", "focused": "#515151", "pressed": "#515151", "toggled": "#515151",
                     "disabled": "#BFBFBF"}
 DARK_TOOL_ARROW = {"normal": "#FFFFFF", "focused": "#FFFFFF", "pressed": "#FFFFFF", "toggled": "#FFFFFF",
                    "disabled": "#6D6D6D"}
 TOOL_ARROWS = {"Windows-modern": LIGHT_TOOL_ARROW, "Windows-modernDark": DARK_TOOL_ARROW}
-
-
-def turned(art):
-    """The art turned a quarter clockwise."""
-    rows = art.strip("\n").split("\n")
-    return "\n".join("".join(rows[len(rows) - 1 - r][c] for r in range(len(rows))) for c in range(len(rows[0])))
 
 
 # Toolbar buttons and menu bar items (Device Manager's toolbar, Notepad's
@@ -684,16 +641,9 @@ MENUBAR_TEXT_MARGIN = 7
 MENUBAR_TEXT_MARGIN_V = 0
 
 # Combo boxes' (and menu buttons') drop-down arrow: the Run dialog's 10 x 6
-# chevron, measured (its coverage over white kept as opacity), black in
-# the light variant, white in the dark one, in a 10 px square.
-COMBO_ARROW = """
-.2......2.
-063....360
-.063..360.
-..063360..
-...0660...
-....00....
-"""
+# chevron, measured (a thin, grey-looking stroke), black in the light
+# variant, white in the dark one, in a 10 px square.
+COMBO_ARROW = (10, 6, [("line", [(1.2, 1.1), (5, 4.9), (8.8, 1.1)], 0.95)])
 COMBO_ARROW_SIZE = 10
 LIGHT_COMBO_ARROW = {"normal": "#000000", "focused": "#000000", "pressed": "#000000", "toggled": "#000000",
                      "disabled": "#BFBFBF"}
@@ -715,22 +665,20 @@ def add_flat(root, colours, x0, y0):
     return x
 
 
-def add_arrows(root, prefix, art, size, colours, x0, y0):
-    """`art` (pointing down) and its three turns, centred in a `size` px
-    square, as <prefix>-<direction>-<state>."""
-    down = art.strip("\n")
+def add_arrows(root, prefix, down, size, colours, x0, y0):
+    """The `down` glyph and its three turns, centred in a `size` px square
+    (on whole pixels), as <prefix>-<direction>-<state>."""
     left = turned(down)
     up = turned(left)
     right = turned(up)
     x = x0
     for direction, glyph in (("down", down), ("left", left), ("up", up), ("right", right)):
-        rows = glyph.split("\n")
-        dx, dy = (size - len(rows[0])) // 2, (size - len(rows)) // 2
+        dx, dy = (size - glyph[0]) // 2, (size - glyph[1]) // 2
         for state, colour in colours.items():
             g = ET.SubElement(root, f"{{{SVG_NS}}}g", id=f"{prefix}-{direction}-{state}")
             ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x), y=str(y0), width=str(size), height=str(size),
                           fill="#000", opacity="0")
-            pixels(g, glyph, x + dx, y0 + dy, colour)
+            draw(g, glyph, x + dx, y0 + dy, colour)
             x += size + 4
 
 
@@ -751,16 +699,10 @@ DARK_HEADER = {"separator": "#636363", "focused": "#434343", "pressed": "#838383
                "text": "#DEDEDE", "arrow": "#ACACAC"}
 HEADERS = {"Windows-modern": LIGHT_HEADER, "Windows-modernDark": DARK_HEADER}
 HEADER_TEXT_MARGIN = (3, 4, 7, 7)     # top, bottom, left, right: 25 px with Segoe UI 10 pt
-# Explorer's sort chevron, 9 x 5 (measured; its coverage, light), for an
+# Explorer's sort chevron, 9 x 5 (measured, light), for an
 # ascending column. Qt calls ascending "SortDown" (QHeaderView, Dolphin),
 # which Kvantum draws with "<element>-down-": that one gets this glyph.
-SORT_ARROW = """
-...070...
-..0X690..
-.0X4.290.
-0X4...290
-03.....22
-"""
+SORT_ARROW = (9, 5, [("line", [(0.5, 4.7), (4.5, 0.7), (8.5, 4.7)], 1.1)])
 SORT_ARROW_SIZE = 9
 
 
@@ -775,15 +717,12 @@ def add_header(root, colours, x0, y0):
         add_pixel_frame(root, f"header-{state}", (0, 0, 0, 1), pixel, fill, x, y0)
         x += CELL + 5
     n = SORT_ARROW_SIZE
-    art = SORT_ARROW.strip("\n")
-    flipped = "\n".join(reversed(art.split("\n")))
-    rows = art.split("\n")
-    dx, dy = (n - len(rows[0])) // 2, (n - len(rows)) // 2
-    for direction, glyph in (("down", art), ("up", flipped)):
+    dx, dy = (n - SORT_ARROW[0]) // 2, (n - SORT_ARROW[1]) // 2
+    for direction, glyph in (("down", SORT_ARROW), ("up", flipped(SORT_ARROW))):
         for state in STATES:
             g = ET.SubElement(root, f"{{{SVG_NS}}}g", id=f"harrow-{direction}-{state}")
             ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x), y=str(y0), width=str(n), height=str(n), fill="#000", opacity="0")
-            pixels(g, glyph, x + dx, y0 + dy, colours["arrow"] if state != "disabled" else DISABLED_TEXT)
+            draw(g, glyph, x + dx, y0 + dy, colours["arrow"] if state != "disabled" else DISABLED_TEXT)
             x += n + 4
 
 
@@ -792,11 +731,7 @@ def add_header(root, colours, x0, y0):
 # buttons as a square arrow each, over the field: only their triangles
 # are Windows'. A 5 x 3 triangle, black (light) or white (dark), grey
 # when disabled (#6D6D6D, measured), centred in a 9 px square.
-SPIN_ARROW = """
-..X..
-.XXX.
-XXXXX
-"""
+SPIN_ARROW = (5, 3, [("fill", [(0, 3), (2.5, 0), (5, 3)])])
 SPIN_ARROW_SIZE = 9
 SPIN_BUTTON_WIDTH = 17     # Windows' 18 px column, sharing the field's border
 LIGHT_SPIN = {"normal": "#000000", "focused": "#000000", "pressed": "#000000", "toggled": "#000000",
@@ -808,17 +743,16 @@ SPINS = {"Windows-modern": LIGHT_SPIN, "Windows-modernDark": DARK_SPIN}
 
 def add_spin_arrows(root, colours, x0, y0):
     n = SPIN_ARROW_SIZE
-    up = SPIN_ARROW.strip("\n")
-    down = "\n".join(reversed(up.split("\n")))
-    rows = up.split("\n")
-    dx, dy = (n - len(rows[0])) // 2, (n - len(rows)) // 2
+    up = SPIN_ARROW
+    down = flipped(up)
+    dx, dy = (n - up[0]) // 2, (n - up[1]) // 2
     x = x0
     for prefix in ("", "flat-"):
         for direction, art in (("up", up), ("down", down)):
             for state, colour in colours.items():
                 g = ET.SubElement(root, f"{{{SVG_NS}}}g", id=f"{prefix}spin-{direction}-{state}")
                 ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x), y=str(y0), width=str(n), height=str(n), fill="#000", opacity="0")
-                pixels(g, art, x + dx, y0 + dy, colour)
+                draw(g, art, x + dx, y0 + dy, colour)
                 x += n + 4
 
 
@@ -967,6 +901,8 @@ def main():
         conf = kdir / f"{theme}.kvconfig"
         text = conf.read_text()
         for section, keys in KVCONFIG.items():
+            text = set_keys(text, section, keys)
+        for section, keys in TEXT_MARGIN.items():
             text = set_keys(text, section, keys)
         text = set_keys(text, "%General", {"check_size": CHECK_SIZE})
         text = set_keys(text, "Tab", {"frame.top": TAB_TOP, "frame.bottom": 1, "frame.left": 1, "frame.right": 1})
