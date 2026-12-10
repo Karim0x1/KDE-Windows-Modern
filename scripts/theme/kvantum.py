@@ -942,10 +942,13 @@ def main():
                                           "frame.left": TOOLTIP_FRAME, "frame.right": TOOLTIP_FRAME,
                                           "frame.expansion": 0})
         text = set_keys(text, "GeneralColors", {"tooltip.text.color": TOOLTIPS[theme]["text"]})
-        text = set_keys(text, "ToolbarButton", {"indicator.size": TOOL_ARROW_SIZE})
-        # Kvantum sizes a tool button's menu arrow from here: Fluent's 0
-        # hid the arrows of Dolphin's back/forward and split buttons.
-        text = set_keys(text, "PanelButtonTool", {"indicator.size": TOOL_ARROW_SIZE})
+        # No menu arrow on tool buttons that open their menu on a long press
+        # (Dolphin's back and forward): Kvantum draws it at this size, and
+        # 0 hides it (Explorer shows none either). A split button's arrow
+        # (Dolphin's view mode) is [DropDownButton]'s, shared with combo
+        # boxes, and stays.
+        text = set_keys(text, "ToolbarButton", {"indicator.size": 0})
+        text = set_keys(text, "PanelButtonTool", {"indicator.size": 0})
         text = set_keys(text, "ItemView", {"text.press.color": SELECTED_TEXT[theme],
                                            "text.toggle.color": SELECTED_TEXT[theme]})
         text = set_keys(text, "TabFrame", {"frame.top": 1, "frame.bottom": 1, "frame.left": 1, "frame.right": 1})

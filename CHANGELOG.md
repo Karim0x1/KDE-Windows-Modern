@@ -50,6 +50,9 @@ the `Version` field shared by every component's metadata.
   window is not focused; rows no longer alternate in Details view and
   other lists. The rubber band stays visible over items, and
   text selected in fields is black on blue (light).
+- Apps (Kvantum): Dolphin's back and forward buttons have no menu arrow
+  again, like Explorer's (their menu still opens on a long press or a
+  right-click); the view mode split button keeps its arrow.
 - Apps (Kvantum) at fractional scales (175%): check marks, radio dots and
   every arrow and chevron are drawn as shapes following Windows' glyphs
   instead of copies of its 100% pixels, which blurred when scaled; button

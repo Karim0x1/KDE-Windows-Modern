@@ -168,7 +168,7 @@ text.margin.left=8
 text.margin.right=8
 text.bold=false
 indicator.element=arrow
-indicator.size=8
+indicator.size=0
 
 [ToolbarButton]
 inherits=PanelButtonCommand
@@ -192,7 +192,7 @@ text.margin.bottom=0
 text.margin.left=6
 text.margin.right=6
 text.bold=false
-indicator.size=8
+indicator.size=0
 
 [Dock]
 inherits=PanelButtonCommand

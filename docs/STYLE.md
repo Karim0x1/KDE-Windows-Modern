@@ -1135,8 +1135,9 @@ Kvantum limits:
 - **Stretched edges are drawn as runs**, never as single pixels: Kvantum
   scales each edge element to its length, and the seams between 1 px
   rects would land between screen pixels (faint marks along a menu).
-- **No arrow on an instant-menu tool button** (Dolphin's ☰): Kvantum
-  draws arrows for delayed and split buttons only; Breeze draws one.
+- **No menu arrows on tool buttons, but split buttons keep theirs**:
+  Kvantum draws a split button's arrow from `[DropDownButton]`, which
+  combo boxes share, so hiding it hides theirs too.
 - **Qt Quick spin boxes are clipped** (System Settings' number fields):
   for a control without a widget Kvantum sizes the field to its text,
   and KDE's Qt Quick SpinBox pads its text 6 px above and below inside
@@ -1205,10 +1206,13 @@ white text (dark), and the menus' shadow; the text sits 4 px inside the
 border (Kvantum uses one frame width for every side; Windows: 5 at the
 sides, about 2 above).
 
-Tool buttons with a menu (Dolphin's back, forward and split buttons) show
-Explorer's 7 × 5 recent-locations chevron (`tarrow-*`): `#808080`,
-`#515151` hovered (light); white (dark). `[PanelButtonTool]
-indicator.size` must not be 0: Kvantum sizes these arrows from it.
+Tool buttons whose menu opens on a long press (Dolphin's back and
+forward) show no menu arrow, like Explorer's: `[ToolbarButton]` and
+`[PanelButtonTool] indicator.size=0` (Kvantum sizes that arrow from it).
+A split button's arrow (Dolphin's view mode) comes from
+`[DropDownButton]`, shared with combo boxes, and stays: without it the
+split part would be an empty strip. `tarrow-*` (Explorer's 7 × 5
+chevron) is still drawn, for tool buttons Kvantum gives an arrow.
 
 Column headers (Explorer's Details view, measured in both modes): 25 px,
 no fill, a 1 px separator at each column's end (`#E5E5E5` light,
