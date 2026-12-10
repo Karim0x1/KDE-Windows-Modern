@@ -268,6 +268,13 @@ of its mechanisms come from Kickoff.
   6.3% and the logo the accent, not shrunk. Start open keeps it lit,
   without Plasma's blue line over an open applet
   (hidden as the clock hides it).
+  At other scales than 100% (`StartLogo.qml`) the logo is drawn from its
+  shape in device pixels: 16 px rounded (28 device px at 175%), four
+  panes whose gaps (column 6 and row 7, 1 px at 100%, 2 px at 175%) are
+  whole device pixels on whole device pixels, only the slanted top and
+  bottom edges antialiased; the button puts it on a whole device pixel.
+  The window's own scale is `Window.window.devicePixelRatio`:
+  `Screen.devicePixelRatio` is the output's integer scale (2 at 175%).
 - **Rail** (`SideBar.qml`): 48 px flush with the left edge; flat 48 px
   buttons, 16 px glyphs (icon theme, see Glyphs) centred 25 px in, lit white over the menu while hovered (`#353535` /
   `#F4F4F4`: white 9.8% / 59%) and while pressed (`#4C4C4C` / `#EFEFEF`:
@@ -408,7 +415,9 @@ The accent is Windows 10's `#0078D7`, as in the colour schemes. The year view sh
 the next year's first four (dimmed); the decade view (`2020 - 2029`)
 shows 2018 to 2033, outside the decade dimmed. The title zooms out
 month → year → decade; picking a tile zooms back in. The chevrons, Page
-Up/Down and the wheel page by month, year or decade, and the grid
+Up/Down and the wheel page by month, year or decade (a page per wheel
+notch, 120 units of `angleDelta`: a touchpad's small deltas are added
+up), and the grid
 slides as on Windows 10, like a list scrolled by whole rows: the next
 page comes up from below (the previous one down from above) in 300 ms
 while the title and day names stay; a month scrolls by the weeks between
@@ -829,6 +838,10 @@ every panel edge (no `north-`/`west-`/`east-` frames). The taskbar is
 | Wants attention | `#995219` (`#A35C23` hovered) | `#FCB57C` (`#FDB67D` hovered) |
 | Progress (fills from the left) | `#06B025` at 45% | 35% (not measured) |
 
+The progress fill is as long as the running bar: inset at both ends
+while the window is in the background, full while it is active or
+hovered, animated with it (Task.qml takes `TaskIndicator`'s inset).
+
 The running bar is drawn by Icon Tasks (`TaskIndicator.qml`) with
 colours from elements here:
 
@@ -988,6 +1001,15 @@ What a C++ decoration does that Aurorae cannot:
   and 3 above its top border.
 - No shadow while maximized, as on Windows 10 (it would fall on the
   taskbar).
+- **Fractional scaling** (125%, 175%...): sizes and positions are snapped
+  to the device's pixels (KDecoration3's `snapToPixelGrid`, as Breeze),
+  so 29 px at 175% is 51 device px, and the border stays one device pixel.
+  The glyphs are laid out in device pixels: a 10 px box scaled and
+  rounded (18 px at 175%), lines 1 px up to 150% and 2 px above, the
+  close cross as two antialiased diagonals (the measured pixel art only
+  at 100%). Windows 10 was measured at 100% only: the scaled line width
+  and the 1 px border are choices, not measurements. The shadow is
+  scaled by KWin.
 
 KWin keeps a decoration plugin it has loaded until logout. Try changes in
 a nested KWin instead: `kdecoration/README.md` has the commands and a map
@@ -1491,16 +1513,11 @@ only the icon there, so that is not copied.
 
 #### Start-here icon
 
-A custom Windows-logo start menu icon is shipped as
-`scalable/apps/start-here.svg` and `48/apps/start-here.svg`:
-
-- The **scalable** version is used at most panel heights.
-- The **48px fixed** version draws the logo at exactly 30px (matching
-  `icontasks` app icons on a 48px panel) instead of scaling the
-  full-canvas logo up to the panel height.
-- `start-here-kde.svg` and `start-here-kde-plasma.svg` are symlinks to
-  `start-here.svg` in both `scalable/apps/` and `48/apps/` so any
-  Plasma fallback icon name uses the same glyph.
+`places/start-here.svg` is Windows 10's Start logo, its 16 px pixels as
+Windows draws them at 100% (measured in the VM). Pixel art stays sharp
+only at 100% and its multiples: at 175% each of its 1 px rows lands
+between device pixels and blurs. The Start button therefore draws the
+logo itself at other scales (`StartLogo.qml`, below).
 
 ---
 

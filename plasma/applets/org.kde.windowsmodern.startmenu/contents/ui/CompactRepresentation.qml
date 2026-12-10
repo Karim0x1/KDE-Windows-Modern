@@ -45,12 +45,24 @@ Item {
     // margin (as at Show Desktop's end of the panel).
     readonly property int buttonLength: 48
     property real edgeGap: 0
+    // Where the button sits in its window, to put the logo on whole device
+    // pixels (fractional scaling).
+    property point sceneOrigin: Qt.point(0, 0)
+    function snapX(x) {
+        const d = buttonIcon.dpr;
+        return Math.round((root.sceneOrigin.x + x) * d) / d - root.sceneOrigin.x;
+    }
+    function snapY(y) {
+        const d = buttonIcon.dpr;
+        return Math.round((root.sceneOrigin.y + y) * d) / d - root.sceneOrigin.y;
+    }
     readonly property int length: Math.max(root.buttonLength / 2, root.buttonLength - Math.round(root.edgeGap))
 
     // Distance from the panel window's start (the screen's edge) to the
     // applet, when nothing comes before it (else 0), measured whenever
     // something may have moved it.
     function updateEdgeGap() {
+        root.sceneOrigin = root.mapToItem(null, 0, 0);
         if (!root.inPanel || !root.Window.window) {
             root.edgeGap = 0;
             return;
@@ -119,16 +131,15 @@ Item {
         color: Qt.rgba(root.panelText.r, root.panelText.g, root.panelText.b, root.held ? 0.063 : 0.096)
     }
 
-    Kirigami.Icon {
+    // StartLogo.qml: the icon at 100%, drawn in device pixels when scaled.
+    StartLogo {
         id: buttonIcon
 
-        x: Math.round(root.drawn.x + (root.drawn.width - width) / 2)
-        y: Math.round(root.drawn.y + (root.drawn.height - height) / 2)
-        width: root.startIconSize
-        height: root.startIconSize
-        roundToIconSize: false
+        x: root.snapX(root.drawn.x + (root.drawn.width - width) / 2)
+        y: root.snapY(root.drawn.y + (root.drawn.height - height) / 2)
+        width: root.inPanel ? implicitWidth : root.startIconSize
+        height: root.inPanel ? implicitHeight : root.startIconSize
         source: Plasmoid.icon
-        active: false
         // The logo is one colour: drawn in the state's colour.
         isMask: root.inPanel
         color: root.held ? root.accent

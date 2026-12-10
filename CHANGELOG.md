@@ -278,6 +278,22 @@ the `Version` field shared by every component's metadata.
 
 ### Fixed
 
+- Calendar: scrolling on a touchpad turns a page per mouse wheel notch's
+  worth of scrolling, instead of one per scroll event (a swipe skipped a
+  year).
+- Taskbar: an app's progress fill is as long as its running bar, inset
+  while the window is in the background, as the bar is.
+- Start button at fractional scales (125%, 175%...): the logo is drawn
+  from its shape on the device's pixels, sharp, instead of the 100%
+  pixel art scaled into blurred bands.
+- Window decoration (C++) at fractional scales (125%, 175%...): the
+  caption buttons' glyphs are drawn on whole device pixels, with even
+  lines (1 px up to 150%, then 2 px) and a smooth close cross, instead of
+  lines one pixel here and two there and a blocky cross. Sizes and
+  positions are snapped to the device's pixels, and the border is one
+  device pixel thin. 100% is unchanged, pixel for pixel.
+- Taskbar: app icons are centred on their buttons; they sat 1 px to the
+  right (Qt rounded the half pixel left by the gap between buttons).
 - Show desktop: hovering and clicking work again in a panel thicker
   than 42 px (the applet was 1 px wide, and the panel handed the events
   in its end margin to a pixel beside it).

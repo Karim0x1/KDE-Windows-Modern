@@ -51,7 +51,8 @@ private:
     // background: the colour under it, which decides how the close cross
     // is antialiased.
     void paintGlyph(QPainter *painter, const QPointF &origin, const QColor &colour, const QColor &background) const;
-    // Windows 10's close cross, pixel by pixel (see Metrics::CrossCoverage).
+    // Windows 10's close cross at 100%, pixel by pixel from the box's
+    // top-left (see Metrics::CrossCoverage).
     void paintCross(QPainter *painter, const QPointF &origin, const QColor &colour, const QColor &background) const;
 
     // Laid out for a maximized window: shorter, glyphs 4 px higher.

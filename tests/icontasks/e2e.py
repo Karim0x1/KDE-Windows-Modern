@@ -228,6 +228,8 @@ def button_look(vi, out, button, name):
             if _diff(im.getpixel((i, j)), tile) > 40]
     box = (max(i for i, _ in icon) - min(i for i, _ in icon) + 1,
            max(j for _, j in icon) - min(j for _, j in icon) + 1) if icon else (0, 0)
+    # The icon's distance from the tile's left and right ends.
+    sides = (min(i for i, _ in icon) - x, x + tile_w - 1 - max(i for i, _ in icon)) if icon else (0, 0)
     back = round(tile_w / 16)                        # TaskIndicator.qml: backSize
     seam_x = x + tile_w - back - 1
     stack = {"front": im.getpixel((seam_x - 2, y + 4)), "seam": im.getpixel((seam_x, y + 4)),
@@ -235,7 +237,8 @@ def button_look(vi, out, button, name):
     im.crop((x - 4, y - 4, x + w + 4, y + h)).resize(((w + 8) * 6, (h + 4) * 6), Image.NEAREST).save(
         out / f"win10-{name}-zoom.png")
     return {"panel": panel, "tile": tile, "gap": im.getpixel((x + w - 1, y + 4)), "bar": bar,
-            "insets": (left_inset, right_inset), "thickness": thickness, "icon": box, "stack": stack}
+            "insets": (left_inset, right_inset), "thickness": thickness, "icon": box, "sides": sides,
+            "stack": stack}
 
 
 def win10(vi, out, c):
@@ -259,6 +262,11 @@ def win10(vi, out, c):
         active = button_look(vi, out, button, "active")
         icon = max(s for s in (16, 22, 24, 32, 48, 64) if s <= h * 0.6 + 0.5)   # LayoutMetrics.taskIconSize
         c.check(0 < max(active["icon"]) <= icon, f"the icon is at most {icon} px, a size icons are drawn at ({active['icon']})")
+        # Centred on the tile, not on the tile and its gap (that put it 1 px
+        # right: 14 and 12 px from a 50 px tile's ends). The icon's own
+        # art may be 1 px off-centre.
+        c.check(abs(active["sides"][0] - active["sides"][1]) <= 1,
+                f"the icon is centred on the tile ({active['sides']} px from its ends)")
         c.check(active["insets"] == (0, 0), f"active: the bar spans the whole button (insets {active['insets']})")
         c.check(active["thickness"] == 2, f"active: the bar is 2 px thick ({active['thickness']})")
         c.check(_diff(active["tile"], active["panel"]) >= 8,

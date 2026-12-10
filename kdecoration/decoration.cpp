@@ -34,6 +34,7 @@
 #include <KDecoration3/DecoratedWindow>
 #include <KDecoration3/DecorationButtonGroup>
 #include <KDecoration3/DecorationSettings>
+#include <KDecoration3/ScaleHelpers>
 
 #include <KColorUtils>
 #include <KPluginFactory>
@@ -111,6 +112,21 @@ bool Decoration::isDark() const
     return KColorUtils::luma(litColour()) > KColorUtils::luma(window()->color(QPalette::Active, QPalette::Window));
 }
 
+// Fractional scaling: KWin draws the frame at the screen's scale, so a
+// length that is whole in logical px can end mid-pixel (46 px at 175% is
+// 80.5 device px). Sizes and positions are moved onto the device grid, as
+// Breeze does; at 100% and 200% nothing changes.
+qreal Decoration::snapped(qreal length) const
+{
+    return KDecoration3::snapToPixelGrid(length, window()->nextScale());
+}
+
+// Windows 10 keeps its window border one pixel thin at every scale.
+qreal Decoration::borderWidth() const
+{
+    return KDecoration3::pixelSize(window()->nextScale()) * Metrics::Border;
+}
+
 bool Decoration::init()
 {
     auto w = window();
@@ -124,6 +140,11 @@ bool Decoration::init()
     connect(w, &KDecoration3::DecoratedWindow::maximizedChanged, this, &Decoration::updateLayout);
     connect(w, &KDecoration3::DecoratedWindow::shadedChanged, this, &Decoration::updateLayout);
     connect(w, &KDecoration3::DecoratedWindow::widthChanged, this, &Decoration::updateLayout);
+    // The window moved to a screen of another scale: snap again.
+    connect(w, &KDecoration3::DecoratedWindow::nextScaleChanged, this, &Decoration::updateLayout);
+    connect(w, &KDecoration3::DecoratedWindow::scaleChanged, this, [this]() {
+        update();
+    });
     // Activation changes every colour and the shadow (Windows 10's inactive
     // shadow is smaller and lighter).
     connect(w, &KDecoration3::DecoratedWindow::activeChanged, this, [this]() {
@@ -172,15 +193,17 @@ void Decoration::updateLayout()
     const bool maximized = isMaximized();
     const qreal width = window()->width();
     if (maximized) {
-        setBorders(QMarginsF(0, Metrics::MaxCaption, 0, 0));
+        const qreal caption = snapped(Metrics::MaxCaption);
+        setBorders(QMarginsF(0, caption, 0, 0));
         setResizeOnlyBorders(QMarginsF());
-        setTitleBar(QRectF(0, 0, width, Metrics::MaxCaption));
+        setTitleBar(QRectF(0, 0, width, caption));
     } else {
-        const int b = Metrics::Border;
-        setBorders(QMarginsF(b, b + Metrics::Caption, b, b));
+        const qreal b = borderWidth();
+        const qreal caption = snapped(Metrics::Caption);
+        setBorders(QMarginsF(b, b + caption, b, b));
         setResizeOnlyBorders(QMarginsF(Metrics::ResizeSides, Metrics::ResizeTop, Metrics::ResizeSides, Metrics::ResizeSides));
         // The top border resizes; the caption below it moves the window.
-        setTitleBar(QRectF(b, b, width, Metrics::Caption)); // width: the client's, between the side borders
+        setTitleBar(QRectF(b, b, width, caption)); // width: the client's, between the side borders
     }
     setOpaque(maximized);
     updateShadow();
@@ -197,7 +220,8 @@ void Decoration::updateButtons()
     const bool maximized = isMaximized();
     // The frame's width from the client's: borders set a moment ago may not
     // be applied yet.
-    const qreal width = window()->width() + (maximized ? 0 : 2 * Metrics::Border);
+    const qreal border = maximized ? 0 : borderWidth();
+    const qreal width = window()->width() + 2 * border;
 
     const auto all = m_leftButtons->buttons() + m_rightButtons->buttons();
     for (KDecoration3::DecorationButton *b : all) {
@@ -209,10 +233,10 @@ void Decoration::updateButtons()
     const auto left = m_leftButtons->buttons();
     if (!left.isEmpty()) {
         if (maximized) {
-            static_cast<Button *>(left.front())->extend(Qt::LeftEdge, Metrics::MaxIconLeft);
+            static_cast<Button *>(left.front())->extend(Qt::LeftEdge, snapped(Metrics::MaxIconLeft));
             m_leftButtons->setPos(QPointF(0, 0));
         } else {
-            m_leftButtons->setPos(QPointF(Metrics::IconLeft, Metrics::Border));
+            m_leftButtons->setPos(QPointF(border + snapped(Metrics::IconLeft - Metrics::Border), border));
         }
     }
 
@@ -221,10 +245,10 @@ void Decoration::updateButtons()
     const auto right = m_rightButtons->buttons();
     if (!right.isEmpty()) {
         if (maximized) {
-            static_cast<Button *>(right.back())->extend(Qt::RightEdge, Metrics::MaxRightInset);
-            m_rightButtons->setPos(QPointF(width - m_rightButtons->geometry().width(), 0));
+            static_cast<Button *>(right.back())->extend(Qt::RightEdge, snapped(Metrics::MaxRightInset));
+            m_rightButtons->setPos(QPointF(snapped(width - m_rightButtons->geometry().width()), 0));
         } else {
-            m_rightButtons->setPos(QPointF(width - Metrics::Border - m_rightButtons->geometry().width(), Metrics::Border));
+            m_rightButtons->setPos(QPointF(snapped(width - border - m_rightButtons->geometry().width()), border));
         }
     }
     update();
@@ -248,13 +272,13 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
     painter->save();
     painter->setPen(Qt::NoPen);
     painter->setRenderHint(QPainter::Antialiasing, false);
+    const qreal b = maximized ? 0 : borderWidth();
 
     // The border (none when maximized): four strips, so its translucent
     // colour is laid once on every pixel.
     if (!maximized) {
         const auto &colours = isDark() ? Metrics::DarkBorder : Metrics::LightBorder;
         const QColor border = window()->isActive() ? colours.active : colours.inactive;
-        const qreal b = Metrics::Border;
         painter->fillRect(QRectF(frame.left(), frame.top(), frame.width(), b), border);
         painter->fillRect(QRectF(frame.left(), frame.bottom() - b, frame.width(), b), border);
         painter->fillRect(QRectF(frame.left(), frame.top() + b, b, frame.height() - 2 * b), border);
@@ -263,8 +287,7 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
 
     // The caption, under the top border (restored) or from the screen's
     // top edge (maximized).
-    const QRectF caption = maximized ? QRectF(0, 0, frame.width(), Metrics::MaxCaption)
-                                     : QRectF(Metrics::Border, Metrics::Border, frame.width() - 2 * Metrics::Border, Metrics::Caption);
+    const QRectF caption(b, b, frame.width() - 2 * b, snapped(maximized ? Metrics::MaxCaption : Metrics::Caption));
     painter->fillRect(caption, captionColour());
     painter->restore();
 
@@ -274,10 +297,10 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
     // does), cut short with an ellipsis before the buttons.
     const QRectF leftGroup = m_leftButtons->geometry();
     const QRectF rightGroup = m_rightButtons->geometry();
-    const qreal textLeft = m_leftButtons->buttons().isEmpty() ? (maximized ? Metrics::MaxIconLeft : Metrics::IconLeft)
-                                                              : leftGroup.right() + Metrics::TitleGap;
+    const qreal textLeft = m_leftButtons->buttons().isEmpty() ? snapped(maximized ? Metrics::MaxIconLeft : Metrics::IconLeft)
+                                                              : leftGroup.right() + snapped(Metrics::TitleGap);
     const qreal textRight = m_rightButtons->buttons().isEmpty() ? caption.right() : rightGroup.left();
-    const QRectF textRect(textLeft, maximized ? Metrics::MaxTitleTop : Metrics::Border, std::max<qreal>(0, textRight - textLeft), Metrics::Caption);
+    const QRectF textRect(textLeft, maximized ? snapped(Metrics::MaxTitleTop) : b, std::max<qreal>(0, textRight - textLeft), snapped(Metrics::Caption));
     if (textRect.width() > 0 && textRect.intersects(repaintArea)) {
         painter->save();
         painter->setFont(settings()->font());
