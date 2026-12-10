@@ -209,6 +209,9 @@ the `Version` field shared by every component's metadata.
 
 ### Fixed
 
+- Start button at fractional scales (125%, 175%...): the logo is drawn
+  from its shape on the device's pixels, sharp, instead of the 100%
+  pixel art scaled into blurred bands.
 - Window decoration (C++) at fractional scales (125%, 175%...): the
   caption buttons' glyphs are drawn on whole device pixels, with even
   lines (1 px up to 150%, then 2 px) and a smooth close cross, instead of

@@ -268,6 +268,13 @@ of its mechanisms come from Kickoff.
   6.3% and the logo the accent, not shrunk. Start open keeps it lit,
   without Plasma's blue line over an open applet
   (hidden as the clock hides it).
+  At other scales than 100% (`StartLogo.qml`) the logo is drawn from its
+  shape in device pixels: 16 px rounded (28 device px at 175%), four
+  panes whose gaps (column 6 and row 7, 1 px at 100%, 2 px at 175%) are
+  whole device pixels on whole device pixels, only the slanted top and
+  bottom edges antialiased; the button puts it on a whole device pixel.
+  The window's own scale is `Window.window.devicePixelRatio`:
+  `Screen.devicePixelRatio` is the output's integer scale (2 at 175%).
 - **Rail** (`SideBar.qml`): 48 px flush with the left edge; flat 48 px
   buttons, 16 px glyphs (icon theme, see Glyphs) centred 25 px in, lit white over the menu while hovered (`#353535` /
   `#F4F4F4`: white 9.8% / 59%) and while pressed (`#4C4C4C` / `#EFEFEF`:
@@ -1264,16 +1271,11 @@ is rebuilt at install time via `gtk-update-icon-cache`.
 
 #### Start-here icon
 
-A custom Windows-logo start menu icon is shipped as
-`scalable/apps/start-here.svg` and `48/apps/start-here.svg`:
-
-- The **scalable** version is used at most panel heights.
-- The **48px fixed** version draws the logo at exactly 30px (matching
-  `icontasks` app icons on a 48px panel) instead of scaling the
-  full-canvas logo up to the panel height.
-- `start-here-kde.svg` and `start-here-kde-plasma.svg` are symlinks to
-  `start-here.svg` in both `scalable/apps/` and `48/apps/` so any
-  Plasma fallback icon name uses the same glyph.
+`places/start-here.svg` is Windows 10's Start logo, its 16 px pixels as
+Windows draws them at 100% (measured in the VM). Pixel art stays sharp
+only at 100% and its multiples: at 175% each of its 1 px rows lands
+between device pixels and blurs. The Start button therefore draws the
+logo itself at other scales (`StartLogo.qml`, below).
 
 ---
 
