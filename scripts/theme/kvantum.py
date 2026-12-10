@@ -666,21 +666,76 @@ def turned(art):
     return "\n".join("".join(rows[len(rows) - 1 - r][c] for r in range(len(rows))) for c in range(len(rows[0])))
 
 
-def add_tool_arrows(root, colours, x0, y0):
-    n = TOOL_ARROW_SIZE
-    down = TOOL_ARROW.strip("\n")
+# Toolbar buttons and menu bar items (Device Manager's toolbar, Notepad's
+# menu bar, measured light): flat at rest; hovered #E5F3FF with a 1 px
+# #CCE8FF border; pressed, open or checked #CCE8FF with #99D1FF. Square.
+# A toolbar button is 23 x 21 round a 16 px icon. Windows 10 has no dark
+# Win32 toolbars: the dark variant takes Explorer's dark list colours.
+# (border, fill) per state; None draws nothing.
+LIGHT_FLAT = {"normal": (None, None), "focused": ("#CCE8FF", "#E5F3FF"), "pressed": ("#99D1FF", "#CCE8FF"),
+              "toggled": ("#99D1FF", "#CCE8FF"), "disabled": (None, None)}
+DARK_FLAT = {"normal": (None, None), "focused": ("#4D4D4D", "#4D4D4D"), "pressed": ("#3C3C3C", "#777777"),
+             "toggled": ("#3C3C3C", "#777777"), "disabled": (None, None)}
+FLATS = {"Windows-modern": LIGHT_FLAT, "Windows-modernDark": DARK_FLAT}
+FLAT_ELEMENTS = ("tbutton", "flatbutton", "menubaritem")   # [ToolbarButton], [PanelButtonTool], [MenuBarItem]
+# Notepad's menu bar: the text 8 px in from the item's edges (the border
+# and 7 px).
+MENUBAR_TEXT_MARGIN = 7
+MENUBAR_TEXT_MARGIN_V = 0
+
+# Combo boxes' (and menu buttons') drop-down arrow: the Run dialog's 10 x 6
+# chevron, measured (its coverage over white kept as opacity), black in
+# the light variant, white in the dark one, in a 10 px square.
+COMBO_ARROW = """
+.2......2.
+063....360
+.063..360.
+..063360..
+...0660...
+....00....
+"""
+COMBO_ARROW_SIZE = 10
+LIGHT_COMBO_ARROW = {"normal": "#000000", "focused": "#000000", "pressed": "#000000", "toggled": "#000000",
+                     "disabled": "#BFBFBF"}
+DARK_COMBO_ARROW = {"normal": "#FFFFFF", "focused": "#FFFFFF", "pressed": "#FFFFFF", "toggled": "#FFFFFF",
+                    "disabled": "#6D6D6D"}
+COMBO_ARROWS = {"Windows-modern": LIGHT_COMBO_ARROW, "Windows-modernDark": DARK_COMBO_ARROW}
+
+# Group boxes (the Mouse control panel, measured): a square 1 px #DCDCDC
+# frame, its top line through the title. Dark derived (the tabs' border).
+GROUP_BORDER = {"Windows-modern": "#DCDCDC", "Windows-modernDark": "#3F3F3F"}
+
+
+def add_flat(root, colours, x0, y0):
+    x = x0
+    for element in FLAT_ELEMENTS:
+        for state, (border, fill) in colours.items():
+            add_frame(root, element, state, border, fill, x, y0)
+            x += 2 + CELL + 4
+    return x
+
+
+def add_arrows(root, prefix, art, size, colours, x0, y0):
+    """`art` (pointing down) and its three turns, centred in a `size` px
+    square, as <prefix>-<direction>-<state>."""
+    down = art.strip("\n")
     left = turned(down)
     up = turned(left)
     right = turned(up)
     x = x0
-    for direction, art in (("down", down), ("left", left), ("up", up), ("right", right)):
-        rows = art.split("\n")
-        dx, dy = (n - len(rows[0])) // 2, (n - len(rows)) // 2
+    for direction, glyph in (("down", down), ("left", left), ("up", up), ("right", right)):
+        rows = glyph.split("\n")
+        dx, dy = (size - len(rows[0])) // 2, (size - len(rows)) // 2
         for state, colour in colours.items():
-            g = ET.SubElement(root, f"{{{SVG_NS}}}g", id=f"tarrow-{direction}-{state}")
-            ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x), y=str(y0), width=str(n), height=str(n), fill="#000", opacity="0")
-            pixels(g, art, x + dx, y0 + dy, colour)
-            x += n + 4
+            g = ET.SubElement(root, f"{{{SVG_NS}}}g", id=f"{prefix}-{direction}-{state}")
+            ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x), y=str(y0), width=str(size), height=str(size),
+                          fill="#000", opacity="0")
+            pixels(g, glyph, x + dx, y0 + dy, colour)
+            x += size + 4
+
+
+def add_tool_arrows(root, colours, x0, y0):
+    add_arrows(root, "tarrow", TOOL_ARROW, TOOL_ARROW_SIZE, colours, x0, y0)
 
 
 # Column headers (Explorer's Details view, measured in both modes): no
@@ -887,6 +942,15 @@ def main():
         remove(root, re.compile(r"^tarrow-(up|down|left|right)-(%s)$" % "|".join(STATES)))
         add_tool_arrows(root, TOOL_ARROWS[theme], ORIGIN_X, y)
         y += TOOL_ARROW_SIZE + 10
+        remove(root, re.compile(r"^(%s)-(%s)(-(%s))?$" % ("|".join(FLAT_ELEMENTS), "|".join(STATES), "|".join(PARTS))))
+        add_flat(root, FLATS[theme], ORIGIN_X, y)
+        y += CELL + 10
+        remove(root, re.compile(r"^arrow-(up|down|left|right)-(%s)$" % "|".join(STATES)))
+        add_arrows(root, "arrow", COMBO_ARROW, COMBO_ARROW_SIZE, COMBO_ARROWS[theme], ORIGIN_X, y)
+        y += COMBO_ARROW_SIZE + 10
+        remove(root, re.compile(r"^group-normal(-(%s))?$" % "|".join(PARTS)))
+        add_frame(root, "group", "normal", GROUP_BORDER[theme], None, ORIGIN_X, y, interior=False)
+        y += CELL + 10
         remove(root, re.compile(r"^header-(%s)(-(%s))?$|^header-separator$|^harrow-(up|down)-(%s)$"
                                 % ("|".join(STATES), "|".join(PARTS), "|".join(STATES))))
         add_header(root, HEADERS[theme], ORIGIN_X, y)
@@ -962,6 +1026,26 @@ def main():
         text = set_keys(text, "%General", {"slider_width": SLIDER_TRACK, "slider_handle_length": SLIDER_THUMB[0],
                                            "slider_handle_width": SLIDER_THUMB[1], "tickless_slider_handle_size": 0})
         text = set_keys(text, "Slider", {"frame.top": 1, "frame.bottom": 1, "frame.left": 1, "frame.right": 1})
+        one = {"frame.top": 1, "frame.bottom": 1, "frame.left": 1, "frame.right": 1}
+        tc = MENUS[theme]["text"]
+        colours = {"text.normal.color": tc, "text.focus.color": tc, "text.press.color": tc, "text.toggle.color": tc}
+        # Checked, in an inactive window: as a button at rest there (Fluent
+        # wrote white on its accent fill).
+        inactive = {"text.toggle.inactive.color": tc + "74"}
+        text = set_keys(text, "ToolbarButton", {**one, **colours, **inactive})
+        text = set_keys(text, "PanelButtonTool", {**one, **colours, **inactive})
+        # The item's height is the text's and its margins: Fluent's
+        # min_height added 30% of the font (24 px; Notepad's are 19).
+        text = set_keys(text, "MenuBarItem", {**one, **colours, "text.margin.left": MENUBAR_TEXT_MARGIN,
+                                              "text.margin.right": MENUBAR_TEXT_MARGIN,
+                                              "text.margin.top": MENUBAR_TEXT_MARGIN_V,
+                                              "text.margin.bottom": MENUBAR_TEXT_MARGIN_V,
+                                              "min_height": 0})
+        text = set_keys(text, "PanelButtonCommand", {"indicator.size": COMBO_ARROW_SIZE})
+        # The title on the frame's top line, as on Windows.
+        text = set_keys(text, "%General", {"groupbox_top_label": "false"})
+        text = set_keys(text, "GroupBox", {**one, "frame": "true", "frame.element": "group", "interior": "false",
+                                           "text.normal.color": tc, "text.focus.color": tc})
         conf.write_text(text)
 
 

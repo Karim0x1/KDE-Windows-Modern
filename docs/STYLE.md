@@ -1042,6 +1042,25 @@ Tabs (Folder Options): the selected tab is white, open into the page and
 border, `#D8EAF9` when hovered. Every tab has a 3 px top frame whose
 upper 2 px only the selected one paints.
 
+Toolbar buttons (`[ToolbarButton]`, `tbutton`), flat tool buttons
+(`[PanelButtonTool]`, `flatbutton`) and menu bar items (`menubaritem`):
+Device Manager's toolbar and Notepad's menu bar (measured): flat at
+rest, `#E5F3FF` with a 1 px `#CCE8FF` border hovered, `#CCE8FF` with
+`#99D1FF` held, open or checked; square. Windows' toolbar buttons are
+23 × 21 round a 16 px icon; KDE's toolbars hold 22 px icons, so ours are
+larger. Menu bar items have the text 8 px in from their edges and no
+extra height (Fluent's `min_height` made them 24 px; 20 with our 10 pt
+font, Notepad's 19). Dark: Explorer's dark list colours (no dark Win32
+toolbars exist).
+
+The drop-down arrow of combo boxes and menu buttons
+(`[PanelButtonCommand]`, `arrow-*`) is the Run dialog's 10 × 6 chevron,
+its coverage kept as opacity, black (white in dark), in a 10 px square.
+
+Group boxes (the Mouse control panel): a square 1 px `#DCDCDC` frame
+(`group-normal`; `#3F3F3F` dark), the title on its top line
+(`groupbox_top_label=false`).
+
 Scroll bars are Windows 10's desktop bars, always shown: 17 px, an
 `#F0F0F0` track, a `#CDCDCD` thumb 1 px in from the sides (`#A6A6A6`
 hovered; `#606060` dragged, Windows' value, not measured), arrow buttons
@@ -1071,6 +1090,14 @@ The dark variant derives what Windows 10 has no dark version of (tabs,
 scroll bars, progress bars, check boxes) from the same rules.
 
 Kvantum limits:
+
+- **Fractional scales (175%) soften measured pixel art**: Kvantum
+  stretches each element to the device size, so 1 px borders stay sharp
+  (a solid 2 px at 175%) but the 13 px check marks, radio dots, arrows and
+  chevrons, drawn from Windows' pixels, blur a little, and the buttons'
+  2 px frame (border, then a pixel of fill) gets 3 device px, its inner
+  edge blended. A single SVG cannot be both Windows' exact pixels at 100%
+  and sharp at 175%; the theme keeps the 100% pixels.
 
 - **No pressed check box or radio**: Kvantum draws a held one hovered
   (Windows: `#005499` on `#CCE4F7`).

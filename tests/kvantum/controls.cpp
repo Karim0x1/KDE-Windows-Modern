@@ -9,6 +9,9 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMenu>
+#include <QMenuBar>
+#include <QGroupBox>
+#include <QVBoxLayout>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRadioButton>
@@ -102,8 +105,14 @@ int main(int argc, char **argv)
     viewMode->setIcon(window->style()->standardIcon(QStyle::SP_FileDialogDetailedView));
     viewMode->setMenu(toolMenu);
     viewMode->setPopupMode(QToolButton::MenuButtonPopup);
+    // A checked tool button (Dolphin's "Preview").
+    auto *preview = new QToolButton;
+    preview->setIcon(window->style()->standardIcon(QStyle::SP_FileDialogContentsView));
+    preview->setCheckable(true);
+    preview->setChecked(true);
     toolBar->addWidget(forward);
     toolBar->addWidget(viewMode);
+    toolBar->addWidget(preview);
     grid->addWidget(toolBar, 8, 0, 1, 3);
     // A number field with a unit, as in System Settings' mouse page.
     auto *spin = new QSpinBox;
@@ -123,7 +132,18 @@ int main(int argc, char **argv)
     tree->sortByColumn(0, Qt::AscendingOrder);
     tree->setFixedHeight(80);
     grid->addWidget(tree, 10, 0, 1, 3);
-    window->resize(380, 660);
+    // A group box, as in KDE's settings dialogs.
+    auto *groupBox = new QGroupBox(QStringLiteral("Double-click speed"));
+    (new QVBoxLayout(groupBox))->addWidget(new QCheckBox(QStringLiteral("Single click opens")));
+    grid->addWidget(groupBox, 11, 0, 1, 3);
+    // A menu bar, as in Kate.
+    auto *menuBar = new QMenuBar;
+    QMenu *fileMenu = menuBar->addMenu(QStringLiteral("File"));
+    fileMenu->addAction(QStringLiteral("Open"));
+    QMenu *editMenu = menuBar->addMenu(QStringLiteral("Edit"));
+    editMenu->addAction(QStringLiteral("Copy"));
+    grid->setMenuBar(menuBar);
+    window->resize(380, 780);
     window->show();
     QTest::qWaitForWindowExposed(window);
 
@@ -152,6 +172,20 @@ int main(int argc, char **argv)
         QTest::mouseMove(w, w->rect().center());
         shot(name + QStringLiteral("-hover"));
     }
+    // A tool button held (let go off it), then the checked one hovered.
+    QTest::mouseMove(viewMode, QPoint(6, viewMode->height() / 2));
+    QTest::mousePress(viewMode, Qt::LeftButton, {}, QPoint(6, viewMode->height() / 2));
+    shot(QStringLiteral("toolbutton-pressed"));
+    QTest::mouseMove(viewMode, QPoint(-50, -50));
+    QTest::mouseRelease(viewMode, Qt::LeftButton, {}, QPoint(-50, -50));
+    QTest::mouseMove(preview, preview->rect().center());
+    shot(QStringLiteral("toolbutton-checked-hover"));
+    away();
+    // The menu bar's "Edit" open (QMenuBar's own API: synthetic hover
+    // doesn't reach it offscreen).
+    menuBar->setActiveAction(editMenu->menuAction());
+    shot(QStringLiteral("menubar-open"));
+    editMenu->close();
     away();
     QToolTip::showText(window->mapToGlobal(QPoint(40, 40)), QStringLiteral("Size: 4 KiB"), window);
     QTest::qWait(300);

@@ -50,6 +50,13 @@ the `Version` field shared by every component's metadata.
   window is not focused; rows no longer alternate in Details view and
   other lists. The rubber band stays visible over items, and
   text selected in fields is black on blue (light).
+- Apps (Kvantum): toolbar buttons and menu bar items are Windows 10's,
+  measured (Device Manager, Notepad): flat at rest, pale blue with a thin
+  blue border when hovered, a shade deeper when held, open or checked
+  (Dolphin's Preview); square, 1 px borders; menu bar items 20 px tall.
+  Combo boxes and menu buttons show Windows' thin drop-down chevron
+  instead of a filled triangle, and group boxes a thin grey frame with
+  the title on its top line.
 - Apps (Kvantum): column headers, sliders and number fields are Windows
   10's, measured in both modes: Explorer's headers (no fill, thin
   separators, blue-grey labels, a flat pale blue hover and its thin sort
