@@ -65,6 +65,17 @@ XDG_CONFIG_HOME=$cfg QT_PLUGIN_PATH=$PWD/kdecoration/build/plugins \
 Start test windows from the nested Konsole. The nested KWin's own
 screenshots miss hover; capture hover from the real screen.
 
+To see a fractional scale (175%), the windowed KWin above won't do: it
+stays at scale 1 whatever `--scale` says, and the host shrinks it back to
+your screen's size anyway. Start a headless one instead (`kwin_wayland
+--virtual --no-lockscreen --width 1400 --height 800 ...`), set its scale
+from inside with `kscreen-doctor output.1.scale.1.75`, and capture with
+`org.kde.KWin.ScreenShot2.CaptureActiveScreen` and `native-resolution`
+set: Spectacle's captures come out at the logical size. KWin answers only
+programs that a `.desktop` file with
+`X-KDE-DBUS-Restricted-Interfaces=org.kde.KWin.ScreenShot2` names; put
+that file under the nested session's own `XDG_DATA_HOME`.
+
 `./install.sh decoration` builds the plugin, installs it into Qt's plugin
 directory (one password prompt) and selects it; the decoration in use
 before is kept in `~/.local/share/windows-modern/backup/kwin-decoration`.
@@ -72,6 +83,4 @@ before is kept in `~/.local/share/windows-modern/backup/kwin-decoration`.
 
 ## Not done yet
 
-- Fractional scaling: glyphs and the border are drawn on whole logical
-  pixels, so at 125% or 150% they can look soft. Only 100% was measured.
 - The plugin has no settings page.

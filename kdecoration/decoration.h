@@ -47,6 +47,13 @@ public:
     // Lighter glyphs than caption: Windows 10's dark title bar.
     bool isDark() const;
 
+    // A length in logical px moved onto the device's pixel grid for the
+    // scale KWin is about to draw the window at (fractional scaling): 29 px
+    // at 175% is 50.75 device px, drawn as 51.
+    qreal snapped(qreal length) const;
+    // The border's width: one device pixel at any scale.
+    qreal borderWidth() const;
+
 private:
     // Borders, resize area and title bar for the window's state, then the
     // shadow and the buttons.

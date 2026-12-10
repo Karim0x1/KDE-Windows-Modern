@@ -5,6 +5,10 @@
  * Windows 10's caption buttons: 46 px wide, lit all but their first column
  * when hovered or pressed, with 10 px glyphs on whole pixels. Buttons that
  * Windows 10 does not have keep the Aurorae theme's drawings (glyphs/).
+ *
+ * Glyphs are laid out in device pixels, so they stay sharp at fractional
+ * scales (125%, 175%...): a 1 px line scaled by 1.75 would otherwise land
+ * on one device pixel here and two there.
  */
 #include "button.h"
 
@@ -18,6 +22,7 @@
 #include <QFile>
 #include <QHash>
 #include <QPainter>
+#include <QPen>
 #include <QSvgRenderer>
 #include <QVariantAnimation>
 
@@ -27,18 +32,53 @@ using KDecoration3::DecorationButtonType;
 
 namespace
 {
-// Windows 10's glyphs, measured: 10 px drawn with a 1 px line, as filled
-// rects on the 46 x 29 button canvas (x, y, width, height). Filled rects on
-// whole pixels stay sharp; stroked lines would be smeared by antialiasing.
-const QList<QRect> MinimizeGlyph{{19, 14, 10, 1}};
-const QList<QRect> MaximizeGlyph{{18, 9, 10, 1}, {18, 18, 10, 1}, {18, 10, 1, 8}, {27, 10, 1, 8}};
-const QList<QRect> RestoreGlyph{
-    {18, 11, 8, 1}, {18, 18, 8, 1}, {18, 12, 1, 6}, {25, 12, 1, 6}, // front
-    {20, 9, 8, 1}, {20, 10, 1, 1}, {27, 10, 1, 7}, {26, 16, 1, 1}, // back
+// Windows 10's glyphs, measured at 100% on the 46 x 29 button canvas: a
+// 10 x 10 box at 18, 9 drawn with a 1 px line. Maximize is the box's
+// outline; minimize a line across it 1 px further right, on its row 5;
+// restore two 8 px squares 2 px apart (front at the box's bottom-left, the
+// back one's top and right showing); close the box's two diagonals.
+constexpr int GlyphLeft = 18;
+constexpr int GlyphTop = 9;
+constexpr int GlyphSize = 10;
+constexpr int MinimizeShift = 1;
+constexpr int RestoreOffset = 2;
+
+// A glyph's line: 1 px up to 150%, then 2 px (an assumption: only 100%
+// was measured; Windows draws its glyphs from a font, scaled).
+int glyphLine(qreal scale)
+{
+    return std::max(1, int(std::floor(scale + 0.25)));
+}
+
+// The button canvas in device pixels: whole device pixels from its top-left
+// corner, mapped back to the logical px the painter takes.
+struct DeviceCanvas {
+    QTransform toLogical;
+    QPoint origin;
+    qreal scale;
+
+    DeviceCanvas(const QPainter *painter, const QPointF &logicalOrigin)
+    {
+        const QTransform toDevice = painter->deviceTransform();
+        toLogical = toDevice.inverted();
+        origin = toDevice.map(logicalOrigin).toPoint();
+        scale = toDevice.m11();
+    }
+    // A canvas length (logical px) in whole device px.
+    int px(qreal logical) const
+    {
+        return qRound(logical * scale);
+    }
+    // Device px from the canvas's corner, as the painter's logical rect.
+    QRectF rect(int x, int y, int w, int h) const
+    {
+        return toLogical.mapRect(QRectF(origin.x() + x, origin.y() + y, w, h));
+    }
+    QPointF point(qreal x, qreal y) const
+    {
+        return toLogical.map(QPointF(origin.x() + x, origin.y() + y));
+    }
 };
-// The close cross covers the maximize square's box: 10 x 10 px at 18, 9.
-constexpr QPoint CrossOrigin{18, 9};
-constexpr int CrossSize = 10;
 
 // Buttons Windows 10 does not have keep the Aurorae theme's drawings
 // (kdecoration/glyphs/<name>.svg, built into the plugin).
@@ -150,6 +190,7 @@ Decoration *Button::deco() const
 
 // Caption buttons are 46 x 29 (21 rows maximized, the rows Windows 10
 // lights); the app icon's button is the icon's width, a spacer 10 px.
+// Sizes are snapped to the device's pixels (fractional scaling).
 void Button::resetGeometry(bool maximized)
 {
     m_maximized = maximized;
@@ -160,7 +201,9 @@ void Button::resetGeometry(bool maximized)
     } else if (type() == DecorationButtonType::Spacer) {
         width = Metrics::SpacerWidth;
     }
-    setGeometry(QRectF(0, 0, width, maximized ? Metrics::MaxButtonLit : Metrics::ButtonHeight));
+    auto d = deco();
+    const qreal height = maximized ? Metrics::MaxButtonLit : Metrics::ButtonHeight;
+    setGeometry(QRectF(0, 0, d ? d->snapped(width) : width, d ? d->snapped(height) : height));
 }
 
 // The geometry KDecoration hit-tests grows; m_extension remembers by how
@@ -203,8 +246,14 @@ void Button::paint(QPainter *painter, const QRectF &repaintArea)
     // The app icon: 16 px on whole pixels (QIcon picks the 16 px image).
     if (type() == DecorationButtonType::Menu) {
         const int top = m_maximized ? Metrics::MaxIconTop : Metrics::IconTop - Metrics::Border;
-        const QRect icon(qRound(area.x()), qRound(area.y()) + top, Metrics::IconSize, Metrics::IconSize);
-        d->window()->icon().paint(painter, icon);
+        const DeviceCanvas canvas(painter, area.topLeft());
+        const int size = canvas.px(Metrics::IconSize);
+        // The image for its device size (28 px at 175%), on whole pixels.
+        const QPixmap pixmap = d->window()->icon().pixmap(QSize(Metrics::IconSize, Metrics::IconSize), canvas.scale);
+        painter->save();
+        painter->setRenderHint(QPainter::SmoothPixmapTransform, true);
+        painter->drawPixmap(canvas.rect(0, canvas.px(top), size, size), pixmap, QRectF(pixmap.rect()));
+        painter->restore();
         return;
     }
     if (type() == DecorationButtonType::Spacer || type() == DecorationButtonType::ApplicationMenu) {
@@ -227,7 +276,7 @@ void Button::paint(QPainter *painter, const QRectF &repaintArea)
         // buttons), hovered (fading) or pressed (at once). A checked toggle
         // (keep above, on all desktops...) stays lit; maximize is "checked"
         // while maximized, which shows the restore glyph instead.
-        const QRectF lit = area.adjusted(1, 0, 0, 0);
+        const QRectF lit = area.adjusted(d->snapped(1), 0, 0, 0);
         const bool pressed = isPressed();
         const qreal amount = pressed ? 1.0 : (isChecked() && type() != DecorationButtonType::Maximize ? std::max<qreal>(m_hover, 1.0) : m_hover);
         if (amount > 0) {
@@ -259,25 +308,65 @@ void Button::paint(QPainter *painter, const QRectF &repaintArea)
 
 void Button::paintGlyph(QPainter *painter, const QPointF &origin, const QColor &colour, const QColor &background) const
 {
-    const QList<QRect> *rects = nullptr;
+    // The glyph's box and line in device px, from the canvas's corner.
+    const DeviceCanvas canvas(painter, origin);
+    const int line = glyphLine(canvas.scale);
+    const int left = canvas.px(GlyphLeft);
+    const int top = canvas.px(GlyphTop);
+    const int size = canvas.px(GlyphSize);
+    // Filled rects on whole device pixels: sharp, each drawn once.
+    auto fill = [&](int x, int y, int w, int h) {
+        if (w > 0 && h > 0) {
+            painter->fillRect(canvas.rect(x, y, w, h), colour);
+        }
+    };
+    auto outline = [&](int x, int y, int s) {
+        fill(x, y, s, line);
+        fill(x, y + s - line, s, line);
+        fill(x, y + line, line, s - 2 * line);
+        fill(x + s - line, y + line, line, s - 2 * line);
+    };
+
     switch (type()) {
     case DecorationButtonType::Minimize:
-        rects = &MinimizeGlyph;
-        break;
+        // On the box's middle row (row 5 of 10 at 100%).
+        fill(left + canvas.px(MinimizeShift), top + (size - line + 1) / 2, size, line);
+        return;
     case DecorationButtonType::Maximize:
-        rects = isChecked() ? &RestoreGlyph : &MaximizeGlyph;
-        break;
+        if (!isChecked()) {
+            outline(left, top, size);
+            return;
+        }
+        {
+            // Restore: the front square, then what shows of the back one.
+            const int offset = canvas.px(RestoreOffset);
+            const int square = size - offset;
+            outline(left, top + offset, square);
+            const int backLeft = left + offset;
+            fill(backLeft, top, square, line); // its top
+            fill(left + size - line, top + line, line, square - line); // its right side
+            fill(backLeft, top + line, line, offset - line); // its left side above the front
+            fill(left + square, top + square - line, offset - line, line); // its bottom right of the front
+        }
+        return;
     case DecorationButtonType::Close:
-        paintCross(painter, origin, colour, background);
+        if (qFuzzyCompare(canvas.scale, 1.0)) {
+            paintCross(painter, canvas.point(left, top), colour, background);
+        } else {
+            // Scaled, the measured pixels would turn into blocks: the
+            // diagonals as antialiased lines across the box instead.
+            painter->save();
+            painter->setRenderHint(QPainter::Antialiasing, true);
+            QPen pen(colour, line / canvas.scale, Qt::SolidLine, Qt::FlatCap);
+            painter->setPen(pen);
+            const qreal inset = 0.5;
+            painter->drawLine(canvas.point(left + inset, top + inset), canvas.point(left + size - inset, top + size - inset));
+            painter->drawLine(canvas.point(left + size - inset, top + inset), canvas.point(left + inset, top + size - inset));
+            painter->restore();
+        }
         return;
     default:
         break;
-    }
-    if (rects) {
-        for (const QRect &r : *rects) {
-            painter->fillRect(QRectF(r).translated(origin), colour);
-        }
-        return;
     }
 
     const QString name = svgGlyph(type());
@@ -305,6 +394,7 @@ void Button::paintGlyph(QPainter *painter, const QPointF &origin, const QColor &
 void Button::paintCross(QPainter *painter, const QPointF &origin, const QColor &colour, const QColor &background) const
 {
     const auto coverage = KColorUtils::luma(colour) > KColorUtils::luma(background) ? Metrics::LightOnDark : Metrics::DarkOnLight;
+    constexpr int CrossSize = GlyphSize;
     for (int j = 0; j < CrossSize; ++j) {
         for (int i = 0; i < CrossSize; ++i) {
             qreal a;
@@ -319,7 +409,7 @@ void Button::paintCross(QPainter *painter, const QPointF &origin, const QColor &
             }
             QColor c = colour;
             c.setAlphaF(colour.alphaF() * a);
-            painter->fillRect(QRectF(origin + CrossOrigin + QPointF(i, j), QSizeF(1, 1)), c);
+            painter->fillRect(QRectF(origin + QPointF(i, j), QSizeF(1, 1)), c);
         }
     }
 }

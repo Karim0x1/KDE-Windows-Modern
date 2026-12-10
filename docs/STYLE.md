@@ -955,6 +955,15 @@ What a C++ decoration does that Aurorae cannot:
   and 3 above its top border.
 - No shadow while maximized, as on Windows 10 (it would fall on the
   taskbar).
+- **Fractional scaling** (125%, 175%...): sizes and positions are snapped
+  to the device's pixels (KDecoration3's `snapToPixelGrid`, as Breeze),
+  so 29 px at 175% is 51 device px, and the border stays one device pixel.
+  The glyphs are laid out in device pixels: a 10 px box scaled and
+  rounded (18 px at 175%), lines 1 px up to 150% and 2 px above, the
+  close cross as two antialiased diagonals (the measured pixel art only
+  at 100%). Windows 10 was measured at 100% only: the scaled line width
+  and the 1 px border are choices, not measurements. The shadow is
+  scaled by KWin.
 
 KWin keeps a decoration plugin it has loaded until logout. Try changes in
 a nested KWin instead: `kdecoration/README.md` has the commands and a map

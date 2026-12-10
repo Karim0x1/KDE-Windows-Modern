@@ -209,6 +209,12 @@ the `Version` field shared by every component's metadata.
 
 ### Fixed
 
+- Window decoration (C++) at fractional scales (125%, 175%...): the
+  caption buttons' glyphs are drawn on whole device pixels, with even
+  lines (1 px up to 150%, then 2 px) and a smooth close cross, instead of
+  lines one pixel here and two there and a blocky cross. Sizes and
+  positions are snapped to the device's pixels, and the border is one
+  device pixel thin. 100% is unchanged, pixel for pixel.
 - Taskbar: app icons are centred on their buttons; they sat 1 px to the
   right (Qt rounded the half pixel left by the gap between buttons).
 - Show desktop: hovering and clicking work again in a panel thicker
