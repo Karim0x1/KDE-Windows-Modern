@@ -209,6 +209,11 @@ the `Version` field shared by every component's metadata.
 
 ### Fixed
 
+- Calendar: scrolling on a touchpad turns a page per mouse wheel notch's
+  worth of scrolling, instead of one per scroll event (a swipe skipped a
+  year).
+- Taskbar: an app's progress fill is as long as its running bar, inset
+  while the window is in the background, as the bar is.
 - Start button at fractional scales (125%, 175%...): the logo is drawn
   from its shape on the device's pixels, sharp, instead of the 100%
   pixel art scaled into blurred bands.

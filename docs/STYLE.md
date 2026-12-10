@@ -416,7 +416,9 @@ Windows 11's light blue). The year view shows the year's 12 months and
 the next year's first four (dimmed); the decade view (`2020 - 2029`)
 shows 2018 to 2033, outside the decade dimmed. The title zooms out
 month → year → decade; picking a tile zooms back in. The chevrons, Page
-Up/Down and the wheel page by month, year or decade, and the grid
+Up/Down and the wheel page by month, year or decade (a page per wheel
+notch, 120 units of `angleDelta`: a touchpad's small deltas are added
+up), and the grid
 slides as on Windows 10, like a list scrolled by whole rows: the next
 page comes up from below (the previous one down from above) in 300 ms
 while the title and day names stay; a month scrolls by the weeks between
@@ -802,6 +804,10 @@ every panel edge (no `north-`/`west-`/`east-` frames). The taskbar is
 | Active + hover | 23.5% (71) | 82% (252) |
 | Wants attention | `#995219` (`#A35C23` hovered) | `#FCB57C` (`#FDB67D` hovered) |
 | Progress (fills from the left) | `#06B025` at 45% | 35% (not measured) |
+
+The progress fill is as long as the running bar: inset at both ends
+while the window is in the background, full while it is active or
+hovered, animated with it (Task.qml takes `TaskIndicator`'s inset).
 
 The running bar is drawn by Icon Tasks (`TaskIndicator.qml`) with
 colours from elements here:

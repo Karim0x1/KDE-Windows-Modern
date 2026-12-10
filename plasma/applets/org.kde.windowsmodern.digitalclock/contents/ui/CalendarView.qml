@@ -629,15 +629,29 @@ Item {
         }
     }
 
-    // The wheel over the grid pages at the current zoom level.
+    // The wheel over the grid pages at the current zoom level: one page per
+    // wheel notch (120 units of angleDelta). A touchpad sends many small
+    // deltas per swipe, so they are added up: a page every notch's worth,
+    // not one per event (which skipped a year in a swipe).
     MouseArea {
         x: 0
         y: calendarView.tileTop
         width: parent.width
         height: calendarView.dayTop + 6 * (calendarView.dayHeight + calendarView.gap) - y
         acceptedButtons: Qt.NoButton
+
+        property int scrolled: 0
         onWheel: wheel => {
-            calendarView.page(wheel.angleDelta.y > 0 ? -1 : 1);
+            const delta = wheel.angleDelta.y;
+            // Turning back the other way starts afresh.
+            if (delta !== 0 && Math.sign(delta) !== Math.sign(scrolled)) {
+                scrolled = 0;
+            }
+            scrolled += delta;
+            while (Math.abs(scrolled) >= 120) {
+                calendarView.page(scrolled > 0 ? -1 : 1);
+                scrolled -= 120 * Math.sign(scrolled);
+            }
             wheel.accepted = true;
         }
     }

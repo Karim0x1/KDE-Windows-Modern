@@ -539,6 +539,13 @@ FloatingToolTipArea {
         id: taskProgressOverlayLoader
 
         anchors.fill: frame
+        // Windows Modern: as long as the running bar, inset at both ends
+        // while the window is in the background, full while it is active
+        // or hovered (the bar's own inset and animation).
+        anchors.leftMargin: runningBar.vertical ? 0 : runningBar.inset
+        anchors.rightMargin: runningBar.vertical ? 0 : runningBar.inset
+        anchors.topMargin: runningBar.vertical ? runningBar.inset : 0
+        anchors.bottomMargin: runningBar.vertical ? runningBar.inset : 0
         asynchronous: true
         active: task.smartLauncherItem && task.smartLauncherItem.progressVisible
 
@@ -547,6 +554,8 @@ FloatingToolTipArea {
 
     // Windows Modern: Windows 10's running bar and grouped-window stack.
     TaskIndicator {
+        id: runningBar
+
         anchors.fill: frame
         running: !task.inPopup && task.model.IsWindow && !task.model.IsStartup
         hovered: task.highlighted && Plasmoid.configuration.taskHoverEffect
