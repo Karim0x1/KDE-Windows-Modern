@@ -1055,8 +1055,10 @@ that, so `kvantum-style/` builds Kvantum's style plugin
   whenever an action had one, also with System Settings' "Show icons in
   menus" off (Qt counts hidden icons), and a second one for check marks:
   up to two empty columns before the text. A checkable item shows its
-  check mark, not its icon; both are centred in the column's box, so
-  rows line up.
+  check mark, not its icon; both are centred across the column and on
+  the middle of the text's capitals, not of the row (Segoe UI's capitals
+  sit about a pixel below the row's middle, so centred icons looked
+  high), so icons line up with their text.
 
 `./install.sh kvantumstyle` builds and installs it (pkexec) and selects
 it; `./install.sh all` does too. The global themes still name `kvantum`

@@ -1,22 +1,32 @@
 diff --git a/Kvantum/style/Kvantum.cpp b/Kvantum/style/Kvantum.cpp
-index b5741eb..971e532 100644
+index b5741eb..78600d4 100644
 --- a/Kvantum/style/Kvantum.cpp
 +++ b/Kvantum/style/Kvantum.cpp
-@@ -5879,14 +5879,49 @@ void Style::drawControl(QStyle::ControlElement element,
+@@ -5879,14 +5879,58 @@ void Style::drawControl(QStyle::ControlElement element,
            painter->save();
            painter->setFont(opt->font); // some apps (like TeXstudio) use special fonts
            int checkSpace = 0;
 -          if (!hideCheckBoxes
 +          int columnBox = 0;
 +          const int column = combo == nullptr ? menuColumn(opt, widget, &columnBox) : -1;
-+          /* the column's box, where the check mark or the icon is centred */
++          /* the column's box, where the check mark or the icon is centred:
++             across the column, and on the middle of the text's capitals
++             (Segoe UI's sit lower than the middle of the row) */
 +          QRect columnRect;
++          qreal capMiddle = 0;
 +          if (column > 0)
 +          {
 +            QRect in = interiorRect(opt->rect, fspec);
 +            columnRect = QRect(in.x() + lspec.left, in.y(), columnBox, in.height());
 +            columnRect = visualRect(option->direction, opt->rect, columnRect);
++            QFontMetricsF fm(opt->font);
++            QRect lr = labelRect(opt->rect, fspec, lspec);
++            capMiddle = lr.y() + (lr.height() - fm.height()) / 2 + fm.ascent() - fm.capHeight() / 2;
 +          }
++          auto inColumn = [&](QSize s) {
++            return QRect(columnRect.x() + (columnRect.width() - s.width()) / 2,
++                         qRound(capMiddle - s.height() / 2.0), s.width(), s.height());
++          };
 +          if (column >= 0)
 +          { // a QMenu: one column for checks and icons (Windows Modern)
 +            if (!txt.isEmpty())
@@ -35,8 +45,7 @@ index b5741eb..971e532 100644
 +              QPixmap px = getPixmapFromIcon(opt->icon, getIconMode(state,isInactive,lspec), iconstate, iconSize);
 +              if (!px.isNull())
 +              {
-+                QRect r = alignedRect(option->direction, Qt::AlignCenter, iconSize, columnRect);
-+                painter->drawPixmap(r, px);
++                painter->drawPixmap(inColumn(iconSize), px);
 +              }
 +            }
 +          }
@@ -54,14 +63,14 @@ index b5741eb..971e532 100644
            {
              if (!txt.isEmpty())
              {
-@@ -6044,7 +6079,16 @@ void Style::drawControl(QStyle::ControlElement element,
+@@ -6044,7 +6088,16 @@ void Style::drawControl(QStyle::ControlElement element,
            }
  
            /* checkbox or radio button */
 -          if (opt->checkType != QStyleOptionMenuItem::NotCheckable && !hideCheckBoxes)
 +          if (column > 0 && opt->checkType != QStyleOptionMenuItem::NotCheckable)
 +          { // centred in the menu's column (Windows Modern)
-+            o.rect = alignedRect(option->direction, Qt::AlignCenter, QSize(iw,ih), columnRect);
++            o.rect = inColumn(QSize(iw,ih));
 +            if (opt->checked)
 +              o.state |= State_On;
 +            drawPrimitive(opt->checkType == QStyleOptionMenuItem::Exclusive
@@ -72,7 +81,7 @@ index b5741eb..971e532 100644
            {
              o.rect = alignedRect(option->direction,
                                   Qt::AlignLeft | Qt::AlignVCenter,
-@@ -14470,6 +14514,10 @@ QSize Style::sizeFromContents(QStyle::ContentsType type,
+@@ -14470,6 +14523,10 @@ QSize Style::sizeFromContents(QStyle::ContentsType type,
            }
          }
  
@@ -83,7 +92,7 @@ index b5741eb..971e532 100644
          if (opt->menuItemType == QStyleOptionMenuItem::Separator)
            s = QSize(contentsSize.width(), tspec_.menu_separator_height);
          else
-@@ -14488,7 +14536,7 @@ QSize Style::sizeFromContents(QStyle::ContentsType type,
+@@ -14488,7 +14545,7 @@ QSize Style::sizeFromContents(QStyle::ContentsType type,
              }
            }
            s = sizeCalculated(f,fspec,lspec,sspec,txt,
@@ -92,7 +101,7 @@ index b5741eb..971e532 100644
            if (txt.isEmpty() && combo == nullptr)
            { // workaround for bad app codes that don't give the required info
              s.setWidth(qMax(s.width(), contentsSize.width()
-@@ -14506,9 +14554,15 @@ QSize Style::sizeFromContents(QStyle::ContentsType type,
+@@ -14506,9 +14563,15 @@ QSize Style::sizeFromContents(QStyle::ContentsType type,
            s.rwidth() += shortcutSpace;
          }
  
@@ -109,7 +118,7 @@ index b5741eb..971e532 100644
             /* QML menus set maxIconWidth to 0, although they have icon */
             && (opt->maxIconWidth > 0 || widget == nullptr))
          {
-@@ -14523,7 +14577,8 @@ QSize Style::sizeFromContents(QStyle::ContentsType type,
+@@ -14523,7 +14586,8 @@ QSize Style::sizeFromContents(QStyle::ContentsType type,
            s.setHeight(qMax(s.height(), dspec.size));
          }
  
@@ -119,7 +128,7 @@ index b5741eb..971e532 100644
                && tspec_.hide_combo_checkboxes
                && combo != nullptr) // see Qt -> qcombobox_p.h -> QComboMenuDelegate
              && ((widget && opt->menuHasCheckableItems)
-@@ -16953,6 +17008,38 @@ QPixmap Style::translucentPixmap(const QPixmap &px,
+@@ -16953,6 +17017,38 @@ QPixmap Style::translucentPixmap(const QPixmap &px,
    return QPixmap::fromImage(img);
  }
  

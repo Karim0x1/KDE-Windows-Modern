@@ -287,7 +287,8 @@ the `Version` field shared by every component's metadata.
 
 - App menus (Kvantum): no empty space before the text when "Show icons
   in menus" is off; check marks and icons share one column, as in
-  Windows 10, and icons are centred on their row.
+  Windows 10, and icons are centred on their text's capitals (they sat
+  a pixel or more above the text).
 
 - Blur at 125–175% in apps: Windows Modern now builds its own copy of
   Kvantum's widget style (`windowsmodern`, `./install.sh kvantumstyle`,
