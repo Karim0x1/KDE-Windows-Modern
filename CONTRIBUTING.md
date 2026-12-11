@@ -55,7 +55,16 @@ tests/windowswitcher/e2e.py --out shots/     # real Alt+Tab inside your running 
 tests/icontasks/e2e.py --out shots/          # taskbar: hover focus, Win+1..9
 tests/lockscreen/e2e.py --shell SHELL_ID     # lock screen in kscreenlocker's testing mode (never locks)
 tests/windowswitcher/e2e.py --scenario close-buttons --out shots/
+tests/hidpi/session.py shots/ --scale 1.75   # this repo's shell and apps at 175%, in a nested KWin
+tests/kvantum/render.py shots/ --scale 1.75  # Kvantum controls offscreen (Windows Modern's build)
 ```
+
+`tests/hidpi/session.py` runs a headless KWin at a fractional scale with
+plasmashell on a copy of your Plasma settings and this repository's
+applets, themes, icons, Kvantum theme and built plugins, and saves
+screenshots at the screen's own resolution: blur and uneven lines show up
+pixel for pixel. It never touches your session (its own D-Bus, config,
+input and screenshots).
 
 KWin caches the compiled QML of a switcher it has already shown for the
 whole session, so reinstalling the switcher does not change what Alt+Tab

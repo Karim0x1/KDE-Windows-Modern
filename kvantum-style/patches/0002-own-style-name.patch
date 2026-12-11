@@ -1,0 +1,35 @@
+diff --git a/Kvantum/style/KvantumPlugin.cpp b/Kvantum/style/KvantumPlugin.cpp
+index 0dd7410..329cce0 100644
+--- a/Kvantum/style/KvantumPlugin.cpp
++++ b/Kvantum/style/KvantumPlugin.cpp
+@@ -21,9 +21,11 @@
+ namespace Kvantum {
+ QStyle *KvantumPlugin::create(const QString &key)
+ {
+-  if (key.toLower() == "kvantum")
++  /* Windows Modern's build of Kvantum, under its own name: the stock
++     plugin ("kvantum") stays installed beside it */
++  if (key.toLower() == "windowsmodern")
+     return new Style(false);
+-  if (key.toLower() == "kvantum-dark")
++  if (key.toLower() == "windowsmodern-dark")
+     return new Style(true);
+ 
+   return 0;
+@@ -31,6 +33,6 @@ QStyle *KvantumPlugin::create(const QString &key)
+ 
+ QStringList KvantumPlugin::keys() const
+ {
+-  return QStringList() << QStringLiteral("kvantum") << QStringLiteral("kvantum-dark");
++  return QStringList() << QStringLiteral("windowsmodern") << QStringLiteral("windowsmodern-dark");
+ }
+ }
+diff --git a/Kvantum/style/kvantum.json b/Kvantum/style/kvantum.json
+index 43b9670..226651f 100644
+--- a/Kvantum/style/kvantum.json
++++ b/Kvantum/style/kvantum.json
+@@ -1,3 +1,3 @@
+ {
+-  "Keys": [ "kvantum", "kvantum-dark" ]
++  "Keys": [ "windowsmodern", "windowsmodern-dark" ]
+ }

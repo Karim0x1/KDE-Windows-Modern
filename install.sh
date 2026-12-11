@@ -88,6 +88,7 @@ install_everything() {
     apply_lookandfeel "$theme" reset
     # After the global theme, which selects the Aurorae decoration.
     install_component decoration
+    install_component kvantumstyle
     apply_kvantum_engine "$variant"
     # Let the layout script finish writing panels before restarting Plasma.
     sleep 1
@@ -145,6 +146,7 @@ menu() {
     echo -e "    ${BOLD}11${RESET}) Digital Clock (QML)"
     echo -e "    ${BOLD}12${RESET}) Search and Task View buttons (optional: added from Add Widgets)"
     echo -e "    ${BOLD}20${RESET}) Window decoration (C++ — requires compiler; replaces the Aurorae theme)"
+    echo -e "    ${BOLD}21${RESET}) Widget style: Kvantum, sharp at 125–175% (C++ — requires compiler)"
     echo ""
     echo -e "  ${BOLD}Session${RESET}"
     echo -e "    ${BOLD}13${RESET}) Session lock screen (Meta+L)"
@@ -189,6 +191,7 @@ menu() {
         18) install_component deps ;;
         19) install_component fonts ;;
         20) install_component decoration ;;
+        21) install_component kvantumstyle ;;
         0)  echo "Nothing installed."; exit 0 ;;
         *)  err "Invalid choice."; exit 1 ;;
     esac
@@ -237,6 +240,7 @@ case "${1:-menu}" in
         echo "    systray        System Tray (C++ — needs compiler)"
         echo "    icontasks      Icon Tasks taskbar (C++ — needs compiler)"
         echo "    decoration     Window decoration (C++ — needs compiler; replaces the Aurorae theme)"
+        echo "    kvantumstyle   Widget style: Kvantum built sharp for 125–175% scales (C++ — needs compiler)"
         echo "    digitalclock   Digital Clock (QML)"
         echo "    taskbarbuttons Search and Task View buttons (optional; add them from Add Widgets)"
         echo "    applets        All applets (the taskbar buttons are installed, not placed)"

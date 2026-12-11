@@ -3,7 +3,10 @@
 an isolated config (the session is untouched): rest, hovered and pressed
 states, one PNG each, for the light and the dark variant.
 
-Usage: tests/kvantum/render.py OUT_DIR [--theme-dir DIR]
+Usage: tests/kvantum/render.py OUT_DIR [--theme-dir DIR] [--stock] [--scale F]
+Renders with Windows Modern's build of Kvantum (kvantum-style/, built
+here if needed: sharp at fractional scales), or with the installed stock
+Kvantum when --stock is given or the build is impossible.
 Exit 77 when Kvantum, g++ or Qt 6's Widgets and Test headers are missing.
 """
 import argparse
@@ -38,7 +41,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("out", type=pathlib.Path)
     ap.add_argument("--theme-dir", type=pathlib.Path, default=REPO / "Kvantum/Windows-modern")
+    ap.add_argument("--stock", action="store_true", help="the installed Kvantum, not kvantum-style/")
+    ap.add_argument("--scale", help="QT_SCALE_FACTOR, e.g. 1.75")
     args = ap.parse_args()
+    style, plugin_path = "kvantum", ""
+    if not args.stock:
+        r = subprocess.run(["bash", str(REPO / "kvantum-style/build.sh")], capture_output=True, text=True)
+        if r.returncode == 0:
+            style, plugin_path = "windowsmodern", str(pathlib.Path(r.stdout.strip()).parents[1])
+        else:
+            print("kvantum-style/ did not build, rendering with the stock Kvantum:", r.stderr.strip()[-300:])
     if not any(pathlib.Path(p).exists() for p in (
             "/usr/lib64/qt6/plugins/styles/libkvantum.so", "/usr/lib/qt6/plugins/styles/libkvantum.so")):
         print("Kvantum not installed — skipped")
@@ -58,8 +70,11 @@ def main():
             (kv / "kvantum.kvconfig").write_text(f"[General]\ntheme={theme}\n")
             # Kvantum reads ~/.config/Kvantum from HOME, not XDG_CONFIG_HOME.
             env = dict(os.environ, HOME=str(tmp), XDG_CONFIG_HOME=str(tmp / ".config"), XDG_CACHE_HOME=str(tmp / "cache"),
-                       QT_QPA_PLATFORM="offscreen", QT_STYLE_OVERRIDE="kvantum", QT_QPA_PLATFORMTHEME="")
-            r = subprocess.run([str(exe), "-style", "kvantum"], cwd=out,
+                       QT_QPA_PLATFORM="offscreen", QT_STYLE_OVERRIDE=style, QT_QPA_PLATFORMTHEME="",
+                       QT_PLUGIN_PATH=plugin_path)
+            if args.scale:
+                env["QT_SCALE_FACTOR"] = args.scale
+            r = subprocess.run([str(exe), "-style", style], cwd=out,
                                env=env, capture_output=True, text=True, timeout=120)
             if r.returncode != 0:
                 print(r.stdout[-2000:], r.stderr[-2000:])

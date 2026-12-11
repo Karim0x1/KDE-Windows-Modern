@@ -329,14 +329,35 @@ apply_lookandfeel() {
     bash "$SRC_DIR/scripts/set-wallpaper.sh" || true
 }
 
-# Set the Application Style (widgetStyle) so Kvantum actually renders.
-# Variant 'dark' uses kvantum-dark, 'light' uses kvantum.
+# Windows Modern's build of Kvantum (install-kvantumstyle.sh), in Qt's
+# styles plugin directory; its style keys are windowsmodern(-dark).
+KVANTUM_STYLE_PLUGIN="libwindowsmodern.so"
+
+# True when that build is installed.
+kvantum_style_installed() {
+    local dir
+    dir="$(bash "$SRC_DIR/scripts/qt-plugin-dir.sh" 2>/dev/null)" || return 1
+    [ -f "$dir/styles/$KVANTUM_STYLE_PLUGIN" ]
+}
+
+# The variant (light/dark) of the selected Kvantum theme.
+kvantum_variant() {
+    local theme=""
+    command -v kreadconfig6 &>/dev/null \
+        && theme="$(kreadconfig6 --file Kvantum/kvantum.kvconfig --group General --key theme)"
+    case "$theme" in *Dark*) echo dark ;; *) echo light ;; esac
+}
+
+# Set the Application Style (widgetStyle) so Kvantum actually renders:
+# Windows Modern's build when installed (sharp at fractional scales),
+# the stock Kvantum otherwise. Variant 'dark' uses the -dark key.
 apply_kvantum_engine() {
     local variant="${1:-dark}"
     if [ "$UID" -eq 0 ]; then return 0; fi
     command -v kwriteconfig6 &>/dev/null || return 0
     local style="kvantum"
-    [ "$variant" = "dark" ] && style="kvantum-dark"
+    kvantum_style_installed && style="windowsmodern"
+    [ "$variant" = "dark" ] && style="$style-dark"
     step "Setting Application Style → $style"
     kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle "$style"
 }

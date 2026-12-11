@@ -1022,7 +1022,42 @@ Location: `Kvantum/Windows-modern/`
 SVG-based Qt widget theme. The directory contains the base light theme
 (`Windows-modern.kvconfig` / `.svg`) and its dark variant
 (`Windows-modernDark.kvconfig` / `.svg`). KDE switches between them
-automatically by using the `kvantum` and `kvantum-dark` widget styles.
+automatically by using the `-dark` widget style: `windowsmodern` /
+`windowsmodern-dark` (Windows Modern's build of Kvantum, below) when it
+is installed, Kvantum's own `kvantum` / `kvantum-dark` otherwise.
+
+#### Windows Modern's build of Kvantum (`kvantum-style/`)
+
+At a fractional scale (125%, 150%, 175%) Kvantum draws each piece of a
+frame into a logical rectangle that starts and ends between screen
+pixels. Its 1 px borders then come out 1 screen pixel on one side and 2
+on the other, depending on where the widget sits, and elements drawn
+with an opacity (disabled widgets) are smoothed. The theme cannot fix
+that, so `kvantum-style/` builds Kvantum's style plugin
+(`third_party/kvantum`, a submodule pinned to a release) with
+`kvantum-style/patches/`:
+
+- `0001-device-pixels.patch`: at a fractional scale, a frame, its
+  interior and each element are drawn in screen pixels. The frame's
+  outer box is rounded to the pixel grid, and each frame width becomes a
+  whole number of screen pixels (at least one): a 1 px border is 2
+  screen pixels on all four sides at 175% (1 at 125%, 2 at 150%), and
+  the interior starts exactly where the border ends. Integer scales draw
+  exactly as before.
+- `0002-own-style-name.patch`: the plugin's style keys are
+  `windowsmodern` and `windowsmodern-dark`, so it installs beside the
+  stock Kvantum (`styles/libwindowsmodern.so`) instead of replacing a
+  distribution's file, and a Kvantum update cannot undo it. It reads the
+  same themes and settings (`~/.config/Kvantum`, Kvantum Manager).
+
+`./install.sh kvantumstyle` builds and installs it (pkexec) and selects
+it; `./install.sh all` does too. The global themes still name `kvantum`
+(they must work without the build): applying one from System Settings
+falls back to the stock plugin until `./install.sh kvantumstyle` runs
+again. Apps keep the style they started with. `tests/kvantum/render.py`
+renders with this build (`--stock` for Kvantum's own, `--scale 1.75`).
+To move to a new Kvantum release, check out its tag in
+`third_party/kvantum` and refresh the patches.
 Based on the **Fluent** Kvantum theme by
 Vince Liuice (itself derived from KvAdapta by Tsu Jan), with colors
 remapped to authentic Win11 values. The Fluent base was chosen over
@@ -1120,8 +1155,9 @@ Kvantum limits:
   are lines, polygons and circles that follow the measured glyphs' size,
   position and weight (`GLYPHS` in `scripts/theme/kvantum.py`): close to
   Windows' pixels at 100%, clean when scaled. Copied pixel art (its
-  antialiasing kept as opacity) blurred into a patchwork at 175%. 1 px
-  borders were already sharp (a solid 2 px at 175%).
+  antialiasing kept as opacity) blurred into a patchwork at 175%. With
+  the stock Kvantum, 1 px borders are sharp but uneven at 175% (1 or 2
+  screen pixels); Windows Modern's build makes them 2 on every side.
 
 - **No pressed check box or radio**: Kvantum draws a held one hovered
   (Windows: `#005499` on `#CCE4F7`).
@@ -1217,7 +1253,8 @@ Keyboard focus (Win32 dialogs, measured): a 1 px dotted rectangle, every
 other pixel `#0F0F0F` (`#F0F0F0` in dark), around a check box's or radio
 button's label and inside a focused button. `[Focus] frame.patternsize=2`
 tiles the 2 px edges (a dot and a gap) instead of stretching them; at
-175% the dots are 2 screen pixels with soft ends. Fluent drew none.
+175% the dots are 2 screen pixels, 4 apart (soft-ended with the stock
+Kvantum). Fluent drew none.
 
 Splitters and the resize grip stay invisible and the status bar has no
 frame, as in Explorer. Docks (floating panels only) and toolbox tabs keep
@@ -1526,6 +1563,31 @@ to `scalable/status/`. `index.theme` rewritten with 88 directory
 entries and correct `Context=Categories` (was `Applications`)
 labeling. Inherits `breeze-dark,hicolor`. The `icon-theme.cache`
 is rebuilt at install time via `gtk-update-icon-cache`.
+
+#### Windows 10's glyphs (`scripts/theme/mdl2-icons.py`)
+
+The monochrome icons that are Windows 10's shell glyphs (Segoe MDL2
+Assets: tray, Start, toolbar actions, devices, emblems; see Glyphs in
+the Start menu section) are written at two sizes, both on Windows' 16 px
+pixel grid (128 font units a pixel), so every straight edge lands on a
+whole pixel at 100% and 200%:
+
+- 22 px (`actions/`, `status/`, `devices/`): the 16 px glyph padded 3 px,
+  KDE's margin, for toolbars, the tray and the Start menu.
+- 16 px (`actions/16/`, `status/16/`, `devices/16/`, `emblems/`): the
+  glyph's em is the whole icon, as Windows draws it in menus. Listed
+  first in `index.theme`, so a 16 px request (menus, list views, small
+  buttons) finds it; the 22 px icon scaled to 16 made its 1 px strokes
+  0.7 px wide and blurred them. The battery and the user's own drawings
+  have no 16 px version (the 22 px one is used).
+
+MDL2 has almost no hints (6 of its 1138 glyphs): Windows draws it as
+designed, so its pixels come from the outlines' own grid. A few glyphs
+are drawn half a pixel off that grid (Back and Forward's shafts, the
+Power stem): the generator moves a glyph by half a pixel along an axis
+whose straight edges mostly fall on .5, so they are one solid pixel
+instead of two half-tone ones. At 175% a 1 px stroke is 1.75 screen
+pixels and keeps a soft edge, as on Windows.
 
 #### Clear button (`actions/edit-clear-locationbar-{ltr,rtl}.svg`)
 

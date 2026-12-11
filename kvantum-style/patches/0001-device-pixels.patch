@@ -1,0 +1,185 @@
+diff --git a/Kvantum/style/Kvantum.h b/Kvantum/style/Kvantum.h
+index ebb0d9f..faa72c3 100644
+--- a/Kvantum/style/Kvantum.h
++++ b/Kvantum/style/Kvantum.h
+@@ -526,6 +526,8 @@ class Style : public QCommonStyle {
+ 
+     /* The standard palette (for not setting it frequently): */
+     mutable QPalette standardPalette_;
++    /* > 0 while drawing in device pixels (see "Device pixels" in rendering.cpp) */
++    mutable int deviceSpace_ = 0;
+ 
+     /* List of menus drawn by Kvantum and their margins
+        (for preventing redundant computations): */
+diff --git a/Kvantum/style/rendering.cpp b/Kvantum/style/rendering.cpp
+index 7d7974e..72afb44 100644
+--- a/Kvantum/style/rendering.cpp
++++ b/Kvantum/style/rendering.cpp
+@@ -40,6 +40,76 @@ static inline void drawSvgElement(QSvgRenderer *renderer, QPainter *painter,
+   painter->drawPixmap(bounds,pixmap,pixmap.rect());
+ }
+ 
++/* Device pixels (Windows Modern):
++   At a fractional scale, a logical rectangle starts and ends between device
++   pixels, so an element drawn into it is either smoothed (soft edges) or
++   rounded in a way that depends on where the widget sits (a 1-px frame that
++   is 1 device pixel on one side and 2 on the other). The top-level calls of
++   renderFrame, renderInterior and renderElement therefore draw in device
++   pixels: the frame's outer box is rounded to the device grid, and each
++   frame width becomes a whole number of device pixels (at least one), so the
++   frame, its interior and every element in them stay sharp and even. */
++namespace {
++struct DeviceSpace
++{
++  QPainter *painter = nullptr;
++  qreal scale = 1;
++  QTransform toDevice;
++  bool active = false;
++
++  DeviceSpace(QPainter *p, int depth)
++  {
++    if (depth > 0 || !p || !p->device()) return;
++    qreal dpr = p->device()->devicePixelRatioF();
++    if (dpr <= 1 || static_cast<qreal>(qRound(dpr)) == dpr) return;
++    QTransform t = p->deviceTransform();
++    if (t.type() > QTransform::TxScale || t.m11() <= 0 || t.m22() <= 0
++        || !qFuzzyCompare(t.m11(), t.m22()))
++      return;
++    painter = p;
++    scale = t.m11();
++    toDevice = t;
++    /* a world transform under which drawing coordinates are device pixels */
++    QTransform rest = p->worldTransform().inverted() * t;
++    p->save();
++    p->setWorldTransform(rest.inverted());
++    active = true;
++  }
++  ~DeviceSpace()
++  {
++    if (active) painter->restore();
++  }
++  /* the device rectangle of a logical one, edges rounded */
++  QRect box(const QRect &r) const
++  {
++    QRectF d = toDevice.mapRect(QRectF(r));
++    return QRect(QPoint(qRound(d.left()), qRound(d.top())),
++                 QPoint(qRound(d.right()) - 1, qRound(d.bottom()) - 1));
++  }
++  /* an element's device rectangle: its origin rounded, its size scaled */
++  QRect place(const QRect &r) const
++  {
++    QPointF o = toDevice.map(QPointF(r.topLeft()));
++    return QRect(qRound(o.x()), qRound(o.y()), size(r.width()), size(r.height()));
++  }
++  /* a length (frame width, pattern size): whole device pixels, at least one */
++  int size(int n) const
++  {
++    return n > 0 ? qMax(1, qRound(n * scale)) : n;
++  }
++  frame_spec frame(frame_spec f) const
++  {
++    f.top = size(f.top); f.bottom = size(f.bottom);
++    f.left = size(f.left); f.right = size(f.right);
++    f.topExpanded = size(f.topExpanded); f.bottomExpanded = size(f.bottomExpanded);
++    f.leftExpanded = size(f.leftExpanded); f.rightExpanded = size(f.rightExpanded);
++    f.ps = size(f.ps);
++    f.expansion = size(f.expansion);
++    return f;
++  }
++};
++}
++
+ bool Style::renderElement(QPainter *painter,
+                           const QString &element,
+                           const QRect &bounds,
+@@ -50,6 +120,18 @@ bool Style::renderElement(QPainter *painter,
+   if (element.isEmpty() || !bounds.isValid() || painter->opacity() == 0)
+     return true;
+ 
++  {
++    DeviceSpace ds(painter, deviceSpace_);
++    if (ds.active)
++    {
++      ++deviceSpace_;
++      bool res = renderElement(painter, element, ds.place(bounds),
++                               ds.size(hsize), ds.size(vsize), usePixmap);
++      --deviceSpace_;
++      return res;
++    }
++  }
++
+   QSvgRenderer *renderer = nullptr;
+   QString _element(element);
+ 
+@@ -79,9 +161,15 @@ bool Style::renderElement(QPainter *painter,
+   }
+   if (!renderer) return false;
+ 
+-  qreal pixelRatio = painter->device() ? painter->device()->devicePixelRatioF()
+-                                       : qApp->devicePixelRatio();
++  qreal pixelRatio = deviceSpace_ > 0 ? 1
++                     : painter->device() ? painter->device()->devicePixelRatioF()
++                                         : qApp->devicePixelRatio();
+   pixelRatio = qMax(pixelRatio, static_cast<qreal>(1));
++  /* in device pixels, an element is rendered 1:1 into a pixmap: drawn
++     directly with an opacity (disabled widgets), QtSvg would make its own
++     layer at the device's pixel ratio and scale it back, blurring it */
++  if (deviceSpace_ > 0)
++    usePixmap = true;
+   if (static_cast<qreal>(qRound(pixelRatio)) != pixelRatio)
+   { // in this special case, we prevent one-pixel gaps between rectangles as far as possible
+     painter->save();
+@@ -225,6 +313,31 @@ void Style::renderFrame(QPainter *painter,
+   if (!bounds.isValid() || !fspec.hasFrame || painter->opacity() == 0)
+     return;
+ 
++  {
++    DeviceSpace ds(painter, deviceSpace_);
++    if (ds.active)
++    {
++      /* the attached tab: d is its start (x or y), l its length */
++      int D = d, L = l;
++      if (l > 0)
++      {
++        bool horizontal = (tp == QTabWidget::North || tp == QTabWidget::South);
++        auto at = [&](int v) {
++          QPointF p = ds.toDevice.map(horizontal ? QPointF(v, 0) : QPointF(0, v));
++          return qRound(horizontal ? p.x() : p.y());
++        };
++        D = at(d);
++        L = at(d + l) - D;
++      }
++      ++deviceSpace_;
++      renderFrame(painter, ds.box(bounds), ds.frame(fspec), element,
++                  D, L, ds.size(f1), ds.size(f2), tp,
++                  grouped, usePixmap, drawBorder);
++      --deviceSpace_;
++      return;
++    }
++  }
++
+   int x0,y0,x1,y1,w,h;
+   bounds.getRect(&x0,&y0,&w,&h);
+   /* for "historical" reasons, we have to add 1
+@@ -780,6 +893,21 @@ bool Style::renderInterior(QPainter *painter,
+   if (!bounds.isValid() || !ispec.hasInterior || painter->opacity() == 0)
+     return false;
+ 
++  {
++    DeviceSpace ds(painter, deviceSpace_);
++    if (ds.active)
++    {
++      interior_spec is = ispec;
++      is.px = ds.size(is.px);
++      is.py = ds.size(is.py);
++      ++deviceSpace_;
++      bool res = renderInterior(painter, ds.box(bounds), ds.frame(fspec), is, element,
++                                grouped, usePixmap);
++      --deviceSpace_;
++      return res;
++    }
++  }
++
+   int w = bounds.width(); int h = bounds.height();
+   if (/*!isLibreoffice_ &&*/ fspec.expansion > 0 && !ispec.element.isEmpty())
+   {

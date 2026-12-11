@@ -285,6 +285,19 @@ the `Version` field shared by every component's metadata.
 
 ### Fixed
 
+- Blur at 125–175% in apps: Windows Modern now builds its own copy of
+  Kvantum's widget style (`windowsmodern`, `./install.sh kvantumstyle`,
+  part of `all`), patched to draw frames in whole screen pixels. 1 px
+  borders were 1 screen pixel on one side and 2 on the other, depending
+  on where a widget sat, and disabled buttons, focus dots and tabs were
+  smoothed; they are now even and sharp. The stock Kvantum stays
+  installed and untouched.
+
+- Blurry glyph icons: Windows 10's glyphs in the icon theme have a 16 px
+  version, the glyph's em the whole icon, for menus and other small icons
+  (the 22 px icon scaled down blurred every stroke). Back, Forward and
+  Power were drawn half a pixel off the grid and are moved onto it.
+
 - Window decoration (C++): no see-through strip under the title bar while
   a window maximizes. The title bar switched to its 22 px maximized form
   at once, but KWin keeps the old 30 px top border until the app has

@@ -199,6 +199,18 @@ uninstall_component() {
             rm_path "$plugin_dir/org.kde.kdecoration3/org.kde.windowsmodern.decoration.so"
             uninstalled_msg "$failures_before" "Window decoration uninstalled; the previous one is selected again."
             ;;
+        kvantumstyle)
+            # Apps keep the style they started with; back to the stock
+            # Kvantum (same theme) for those started afterwards.
+            style="$(kreadconfig6 --file kdeglobals --group KDE --key widgetStyle)"
+            case "$style" in
+                windowsmodern-dark) kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle kvantum-dark ;;
+                windowsmodern) kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle kvantum ;;
+            esac
+            plugin_dir="$(bash "$SCRIPT_DIR/scripts/qt-plugin-dir.sh" || echo /usr/lib64/qt6/plugins)"
+            rm_path "$plugin_dir/styles/libwindowsmodern.so"
+            uninstalled_msg "$failures_before" "Widget style uninstalled; apps use the stock Kvantum again."
+            ;;
         digitalclock)
             rm_path "/usr/share/plasma/plasmoids/org.kde.windowsmodern.digitalclock"
             rm_path "$HOME/.local/share/plasma/plasmoids/org.kde.windowsmodern.digitalclock"
@@ -343,7 +355,7 @@ uninstall_component() {
             info "remove them with your package manager / flatpak if you want."
             ;;
         all)
-            for c in shortcuts apps fonts themes icons lookfeel layout showdesk startmenu systray icontasks decoration digitalclock taskbarbuttons sessionlock alttab greeter; do
+            for c in shortcuts apps fonts themes icons lookfeel layout showdesk startmenu systray icontasks decoration kvantumstyle digitalclock taskbarbuttons sessionlock alttab greeter; do
                 uninstall_component "$c"
             done
             reset_kwin_borders
@@ -351,7 +363,7 @@ uninstall_component() {
             ;;
         *)
             err "Unknown component: $name"
-            echo "Available: themes, icons, lookfeel, layout, showdesk, startmenu, systray, icontasks, decoration, digitalclock, taskbarbuttons, sessionlock, alttab, shortcuts, apps, fonts, greeter, greetersystem, all"
+            echo "Available: themes, icons, lookfeel, layout, showdesk, startmenu, systray, icontasks, decoration, kvantumstyle, digitalclock, taskbarbuttons, sessionlock, alttab, shortcuts, apps, fonts, greeter, greetersystem, all"
             exit 1
             ;;
     esac
@@ -398,6 +410,7 @@ case "${1:-}" in
     echo "  systray    System Tray"
     echo "  icontasks  Icon Tasks taskbar"
     echo "  decoration Window decoration (C++)"
+    echo "  kvantumstyle Widget style (Windows Modern's Kvantum build)"
     echo "  digitalclock Digital Clock"
     echo "  taskbarbuttons Search and Task View buttons"
     echo "  sessionlock Session lock screen (Meta+L)"

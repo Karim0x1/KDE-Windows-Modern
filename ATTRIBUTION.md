@@ -14,6 +14,7 @@ used to create it and the licenses that apply to them.
 |-----------|--------|--------|---------|-------|
 | Win11OS-kde | yeyushengfan258 | <https://github.com/yeyushengfan258/Win11OS-kde> | GPL-3.0 | Base Plasma desktop theme, Aurorae window decorations, Kvantum configs, color schemes, look-and-feel packages |
 | Fluent-kde | vinceliuice | <https://github.com/vinceliuice/Fluent-kde> | GPL-3.0 | Kvantum SVG and configuration base |
+| Kvantum | Pedram Pourang (Tsu Jan) | <https://github.com/tsujan/Kvantum> | GPL-3.0 | Widget style plugin, built patched as `windowsmodern` (`kvantum-style/`, submodule `third_party/kvantum`) |
 | OnzeMenuKDE | adhec | <https://github.com/adhec/OnzeMenuKDE> | GPL-3.0 / GPL-2.0+ | Start menu ancestor |
 | menu-11-next | Eisteed | <https://github.com/Eisteed/menu-11-next> | GPL-2.0+ | Start menu reference / design basis |
 | Win7 Show Desktop | Zren / Chris Holland | <https://github.com/Zren/plasma-applet-win7showdesktop> | GPL-2.0+ (upstream KDE) | Show Desktop applet reference |
