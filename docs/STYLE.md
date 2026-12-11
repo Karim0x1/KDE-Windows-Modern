@@ -566,6 +566,20 @@ upstream with small Windows 10 changes:
   `ListView` that clips, scrolls and shows a scroll bar only when the
   windows do not fit on the screen (decided from the content, never from
   geometry). Checked live by `tests/icontasks/e2e.py win10`.
+- **Media controls** (`PlayerController.qml`, the setting "Show media
+  controls in tooltip") — Windows 10's thumbnail toolbar for a window's
+  MPRIS player, measured in the VM with Groove Music: Previous, Play or
+  Pause, Next as 27 px square buttons sharing their 1 px borders (79 px
+  in all), centred 8 px under the thumbnail and 10 px above the card's
+  end. The border is black 22% over the button; hovered, the button is
+  `#427AFF` at 54% (`#3665B3` over the dark popup), pressed `#4F71CF`
+  at 54% with the glyph a pixel right and down; one the player cannot
+  use is dimmed. Windows draws the app's own pictures; these are the
+  icon theme's (MDL2) glyphs, drawn at 22 px on whole pixels. Only the
+  player's card has it (the window titled with the track, else the
+  first, upstream's rule); the other cards of a row keep its band empty,
+  so the row stays one height. Windows has no volume row there: none.
+  `tests/e2e/mprisplayer.py` is a window with a test player to check it.
 - **Buttons that never move** — while the panel has room for every
   button at full size, that width is the applet's minimum
   (`panelRoomForTasks` in `main.qml`). Plasma's expanding spacer sizes

@@ -128,7 +128,7 @@
       <default>true</default>
     </entry>
     <entry name="tooltipControls" type="Bool">
-      <label>Whether to show media and volume controls in the tooltip.</label>
+      <label>Whether to show media controls (Windows 10's thumbnail toolbar) in the tooltip.</label>
       <default>true</default>
     </entry>
     <entry name="fill" type="Bool">

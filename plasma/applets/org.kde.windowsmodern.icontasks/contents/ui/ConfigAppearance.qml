@@ -75,10 +75,11 @@ KCMUtils.SimpleKCM {
 
         QQC2.CheckBox {
             id: tooltipControls
-            text: i18nc("@option:check section General", "Show media and volume controls in tooltip")
-            checked: root.cfg_tooltipControls && root.plasmaPaAvailable
+            // Windows 10's media buttons under the preview (MPRIS: no
+            // need for PulseAudio).
+            text: i18nc("@option:check section General", "Show media controls in tooltip")
+            checked: root.cfg_tooltipControls
             onToggled: root.cfg_tooltipControls = checked
-            enabled: root.plasmaPaAvailable
         }
 
         QQC2.CheckBox {

@@ -8,6 +8,9 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- Taskbar previews: a media player's preview has Windows 10's media
+  buttons under it (Previous, Play/Pause, Next), when "Show media controls
+  in tooltip" is on. The setting did nothing before.
 - Start menu: the account opens Windows 10's account menu (Change account
   settings, Lock, Sign out) instead of the account settings; the rail's
   menus have Windows 10's 5 px above and below their rows. Search results

@@ -539,7 +539,30 @@ Item {
             }
         }
 
+        // Windows 10's thumbnail toolbar, on the player's window only: the
+        // one whose title names the track, else the first (upstream's rule).
+        // Centred, 8 px under the preview and 10 px above the card's end
+        // (measured in the VM).
+        // A row of cards keeps one height (Windows 10; the popup takes its
+        // height from one card): the others keep the toolbar's band empty.
+        Loader {
+            id: playerController
 
+            readonly property bool groupHasControls: (toolTipDelegate.parentTask?.tooltipControlsEnabled ?? false)
+                && toolTipDelegate.playerData !== null
+
+            active: groupHasControls
+                && (root.hasTrackInATitle ? root.titleIncludesTrack : root.index === 0)
+            visible: active || (groupHasControls && root.groupView !== null && !root.groupVertical)
+            Layout.preferredHeight: 27
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: root.thumbnailMode ? 8 : 0
+            Layout.bottomMargin: root.thumbnailMode ? 2 : 0
+
+            sourceComponent: PlayerController {
+                player: toolTipDelegate.playerData
+            }
+        }
     }
 
     function generateSubText(): string {
