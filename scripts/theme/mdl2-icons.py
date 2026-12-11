@@ -170,6 +170,27 @@ ICONS = [
     ("actions", ["media-seek-forward"], "EB9D", "FastForward"),
     ("actions", ["media-record"], "E7C8", "Record"),
 
+    # Common menu actions, so that the monochrome icons in a menu are all
+    # Windows' glyphs, at one size and position (the packs' drawings each
+    # had their own). Colour icons of the same names (apps/, places/) stay.
+    ("actions", ["system-lock-screen"], "E72E", "Lock"),
+    ("actions", ["system-log-out", "application-exit"], "EDE1", "Export"),  # SignOut (F3B1) is not in Windows 10's font
+    ("actions", ["system-switch-user"], "E748", "SwitchUser"),
+    ("actions", ["document-new"], "E7C3", "Page"),
+    ("actions", ["document-open-folder", "folder-open"], "ED25", "OpenFolderHorizontal"),
+    ("actions", ["document-close", "dialog-close"], "E8BB", "ChromeClose"),
+    ("actions", ["view-preview", "document-preview", "document-print-preview"], "E8FF", "Preview"),
+    ("actions", ["view-visible"], "E890", "View"),
+    ("actions", ["edit-select-none"], "E8E6", "ClearSelection"),
+    ("actions", ["help-about"], "E946", "Info"),
+    ("actions", ["help-whatsthis"], "E897", "Help"),
+    ("actions", ["mail-message-new"], "E715", "Mail"),
+    ("actions", ["mail-reply-sender"], "E8CA", "MailReply"),
+    ("actions", ["mail-forward"], "E89C", "MailForward"),
+    ("actions", ["view-calendar"], "E787", "Calendar"),
+    ("actions", ["configure-shortcuts"], "EDA7", "KeyboardShortcut"),
+    ("actions", ["tools-report-bug"], "EBE8", "Bug"),
+
     # Devices, as Plasma's panels show them (the volume popup's outputs,
     # connected phones…): only the "-symbolic" names, so the colour device
     # icons apps show large (System Settings, Dolphin) stay.

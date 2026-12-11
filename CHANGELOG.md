@@ -285,6 +285,11 @@ the `Version` field shared by every component's metadata.
 
 ### Fixed
 
+- Menus: the monochrome icons common in menus (lock, sign out, new,
+  open, close, preview, about, mail, shortcuts…) are Windows 10's glyphs,
+  like the rest; the icon packs' drawings each had their own size and
+  position, so rows looked uneven.
+
 - App menus (Kvantum): no empty space before the text when "Show icons
   in menus" is off; check marks and icons share one column, as in
   Windows 10, and icons are centred on their text's capitals (they sat
