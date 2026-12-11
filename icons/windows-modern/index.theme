@@ -20,7 +20,34 @@ PanelSizes=16,22,24,32,48,64
 DialogDefault=48
 DialogSizes=16,22,24,32,48,64
 
-Directories=status,actions,apps,devices,places,mimetypes,categories,emblems,emotes,animations
+Directories=status/16,actions/16,devices/16,status,actions,apps,devices,places,mimetypes,categories,emblems,emotes,animations
+
+# ============================================================
+# Windows 10's glyphs at 16 px (scripts/theme/mdl2-icons.py): the
+# glyph's em is the whole icon, on whole pixels. Scaled down from the
+# 22 px folders, their 1 px strokes would blur. Listed first: a 16 px
+# request finds these before the 22 px folders, which also allow 16.
+# ============================================================
+[status/16]
+Context=Status
+Type=Scalable
+Size=16
+MinSize=16
+MaxSize=16
+
+[actions/16]
+Context=Actions
+Type=Scalable
+Size=16
+MinSize=16
+MaxSize=16
+
+[devices/16]
+Context=Devices
+Type=Scalable
+Size=16
+MinSize=16
+MaxSize=16
 
 # ============================================================
 # Status icons (panel/tray - 16-24px; up to 256 px, so Breeze's
