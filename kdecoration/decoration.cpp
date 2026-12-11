@@ -64,6 +64,12 @@ bool Decoration::isMaximized() const
     return window()->isMaximized();
 }
 
+// A restored window always has side borders (at least a device pixel).
+bool Decoration::showsMaximized() const
+{
+    return borderLeft() <= 0;
+}
+
 // The title bar takes the window's background (its palette's Window
 // colour), so it runs on into the window: the global colour scheme's, the
 // one an app chose for its window (KDE apps with a colour scheme menu), or
@@ -173,8 +179,8 @@ bool Decoration::init()
         update();
     });
 
-    // KDecoration3 applies new borders in its own time: place the buttons
-    // again once it has, against the frame's final size.
+    // KWin applies new borders in its own time (once the app has drawn
+    // itself at its new size): lay the buttons out and paint again then.
     connect(this, &KDecoration3::Decoration::bordersChanged, this, &Decoration::updateButtons);
 
     updateLayout();
@@ -217,7 +223,7 @@ void Decoration::updateLayout()
 // screen's edge pixels, as Fitts' law wants and Windows does.
 void Decoration::updateButtons()
 {
-    const bool maximized = isMaximized();
+    const bool maximized = showsMaximized();
     // The frame's width from the client's: borders set a moment ago may not
     // be applied yet.
     const qreal border = maximized ? 0 : borderWidth();
@@ -264,9 +270,11 @@ void Decoration::updateShadow()
 // Paints the frame in the decoration's coordinates (0, 0 is the frame's
 // top-left, the border's first pixel; KWin scales the painter for
 // fractional scaling). The client is drawn by the app over the inside.
+// Drawn for the borders KWin shows (showsMaximized()), not the window's
+// state, which runs ahead of them while the app redraws.
 void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
 {
-    const bool maximized = isMaximized();
+    const bool maximized = showsMaximized();
     const QRectF frame = rect();
 
     painter->save();
@@ -286,8 +294,9 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
     }
 
     // The caption, under the top border (restored) or from the screen's
-    // top edge (maximized).
-    const QRectF caption(b, b, frame.width() - 2 * b, snapped(maximized ? Metrics::MaxCaption : Metrics::Caption));
+    // top edge (maximized): all of the top border KWin shows, so no row of
+    // it is left see-through.
+    const QRectF caption(b, b, frame.width() - 2 * b, borderTop() - b);
     painter->fillRect(caption, captionColour());
     painter->restore();
 

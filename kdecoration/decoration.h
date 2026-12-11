@@ -36,6 +36,12 @@ public:
 
     // Maximized both ways: no border, no shadow, a 22 px caption.
     bool isMaximized() const;
+    // Whether the borders KWin shows are the maximized ones. Borders are
+    // double-buffered: KWin applies new ones only once the app has drawn
+    // itself at its new size, while isMaximized() changes at once. Painting
+    // and the buttons follow the borders, or a maximizing window shows the
+    // 22 px caption in its old 30 px top border, the rest see-through.
+    bool showsMaximized() const;
 
     // The window's own colours: the title bar follows the colour scheme an
     // app chose for its window (or a window rule's), like stock Breeze.

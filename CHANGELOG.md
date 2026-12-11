@@ -209,6 +209,11 @@ the `Version` field shared by every component's metadata.
 
 ### Fixed
 
+- Window decoration (C++): no see-through strip under the title bar while
+  a window maximizes. The title bar switched to its 22 px maximized form
+  at once, but KWin keeps the old 30 px top border until the app has
+  redrawn at its new size; the decoration now follows the borders KWin
+  shows.
 - Calendar: scrolling on a touchpad turns a page per mouse wheel notch's
   worth of scrolling, instead of one per scroll event (a swipe skipped a
   year).
