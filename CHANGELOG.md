@@ -53,6 +53,10 @@ the `Version` field shared by every component's metadata.
 - Apps (Kvantum): Dolphin's back and forward buttons have no menu arrow
   again, like Explorer's (their menu still opens on a long press or a
   right-click); the view mode split button keeps its arrow.
+- Apps (Kvantum): tree views (Dolphin's Folders panel) have Explorer's
+  thin arrows, cyan when hovered, and no branch lines; keyboard focus shows
+  Windows' dotted rectangle (there was none); a selected item's border is
+  1 px, sharp at 175%.
 - Apps (Kvantum) at fractional scales (175%): check marks, radio dots and
   every arrow and chevron are drawn as shapes following Windows' glyphs
   instead of copies of its 100% pixels, which blurred when scaled; button

@@ -136,6 +136,17 @@ int main(int argc, char **argv)
     auto *groupBox = new QGroupBox(QStringLiteral("Double-click speed"));
     (new QVBoxLayout(groupBox))->addWidget(new QCheckBox(QStringLiteral("Single click opens")));
     grid->addWidget(groupBox, 11, 0, 1, 3);
+    // A folder tree, as in Dolphin's Folders panel: one folder open, one
+    // closed.
+    auto *folders = new QTreeWidget;
+    folders->setHeaderHidden(true);
+    auto *home = new QTreeWidgetItem(folders, {QStringLiteral("Home")});
+    new QTreeWidgetItem(home, {QStringLiteral("Documents")});
+    auto *root = new QTreeWidgetItem(folders, {QStringLiteral("Root")});
+    new QTreeWidgetItem(root, {QStringLiteral("etc")});
+    home->setExpanded(true);
+    folders->setFixedHeight(70);
+    grid->addWidget(folders, 12, 0, 1, 3);
     // A menu bar, as in Kate.
     auto *menuBar = new QMenuBar;
     QMenu *fileMenu = menuBar->addMenu(QStringLiteral("File"));
@@ -143,7 +154,7 @@ int main(int argc, char **argv)
     QMenu *editMenu = menuBar->addMenu(QStringLiteral("Edit"));
     editMenu->addAction(QStringLiteral("Copy"));
     grid->setMenuBar(menuBar);
-    window->resize(380, 780);
+    window->resize(380, 860);
     window->show();
     QTest::qWaitForWindowExposed(window);
 
@@ -203,6 +214,20 @@ int main(int argc, char **argv)
     QTest::mouseMove(spin, QPoint(spin->width() - 6, spin->height() / 4));
     shot(QStringLiteral("spin-hover"));
     away();
+    // The closed folder's arrow hovered.
+    const QRect rootRect = folders->visualItemRect(root);
+    QTest::mouseMove(folders->viewport(), QPoint(rootRect.left() - folders->indentation() / 2, rootRect.center().y()));
+    shot(QStringLiteral("tree-arrow-hover"));
+    QTest::mouseMove(folders->viewport(), QPoint(4, rootRect.center().y()));
+    QTest::mouseMove(folders->viewport(), QPoint(folders->indentation() / 2, folders->visualItemRect(home).center().y()));
+    shot(QStringLiteral("tree-open-arrow-hover"));
+    away();
+    // Keyboard focus (as after Tab): a check box, then a button.
+    box->setFocus(Qt::TabFocusReason);
+    shot(QStringLiteral("focus-checkbox"));
+    cancel->setFocus(Qt::TabFocusReason);
+    shot(QStringLiteral("focus-button"));
+    window->setFocus();
     // The second tab, the list's second row and its scroll bar, hovered.
     const QRect second = tabs->tabBar()->tabRect(1);
     QTest::mouseMove(tabs->tabBar(), second.center());

@@ -1199,6 +1199,29 @@ beneath its items, so the item fills are translucent, each the least
 opaque colour that gives Windows' value over the view's background
 (`base.color`). Rows don't alternate (`alt.base.color` is `base.color`),
 as in Explorer. `scripts/theme/kvantum.py` writes all of these.
+The item frame is 1 px (`[ItemView] frame.*=1`): a 2 px one (border,
+then a pixel of fill) blurred the border's inner edge at 175%. Rows are
+23 px with a 10 pt font (Explorer's Details rows: 21 px apart, 22 with
+their border; Dolphin sizes its own rows).
+
+Tree arrows (Explorer's navigation pane, measured in both modes): a thin
+7 × 4 caret about 1.4 px thick, pointing right for a closed folder and
+down for an open one, black (white in dark) at 35% closed and 75% open;
+hovered, `#1CC4F7` (75% closed, solid open). `tree-plus-*` (closed) and
+`tree-minus-*` (open), `[TreeExpander] indicator.size=9`; no branch
+lines (`tree_branch_line=false`), as in Explorer. Windows shows the
+arrows only while the pointer is over the pane; Kvantum always shows
+them.
+
+Keyboard focus (Win32 dialogs, measured): a 1 px dotted rectangle, every
+other pixel `#0F0F0F` (`#F0F0F0` in dark), around a check box's or radio
+button's label and inside a focused button. `[Focus] frame.patternsize=2`
+tiles the 2 px edges (a dot and a gap) instead of stretching them; at
+175% the dots are 2 screen pixels with soft ends. Fluent drew none.
+
+Splitters and the resize grip stay invisible and the status bar has no
+frame, as in Explorer. Docks (floating panels only) and toolbox tabs keep
+Fluent's look: Windows 10 has neither.
 
 Tooltips (Explorer, measured in both modes): square and opaque, a 1 px
 `#767676` border, white with `#575757` text (light) or `#2B2B2B` with

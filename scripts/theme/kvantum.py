@@ -561,7 +561,9 @@ SELECTION = {"Windows-modern": {"highlight.color": hexc(ACCENT), "inactive.highl
                                 "highlight.text.color": "#000000"},
              "Windows-modernDark": {}}
 SELECTED_TEXT = {"Windows-modern": "#000000", "Windows-modernDark": "#FFFFFF"}
-ITEM_FRAME = 2      # [ItemView]'s frame: the border, then a pixel of fill
+# [ItemView]'s frame: the 1 px border alone. A 2 px frame (border, then
+# a pixel of fill) blurred the border's inner edge at 175%.
+ITEM_FRAME = 1
 
 
 def translucent(target, base):
@@ -756,6 +758,58 @@ def add_spin_arrows(root, colours, x0, y0):
                 x += n + 4
 
 
+# Tree arrows (Explorer's navigation pane, measured in both modes): a thin
+# 7 x 4 caret, about 1.3 px thick, pointing right when the folder is
+# closed, down when open; black in the light mode, white in the dark one,
+# 35% opaque closed and 75% open, #1CC4F7 under the pointer (75% closed,
+# solid open). Kvantum draws "tree-plus-<state>" (closed) and
+# "tree-minus-<state>" (open) in a square [TreeExpander] indicator.size
+# wide; "focused" is the arrow hovered (QTreeView's hover branch). No
+# branch lines, as in Explorer. Windows fades the arrows in only while the
+# pointer is over the pane; Kvantum always shows them.
+TREE_ARROW = (9, 9, [("line", [(1.2, 2.2), (4.5, 5.5), (7.8, 2.2)], 1.4)])   # open, pointing down
+TREE_ARROW_SIZE = 9
+TREE_HOVER = "#1CC4F7"
+TREE_COLOURS = {"Windows-modern": "#000000", "Windows-modernDark": "#FFFFFF"}
+TREE_OPACITY = {"plus": {"normal": 0.35, "focused": 0.75, "pressed": 0.75, "toggled": 0.35, "disabled": 0.15},
+                "minus": {"normal": 0.75, "focused": 1.0, "pressed": 1.0, "toggled": 0.75, "disabled": 0.3}}
+
+
+def add_tree(root, colour, x0, y0):
+    n = TREE_ARROW_SIZE
+    shapes = {"minus": TREE_ARROW, "plus": mirrored(turned(TREE_ARROW))}
+    x = x0
+    for kind, glyph in shapes.items():
+        for state, opacity in TREE_OPACITY[kind].items():
+            g = ET.SubElement(root, f"{{{SVG_NS}}}g", id=f"tree-{kind}-{state}")
+            ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x), y=str(y0), width=str(n), height=str(n), fill="#000", opacity="0")
+            inner = ET.SubElement(g, f"{{{SVG_NS}}}g", opacity=f"{opacity:g}")
+            draw(inner, glyph, x, y0, TREE_HOVER if state in ("focused", "pressed") else colour)
+            x += n + 4
+
+
+# Keyboard focus (Win32 dialogs, measured): a 1 px dotted rectangle around
+# the focused control's label, every other pixel #0F0F0F (the text's
+# colour in the dark variant). [Focus] frame.patternsize tiles the frame's
+# 2 px edges (a dot and a gap) instead of stretching them.
+FOCUS_COLOURS = {"Windows-modern": "#0F0F0F", "Windows-modernDark": "#F0F0F0"}
+FOCUS_PATTERN = 2
+
+
+def add_focus(root, colour, x0, y0):
+    p = FOCUS_PATTERN
+    boxes = {"topleft": (0, 0, 1, 1), "top": (1, 0, p, 1), "topright": (1 + p, 0, 1, 1),
+             "left": (0, 1, 1, p), "right": (1 + p, 1, 1, p),
+             "bottomleft": (0, 1 + p, 1, 1), "bottom": (1, 1 + p, p, 1), "bottomright": (1 + p, 1 + p, 1, 1)}
+    for part, (bx, by, bw, bh) in boxes.items():
+        g = ET.SubElement(root, f"{{{SVG_NS}}}g", id=f"focus-{part}")
+        ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x0 + bx), y=str(y0 + by), width=str(bw), height=str(bh),
+                      fill="#000", opacity="0")
+        # The dot opens each edge (the corners are dots): dot, gap, dot...
+        ET.SubElement(g, f"{{{SVG_NS}}}rect", x=str(x0 + bx + (1 if part in ("top", "bottom") else 0)),
+                      y=str(y0 + by + (1 if part in ("left", "right") else 0)), width="1", height="1", fill=colour)
+
+
 # Sliders (Windows 10's trackbar, measured in Mouse settings; Windows has
 # no dark one, so the dark variant applies the same rules to dark
 # colours): a 4 px track, a 1 px border around its fill, the same on both
@@ -896,6 +950,12 @@ def main():
                                 % ("|".join(STATES), "|".join(PARTS), "|".join(STATES))))
         add_slider(root, SLIDERS[theme], ORIGIN_X, y)
         y += CELL + 10
+        remove(root, re.compile(r"^tree-(plus|minus)-(%s)$" % "|".join(STATES)))
+        add_tree(root, TREE_COLOURS[theme], ORIGIN_X, y)
+        y += TREE_ARROW_SIZE + 10
+        remove(root, re.compile(r"^focus-(%s)$" % "|".join(PARTS)))
+        add_focus(root, FOCUS_COLOURS[theme], ORIGIN_X, y)
+        y += FOCUS_PATTERN + 10
         ET.indent(tree, space=" ")
         tree.write(svg, encoding="unicode", xml_declaration=False)
         conf = kdir / f"{theme}.kvconfig"
@@ -930,6 +990,10 @@ def main():
                                        "frame.left": MENU_FRAME_H, "frame.right": MENU_FRAME_H})
         # Items inside the padding, not across the whole popup.
         text = set_keys(text, "%General", {"spread_menuitems": "false"})
+        text = set_keys(text, "%General", {"tree_branch_line": "false"})
+        text = set_keys(text, "TreeExpander", {"indicator.size": TREE_ARROW_SIZE})
+        text = set_keys(text, "Focus", {"frame": "true", "frame.top": 1, "frame.bottom": 1, "frame.left": 1,
+                                        "frame.right": 1, "frame.patternsize": FOCUS_PATTERN})
         text = set_keys(text, "MenuItem", {"indicator.size": MENU_ARROW_SIZE,
                                            "text.normal.color": MENUS[theme]["text"],
                                            "text.focus.color": MENUS[theme]["text"]})
@@ -950,7 +1014,9 @@ def main():
         text = set_keys(text, "ToolbarButton", {"indicator.size": 0})
         text = set_keys(text, "PanelButtonTool", {"indicator.size": 0})
         text = set_keys(text, "ItemView", {"text.press.color": SELECTED_TEXT[theme],
-                                           "text.toggle.color": SELECTED_TEXT[theme]})
+                                           "text.toggle.color": SELECTED_TEXT[theme],
+                                           "frame.top": ITEM_FRAME, "frame.bottom": ITEM_FRAME,
+                                           "frame.left": ITEM_FRAME, "frame.right": ITEM_FRAME})
         text = set_keys(text, "TabFrame", {"frame.top": 1, "frame.bottom": 1, "frame.left": 1, "frame.right": 1})
         ht, hb, hl, hr = HEADER_TEXT_MARGIN
         hc = HEADERS[theme]["text"]
