@@ -1,0 +1,66 @@
+diff --git a/Kvantum/style/Kvantum.cpp b/Kvantum/style/Kvantum.cpp
+index 78600d4..d3883da 100644
+--- a/Kvantum/style/Kvantum.cpp
++++ b/Kvantum/style/Kvantum.cpp
+@@ -11264,6 +11264,8 @@ void Style::drawComplexControl(QStyle::ComplexControl control,
+             editRect.adjust(-3,0,0,0); // see subControlRect() -> CC_SpinBox
+             o.state = (o.state & ~QStyle::State_HasFocus); // LibreOffice doesn't allow a correct focused state
+           }
++          else if (widget == nullptr)
++            editRect.adjust(-qtquickSpinMargin(),0,0,0); // see subControlRect() -> CC_SpinBox
+           o.rect = editRect;
+           drawPrimitive(PE_PanelLineEdit,&o,painter,widget);
+         }
+@@ -14133,6 +14135,14 @@ QSize Style::sizeFromContents(QStyle::ContentsType type,
+       if (s.height() < defaultSize.height() && le == nullptr)
+         s.rheight() = defaultSize.height();
+ 
++      /* QtQuick (qqc2-desktop-style: System Settings, Kirigami apps): a
++         SpinBox takes its height from here and pads its text by a fixed
++         6 px above and below inside it (Breeze's line edit frame), so with
++         this theme's thin frame the number was cut off. Room for a line of
++         the font and that padding. */
++      if (widget == nullptr && !isLibreoffice_)
++        s.rheight() = qMax(s.height(), QFontMetrics(f).height() + 2*6);
++
+       return s;
+     }
+ 
+@@ -16024,6 +16034,13 @@ QRect Style::subElementRect(QStyle::SubElement element, const QStyleOption *opti
+   }
+ }
+ 
++/* The text inset of a line edit (its frame and label margin), which a
++   QtQuick spin box does not add itself. */
++int Style::qtquickSpinMargin() const
++{
++  return getFrameSpec(KSL("LineEdit")).left + getLabelSpec(KSL("LineEdit")).left;
++}
++
+ QRect Style::subControlRect(QStyle::ComplexControl control,
+                             const QStyleOptionComplex *option,
+                             QStyle::SubControl subControl,
+@@ -16153,6 +16170,11 @@ QRect Style::subControlRect(QStyle::ComplexControl control,
+              right here but draw it correctly in drawComplexControl() -> CC_SpinBox. */
+           if (isLibreoffice_ && widget == nullptr)
+             margin = 3;
++          /* QtQuick (qqc2-desktop-style) starts the text at this field's
++             left edge: give it the line edit's text inset, as in a widget
++             spin box, and draw the frame from the edge (CC_SpinBox). */
++          else if (widget == nullptr)
++            margin = qtquickSpinMargin();
+           return QRect(x + margin,
+                        y,
+                        w - (sw + fspec.right) - (verticalIndicators ? 0 : sw),
+diff --git a/Kvantum/style/Kvantum.h b/Kvantum/style/Kvantum.h
+index 6b05853..5a7cc56 100644
+--- a/Kvantum/style/Kvantum.h
++++ b/Kvantum/style/Kvantum.h
+@@ -237,6 +237,7 @@ class Style : public QCommonStyle {
+     /* Windows Modern: the leading column of a QMenu's items, shared by
+        check marks and icons; its width with the spacing after it, 0 when
+        no item shows an icon or can be checked. -1 when not a QMenu. */
++    int qtquickSpinMargin() const;
+     int menuColumn(const QStyleOptionMenuItem *opt, const QWidget *widget, int *box = nullptr) const;
+     bool renderInterior(QPainter *painter,
+                         const QRect &bounds, // frame bounds

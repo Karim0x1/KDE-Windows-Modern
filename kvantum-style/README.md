@@ -9,6 +9,8 @@ with these patches, built by `build.sh` into `build/plugins/styles/libwindowsmod
 - `patches/0003-menu-column.patch` — menus put check marks and icons in one
   column, there only when an item shows an icon or can be checked (no
   empty gap with "Show icons in menus" off).
+- `patches/0004-qtquick-spinbox.patch` — QtQuick spin boxes (System
+  Settings) tall enough for their number, which starts off the border.
 - `patches/0002-own-style-name.patch` — the style keys are `windowsmodern`
   and `windowsmodern-dark`, so the plugin installs beside the stock Kvantum.
 

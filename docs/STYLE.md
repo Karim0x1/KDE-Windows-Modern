@@ -1059,6 +1059,15 @@ that, so `kvantum-style/` builds Kvantum's style plugin
   the middle of the text's capitals, not of the row (Segoe UI's capitals
   sit about a pixel below the row's middle, so centred icons looked
   high), so icons line up with their text.
+- `0004-qtquick-spinbox.patch`: QtQuick spin boxes (qqc2-desktop-style:
+  System Settings, Kirigami apps) cut their number off. qqc2 takes a
+  spin box's height from the style's line edit size and pads the text by
+  a fixed 6 px above and below (Breeze's line edit frame); this theme's
+  thin frame gave 22 px, 10 px for 17 px of text. Without a widget, the
+  line edit is now at least a line of the font plus that padding (29 px
+  at 100%), and the spin box's edit field starts at the line edit's text
+  inset (qqc2 put the text on the border), its frame still drawn from
+  the edge, as Kvantum already does for LibreOffice. Widgets unchanged.
 
 `./install.sh kvantumstyle` builds and installs it (pkexec) and selects
 it; `./install.sh all` does too. The global themes still name `kvantum`

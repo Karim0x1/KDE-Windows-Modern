@@ -285,6 +285,9 @@ the `Version` field shared by every component's metadata.
 
 ### Fixed
 
+- Number fields in System Settings and other Kirigami apps (Kvantum): the
+  number was cut off above and below and touched the left border.
+
 - Menus: the monochrome icons common in menus (lock, sign out, new,
   open, close, preview, about, mail, shortcuts…) are Windows 10's glyphs,
   like the rest; the icon packs' drawings each had their own size and
