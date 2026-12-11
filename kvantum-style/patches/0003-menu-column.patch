@@ -1,0 +1,175 @@
+diff --git a/Kvantum/style/Kvantum.cpp b/Kvantum/style/Kvantum.cpp
+index b5741eb..971e532 100644
+--- a/Kvantum/style/Kvantum.cpp
++++ b/Kvantum/style/Kvantum.cpp
+@@ -5879,14 +5879,49 @@ void Style::drawControl(QStyle::ControlElement element,
+           painter->save();
+           painter->setFont(opt->font); // some apps (like TeXstudio) use special fonts
+           int checkSpace = 0;
+-          if (!hideCheckBoxes
++          int columnBox = 0;
++          const int column = combo == nullptr ? menuColumn(opt, widget, &columnBox) : -1;
++          /* the column's box, where the check mark or the icon is centred */
++          QRect columnRect;
++          if (column > 0)
++          {
++            QRect in = interiorRect(opt->rect, fspec);
++            columnRect = QRect(in.x() + lspec.left, in.y(), columnBox, in.height());
++            columnRect = visualRect(option->direction, opt->rect, columnRect);
++          }
++          if (column >= 0)
++          { // a QMenu: one column for checks and icons (Windows Modern)
++            if (!txt.isEmpty())
++              renderLabel(option,painter,
++                          option->rect.adjusted(rtl ? 0 : column, 0, rtl ? -column : 0, 0),
++                          fspec,lspec,
++                          Qt::AlignLeft | talign,
++                          txt,QPalette::Text,
++                          state,
++                          isInactive);
++            /* a checkable item shows its check mark (below), not its icon */
++            if (column > 0 && !opt->icon.isNull() && !hspec_.iconless_menu
++                && opt->checkType == QStyleOptionMenuItem::NotCheckable)
++            {
++              QSize iconSize(smallIconSize, smallIconSize);
++              QPixmap px = getPixmapFromIcon(opt->icon, getIconMode(state,isInactive,lspec), iconstate, iconSize);
++              if (!px.isNull())
++              {
++                QRect r = alignedRect(option->direction, Qt::AlignCenter, iconSize, columnRect);
++                painter->drawPixmap(r, px);
++              }
++            }
++          }
++          else if (!hideCheckBoxes
+               && ((widget && opt->menuHasCheckableItems)
+                   || opt->checkType != QStyleOptionMenuItem::NotCheckable)) // as in CT_MenuItem
+           {
+             checkSpace = iw + pixelMetric(PM_CheckBoxLabelSpacing);
+           }
+           int iconSpace = 0;
+-          if (opt->icon.isNull() || hspec_.iconless_menu)
++          if (column >= 0)
++            ; // drawn above
++          else if (opt->icon.isNull() || hspec_.iconless_menu)
+           {
+             if (!txt.isEmpty())
+             {
+@@ -6044,7 +6079,16 @@ void Style::drawControl(QStyle::ControlElement element,
+           }
+ 
+           /* checkbox or radio button */
+-          if (opt->checkType != QStyleOptionMenuItem::NotCheckable && !hideCheckBoxes)
++          if (column > 0 && opt->checkType != QStyleOptionMenuItem::NotCheckable)
++          { // centred in the menu's column (Windows Modern)
++            o.rect = alignedRect(option->direction, Qt::AlignCenter, QSize(iw,ih), columnRect);
++            if (opt->checked)
++              o.state |= State_On;
++            drawPrimitive(opt->checkType == QStyleOptionMenuItem::Exclusive
++                            ? PE_IndicatorRadioButton : PE_IndicatorCheckBox,
++                          &o,painter,widget);
++          }
++          else if (column < 0 && opt->checkType != QStyleOptionMenuItem::NotCheckable && !hideCheckBoxes)
+           {
+             o.rect = alignedRect(option->direction,
+                                  Qt::AlignLeft | Qt::AlignVCenter,
+@@ -14470,6 +14514,10 @@ QSize Style::sizeFromContents(QStyle::ContentsType type,
+           }
+         }
+ 
++        /* a QMenu: one column for checks and icons (Windows Modern) */
++        int columnBox = 0;
++        const int column = combo == nullptr ? menuColumn(opt, widget, &columnBox) : -1;
++
+         if (opt->menuItemType == QStyleOptionMenuItem::Separator)
+           s = QSize(contentsSize.width(), tspec_.menu_separator_height);
+         else
+@@ -14488,7 +14536,7 @@ QSize Style::sizeFromContents(QStyle::ContentsType type,
+             }
+           }
+           s = sizeCalculated(f,fspec,lspec,sspec,txt,
+-                             (opt->icon.isNull() || hspec_.iconless_menu) ? QSize() : iconSize);
++                             (opt->icon.isNull() || hspec_.iconless_menu || column >= 0) ? QSize() : iconSize);
+           if (txt.isEmpty() && combo == nullptr)
+           { // workaround for bad app codes that don't give the required info
+             s.setWidth(qMax(s.width(), contentsSize.width()
+@@ -14506,9 +14554,15 @@ QSize Style::sizeFromContents(QStyle::ContentsType type,
+           s.rwidth() += shortcutSpace;
+         }
+ 
++        if (column > 0 && opt->menuItemType != QStyleOptionMenuItem::Separator)
++        {
++          s.rwidth() += column;
++          s.setHeight(qMax(s.height(), columnBox + fspec.top + fspec.bottom));
++        }
++
+         /* even when there's no icon, another menuitem may have icon
+            and that isn't taken into account with sizeCalculated() */
+-        if(opt->icon.isNull() && !hspec_.iconless_menu
++        if(column < 0 && opt->icon.isNull() && !hspec_.iconless_menu
+            /* QML menus set maxIconWidth to 0, although they have icon */
+            && (opt->maxIconWidth > 0 || widget == nullptr))
+         {
+@@ -14523,7 +14577,8 @@ QSize Style::sizeFromContents(QStyle::ContentsType type,
+           s.setHeight(qMax(s.height(), dspec.size));
+         }
+ 
+-        if (!(tspec_.combo_menu
++        if (column < 0
++            && !(tspec_.combo_menu
+               && tspec_.hide_combo_checkboxes
+               && combo != nullptr) // see Qt -> qcombobox_p.h -> QComboMenuDelegate
+             && ((widget && opt->menuHasCheckableItems)
+@@ -16953,6 +17008,38 @@ QPixmap Style::translucentPixmap(const QPixmap &px,
+   return QPixmap::fromImage(img);
+ }
+ 
++int Style::menuColumn(const QStyleOptionMenuItem *opt, const QWidget *widget, int *box) const
++{
++  const QMenu *menu = qobject_cast<const QMenu*>(widget);
++  if (menu == nullptr || opt == nullptr)
++    return -1;
++  /* Qt counts every icon in maxIconWidth, also those hidden by "Show icons
++     in menus" (Qt::AA_DontShowIconsInMenus): look at what is shown */
++  bool icons = false;
++  if (!hspec_.iconless_menu)
++  {
++    const auto actions = menu->actions();
++    for (const QAction *a : actions)
++    {
++      if (a->isVisible() && !a->isSeparator() && !a->icon().isNull() && a->isIconVisibleInMenu())
++      {
++        icons = true;
++        break;
++      }
++    }
++  }
++  int smallIconSize = pixelMetric(PM_SmallIconSize);
++  int iw = qMin(smallIconSize, pixelMetric(PM_IndicatorWidth, opt, widget));
++  int w = 0;
++  if (icons)
++    w = qMax(smallIconSize, iw);
++  else if (opt->menuHasCheckableItems)
++    w = iw;
++  if (box)
++    *box = w;
++  return w > 0 ? w + getLabelSpec(KSL("MenuItem")).tispace : 0;
++}
++
+ QRect Style::interiorRect(const QRect &bounds, const frame_spec &fspec) const
+ {
+   if (!fspec.isAttached || (fspec.HPos == 2 && fspec.VPos == 2))
+diff --git a/Kvantum/style/Kvantum.h b/Kvantum/style/Kvantum.h
+index faa72c3..6b05853 100644
+--- a/Kvantum/style/Kvantum.h
++++ b/Kvantum/style/Kvantum.h
+@@ -234,6 +234,10 @@ class Style : public QCommonStyle {
+                     ) const;
+ 
+     /* Generic method that draws an interior. */
++    /* Windows Modern: the leading column of a QMenu's items, shared by
++       check marks and icons; its width with the spacing after it, 0 when
++       no item shows an icon or can be checked. -1 when not a QMenu. */
++    int menuColumn(const QStyleOptionMenuItem *opt, const QWidget *widget, int *box = nullptr) const;
+     bool renderInterior(QPainter *painter,
+                         const QRect &bounds, // frame bounds
+                         const frame_spec &fspec, // frame spec

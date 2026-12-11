@@ -71,7 +71,7 @@ def main():
             # Kvantum reads ~/.config/Kvantum from HOME, not XDG_CONFIG_HOME.
             env = dict(os.environ, HOME=str(tmp), XDG_CONFIG_HOME=str(tmp / ".config"), XDG_CACHE_HOME=str(tmp / "cache"),
                        QT_QPA_PLATFORM="offscreen", QT_STYLE_OVERRIDE=style, QT_QPA_PLATFORMTHEME="",
-                       QT_PLUGIN_PATH=plugin_path)
+                       QT_PLUGIN_PATH=plugin_path, KV_ICONS=str(REPO / "icons"))
             if args.scale:
                 env["QT_SCALE_FACTOR"] = args.scale
             r = subprocess.run([str(exe), "-style", style], cwd=out,

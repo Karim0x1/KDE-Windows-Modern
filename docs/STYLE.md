@@ -1049,6 +1049,14 @@ that, so `kvantum-style/` builds Kvantum's style plugin
   stock Kvantum (`styles/libwindowsmodern.so`) instead of replacing a
   distribution's file, and a Kvantum update cannot undo it. It reads the
   same themes and settings (`~/.config/Kvantum`, Kvantum Manager).
+- `0003-menu-column.patch`: a menu's (QMenu's) check marks and icons
+  share one leading column, as in Windows 10, present only when an item
+  shows an icon or can be checked. Kvantum kept a column for icons
+  whenever an action had one, also with System Settings' "Show icons in
+  menus" off (Qt counts hidden icons), and a second one for check marks:
+  up to two empty columns before the text. A checkable item shows its
+  check mark, not its icon; both are centred in the column's box, so
+  rows line up.
 
 `./install.sh kvantumstyle` builds and installs it (pkexec) and selects
 it; `./install.sh all` does too. The global themes still name `kvantum`

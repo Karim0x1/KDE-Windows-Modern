@@ -285,6 +285,10 @@ the `Version` field shared by every component's metadata.
 
 ### Fixed
 
+- App menus (Kvantum): no empty space before the text when "Show icons
+  in menus" is off; check marks and icons share one column, as in
+  Windows 10, and icons are centred on their row.
+
 - Blur at 125–175% in apps: Windows Modern now builds its own copy of
   Kvantum's widget style (`windowsmodern`, `./install.sh kvantumstyle`,
   part of `all`), patched to draw frames in whole screen pixels. 1 px

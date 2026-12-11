@@ -44,6 +44,12 @@ static void away()
 int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
+    // The repository's icon theme (render.py sets KV_ICONS to icons/), as
+    // the session's: offscreen there is no platform theme to name one.
+    if (qEnvironmentVariableIsSet("KV_ICONS")) {
+        QIcon::setThemeSearchPaths({qEnvironmentVariable("KV_ICONS"), QStringLiteral("/usr/share/icons")});
+        QIcon::setThemeName(QStringLiteral("windows-modern"));
+    }
     window = new QWidget;
     auto *grid = new QGridLayout(window);
     auto *cancel = new QPushButton(QStringLiteral("Cancel"));
@@ -252,6 +258,41 @@ int main(int argc, char **argv)
     // A menu with separators, a checked and a radio item and a submenu,
     // "Send to" hovered and its submenu open (through QMenu's own API:
     // synthetic pointer moves don't reach Wayland popups).
+    // A context menu like Dolphin's: most actions with icons, some without.
+    // Grabbed with menu icons shown, then hidden (System Settings' "Show
+    // icons in menus" off sets Qt::AA_DontShowIconsInMenus).
+    QMenu iconMenu;
+    iconMenu.addAction(QIcon::fromTheme(QStringLiteral("document-open")), QStringLiteral("Open"));
+    iconMenu.addAction(QStringLiteral("Open with..."));
+    iconMenu.addSeparator();
+    iconMenu.addAction(QIcon::fromTheme(QStringLiteral("edit-cut")), QStringLiteral("Cut"));
+    iconMenu.addAction(QIcon::fromTheme(QStringLiteral("edit-copy")), QStringLiteral("Copy"));
+    iconMenu.addAction(QIcon::fromTheme(QStringLiteral("edit-rename")), QStringLiteral("Rename"));
+    iconMenu.addAction(QIcon::fromTheme(QStringLiteral("edit-delete")), QStringLiteral("Delete"));
+    iconMenu.addSeparator();
+    iconMenu.addAction(QIcon::fromTheme(QStringLiteral("document-properties")), QStringLiteral("Properties"));
+    for (bool hidden : {false, true}) {
+        QCoreApplication::setAttribute(Qt::AA_DontShowIconsInMenus, hidden);
+        iconMenu.popup(window->mapToGlobal(QPoint(20, 20)));
+        QTest::qWaitForWindowExposed(&iconMenu);
+        QTest::qWait(100);
+        iconMenu.grab().save(hidden ? QStringLiteral("menu-icons-hidden.png") : QStringLiteral("menu-icons.png"));
+        iconMenu.close();
+    }
+    // The same with a checkable item (a check column).
+    QAction *hiddenFiles = iconMenu.addAction(QStringLiteral("Show hidden files"));
+    hiddenFiles->setCheckable(true);
+    hiddenFiles->setChecked(true);
+    for (bool hidden : {false, true}) {
+        QCoreApplication::setAttribute(Qt::AA_DontShowIconsInMenus, hidden);
+        iconMenu.popup(window->mapToGlobal(QPoint(20, 20)));
+        QTest::qWaitForWindowExposed(&iconMenu);
+        QTest::qWait(100);
+        iconMenu.grab().save(hidden ? QStringLiteral("menu-check-icons-hidden.png") : QStringLiteral("menu-check-icons.png"));
+        iconMenu.close();
+    }
+    QCoreApplication::setAttribute(Qt::AA_DontShowIconsInMenus, false);
+
     QMenu menu;
     menu.addAction(QStringLiteral("Open"));
     menu.addAction(QStringLiteral("Open in new window"));
