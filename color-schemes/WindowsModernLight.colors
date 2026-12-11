@@ -51,12 +51,12 @@ BackgroundAlternate=0,120,215
 BackgroundNormal=0,120,215
 DecorationFocus=0,120,215
 DecorationHover=233,233,233
-ForegroundActive=255,255,255
+ForegroundActive=0,0,0
 ForegroundInactive=160,160,160
 ForegroundLink=255,255,255
 ForegroundNegative=255,255,255
 ForegroundNeutral=255,255,255
-ForegroundNormal=255,255,255
+ForegroundNormal=0,0,0
 ForegroundPositive=255,255,255
 ForegroundVisited=255,255,255
 

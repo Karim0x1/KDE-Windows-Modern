@@ -285,6 +285,10 @@ the `Version` field shared by every component's metadata.
 
 ### Fixed
 
+- Light theme: selected items in System Settings and other Kirigami apps
+  had white text on Kvantum's light grey selection. The colour scheme's
+  selection text is now black, as Kvantum already gives widget apps.
+
 - Number fields in System Settings and other Kirigami apps (Kvantum): the
   number was cut off above and below and touched the left border.
 

@@ -1410,9 +1410,13 @@ selections, tooltips, etc. Rewritten with Win11 values:
 `McMojave` / `McMojaveLight` leftovers were removed). Dark uses
 `BackgroundNormal=32,32,32` for windows and `44,44,44` for buttons;
 light uses `249,249,249` / `243,243,243`. Selection, focus and links
-are Windows 10's accent `0,120,215` (`#0078D7`) in both, with white text
-on it, as Windows 10 draws its accent marks in both modes (links, focus
-borders, selection bars; measured in Settings 2026-12-06). Windows 10's
+are Windows 10's accent `0,120,215` (`#0078D7`) in both, as Windows 10
+draws its accent marks in both modes (links, focus borders, selection
+bars; measured in Settings 2026-12-06). Selection text is white in dark
+and black in light, the same as Kvantum's palette for widget apps: in
+QtQuick lists (System Settings, Kirigami) Kvantum draws the selected row
+(light grey in the light theme) and Kirigami takes the text colour from
+this scheme, so white text on the grey row was unreadable. Windows 10's
 pale (light) and deep (dark) list-selection fills derived from it are
 not used: Plasma has one highlight colour for lists and controls.
 
