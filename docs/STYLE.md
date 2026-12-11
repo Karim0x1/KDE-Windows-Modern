@@ -282,8 +282,15 @@ of its mechanisms come from Kickoff.
   light), measured 2026-12-06 in both modes, as are the power menu's and
   the open rail's. The menu button at the top; at the bottom the launcher's
   shortcuts in Windows 10's order: the account (its picture in a 20 px
-  circle, else a grey head), Downloads, Home, Settings, Power. Each
-  shortcut but Power can be hidden (Sidebar buttons settings). The account
+  circle, else a grey head), Documents, Downloads, Music, Pictures,
+  Videos, Network (Dolphin's `remote:/`), the personal folder (Home),
+  Settings, Power. Each shortcut but Power can be hidden (Sidebar buttons
+  settings); Documents, Music, Pictures, Videos and Network start hidden.
+  Their glyphs are the icon theme's monochrome place icons, Windows 10's
+  own: `user-home-symbolic` (PersonalFolder), `folder-documents-symbolic`
+  (Document), `folder-music-symbolic` (MusicNote),
+  `folder-pictures-symbolic` (Photo2), `folder-videos-symbolic` (Video),
+  `network-workgroup-symbolic` (MyNetwork). The account
   and Power open Windows 10's rail menu: the account's "Change account
   settings" (Users; PlayerSettings glyph), "Lock" (Lock) and "Sign out"
   (SignOut, drawn: Windows 10's later font has it, ours does not); Power's

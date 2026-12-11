@@ -8,6 +8,13 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- Start menu: Documents, Music, Pictures, Videos and Network can be added
+  to the rail (Sidebar buttons settings), in Windows 10's order, with
+  Windows 10's folder glyphs, which the icon theme now has for every app
+  (`folder-*-symbolic`, `user-home-symbolic`, `network-workgroup-symbolic`).
+  Home uses Windows' personal folder glyph.
+- Search fields' clear button is Windows' Clear glyph: the old icon,
+  drawn for 22 px, was soft at 16 px and at fractional scales.
 - Taskbar previews: a media player's preview has Windows 10's media
   buttons under it (Previous, Play/Pause, Next), when "Show media controls
   in tooltip" is on. The setting did nothing before.

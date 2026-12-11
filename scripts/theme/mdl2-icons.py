@@ -70,6 +70,13 @@ ICONS = [
     ("actions", ["application-menu-symbolic"], "E700", "GlobalNavigationButton"),
     ("actions", ["folder-download-symbolic", "download"], "E118", "Download"),
     ("actions", ["system-file-manager-symbolic"], "EC50", "FileExplorer"),
+    # Start's folders, as monochrome places icons for every app.
+    ("actions", ["user-home-symbolic"], "EC25", "PersonalFolder"),
+    ("actions", ["folder-documents-symbolic"], "E160", "Document"),
+    ("actions", ["folder-music-symbolic"], "EC4F", "MusicNote"),
+    ("actions", ["folder-pictures-symbolic", "folder-images-symbolic"], "EB9F", "Photo2"),
+    ("actions", ["folder-videos-symbolic"], "E714", "Video"),
+    ("actions", ["network-workgroup-symbolic", "folder-network-symbolic"], "EC27", "MyNetwork"),
     ("actions", ["preferences-system-symbolic"], "E115", "Settings"),
     ("actions", ["system-shutdown", "system-shutdown-symbolic"], "E7E8", "PowerButton"),
     ("actions", ["system-shutdown-update"], "F83D", "PowerButtonUpdate"),
@@ -112,6 +119,8 @@ ICONS = [
     ("actions", ["edit-redo"], "E7A6", "Redo"),
     ("actions", ["edit-delete"], "E74D", "Delete"),
     ("actions", ["edit-clear"], "E894", "Clear"),
+    # A search field's clear button (Kirigami's SearchField, at 16 px).
+    ("actions", ["edit-clear-locationbar-rtl", "edit-clear-locationbar-ltr"], "E894", "Clear"),
     ("actions", ["edit-rename"], "E8AC", "Rename"),
     ("actions", ["edit-select-all"], "E8B3", "SelectAll"),
     ("actions", ["edit-find", "system-search", "search"], "E721", "Search"),

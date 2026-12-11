@@ -57,6 +57,11 @@ PlasmoidItem {
     readonly property bool userButtonVisible: root.configValue("showUserButton", true)
     readonly property bool downloadsButtonVisible: root.configValue("showDownloadsButton", true)
     readonly property bool homeButtonVisible: root.configValue("showHomeButton", true)
+    readonly property bool documentsButtonVisible: root.configValue("showDocumentsButton", false)
+    readonly property bool musicButtonVisible: root.configValue("showMusicButton", false)
+    readonly property bool picturesButtonVisible: root.configValue("showPicturesButton", false)
+    readonly property bool videosButtonVisible: root.configValue("showVideosButton", false)
+    readonly property bool networkButtonVisible: root.configValue("showNetworkButton", false)
     readonly property bool settingsButtonVisible: root.configValue("showSettingsButton", true)
     // Room taken by the favorites column is computed inline in the Layout bindings
     // below (see the comment there): the ids of the layout are only in scope in those
@@ -416,6 +421,11 @@ PlasmoidItem {
                     userButtonVisible: root.userButtonVisible
                     downloadsButtonVisible: root.downloadsButtonVisible
                     homeButtonVisible: root.homeButtonVisible
+                    documentsButtonVisible: root.documentsButtonVisible
+                    musicButtonVisible: root.musicButtonVisible
+                    picturesButtonVisible: root.picturesButtonVisible
+                    videosButtonVisible: root.videosButtonVisible
+                    networkButtonVisible: root.networkButtonVisible
                     settingsButtonVisible: root.settingsButtonVisible
                     Layout.preferredWidth: root.sideBarWidth
                     Layout.minimumWidth: root.sideBarWidth

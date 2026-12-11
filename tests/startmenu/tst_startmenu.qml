@@ -60,6 +60,9 @@ Item {
             tryCompare(rail.powerButtonItem, "width", 48);
             rail.userButtonVisible = true;
             rail.downloadsButtonVisible = true;
+            for (const n of ["documents", "music", "pictures", "videos", "network"]) {
+                rail[n + "ButtonVisible"] = false;
+            }
             tiles.cellSize = 52;
             wait(50);
         }
@@ -95,6 +98,29 @@ Item {
                     ["system-suspend-symbolic", "system-shutdown-symbolic", "system-reboot-symbolic"]);
             compare(rail.userMenuItem.entries.map(e => e.glyph),
                     ["preferences-system-users-symbolic", "system-lock-screen-symbolic", "system-log-out-symbolic"]);
+        }
+
+        // Windows 10's folders, each an option (off by default), in its
+        // order, with the icon theme's place glyphs.
+        function test_folderButtons() {
+            const names = ["documents", "music", "pictures", "videos", "network"];
+            for (const n of names) {
+                verify(!rail[n + "ButtonItem"].visible, n + " is off by default");
+                rail[n + "ButtonVisible"] = true;
+            }
+            const order = [rail.userButtonItem, rail.documentsButtonItem, rail.downloadsButtonItem,
+                           rail.musicButtonItem, rail.picturesButtonItem, rail.videosButtonItem,
+                           rail.networkButtonItem, rail.homeButtonItem, rail.settingsButtonItem,
+                           rail.powerButtonItem];
+            wait(50); // the column lays itself out again
+            for (let i = 1; i < order.length; i++) {
+                compare(order[i].mapToItem(rail, 0, 0).y, order[i - 1].mapToItem(rail, 0, 0).y + 48, "button " + i);
+            }
+            compare([rail.homeButtonItem, rail.documentsButtonItem, rail.musicButtonItem, rail.picturesButtonItem,
+                     rail.videosButtonItem, rail.networkButtonItem].map(b => b.glyph),
+                    ["user-home-symbolic", "folder-documents-symbolic", "folder-music-symbolic",
+                     "folder-pictures-symbolic", "folder-videos-symbolic", "network-workgroup-symbolic"]);
+            compare(rail.networkButtonItem.location, "remote:/");
         }
 
         function test_railToggles() {

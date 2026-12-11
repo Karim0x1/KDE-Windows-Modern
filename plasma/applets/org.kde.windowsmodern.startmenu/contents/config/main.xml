@@ -29,6 +29,26 @@
             <label>Show the downloads button in the sidebar</label>
             <default>true</default>
         </entry>
+        <entry name="showDocumentsButton" type="Bool">
+            <label>Show the documents button in the sidebar</label>
+            <default>false</default>
+        </entry>
+        <entry name="showMusicButton" type="Bool">
+            <label>Show the music button in the sidebar</label>
+            <default>false</default>
+        </entry>
+        <entry name="showPicturesButton" type="Bool">
+            <label>Show the pictures button in the sidebar</label>
+            <default>false</default>
+        </entry>
+        <entry name="showVideosButton" type="Bool">
+            <label>Show the videos button in the sidebar</label>
+            <default>false</default>
+        </entry>
+        <entry name="showNetworkButton" type="Bool">
+            <label>Show the network button in the sidebar</label>
+            <default>false</default>
+        </entry>
         <entry name="showHomeButton" type="Bool">
             <label>Show the home folder button in the sidebar</label>
             <default>true</default>

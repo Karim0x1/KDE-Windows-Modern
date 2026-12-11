@@ -21,8 +21,9 @@ import "win10"
  *
  * Windows 10's Start rail, measured in a Windows 10 VM at 100%: 48 px wide,
  * flat buttons 48 px tall with 16 px line glyphs centred 25 px from the left,
- * the menu button at the top and the shortcuts at the bottom (the account
- * first, then Downloads, Home, Settings, Power). Resting the pointer on it
+ * the menu button at the top and the shortcuts at the bottom in Windows
+ * 10's order: the account, Documents, Downloads, Music, Pictures, Videos,
+ * Network, the personal folder (Home), Settings, Power. Resting the pointer on it
  * (or clicking the menu button) opens it over the applications list: 256 px,
  * "START" in bold at the top, each button named in 15 px text 50 px from the
  * left, a shadow on the list.
@@ -44,6 +45,11 @@ Item {
     property bool userButtonVisible: true
     property bool downloadsButtonVisible: true
     property bool homeButtonVisible: true
+    property bool documentsButtonVisible: false
+    property bool musicButtonVisible: false
+    property bool picturesButtonVisible: false
+    property bool videosButtonVisible: false
+    property bool networkButtonVisible: false
     property bool settingsButtonVisible: true
 
 
@@ -52,6 +58,11 @@ Item {
     readonly property alias userButtonItem: userButton
     readonly property alias downloadsButtonItem: downloadsButton
     readonly property alias homeButtonItem: homeButton
+    readonly property alias documentsButtonItem: documentsButton
+    readonly property alias musicButtonItem: musicButton
+    readonly property alias picturesButtonItem: picturesButton
+    readonly property alias videosButtonItem: videosButton
+    readonly property alias networkButtonItem: networkButton
     readonly property alias settingsButtonItem: settingsButton
     readonly property alias powerButtonItem: powerButton
     readonly property alias userMenuItem: userMenu
@@ -91,9 +102,10 @@ Item {
         // Qt.labs.platform's StandardPaths already returns a file:// URL. Prefixing
         // it again produced file://file:///home/... whose host made KIO look for a
         // remote location (it tried an SMB share instead of the local folder).
+        // A URL of another scheme (remote:/, Dolphin's Network) goes as it is.
         const value = String(location);
 
-        Qt.openUrlExternally(value.startsWith("file:") ? value : "file://" + value.replace(/ /g, "%20"));
+        Qt.openUrlExternally(/^[a-z]+:/.test(value) ? value : "file://" + value.replace(/ /g, "%20"));
     }
 
     Style {
@@ -252,28 +264,68 @@ Item {
                 }
             }
 
-            RailButton {
+            FolderButton {
+                id: documentsButton
+
+                visible: root.documentsButtonVisible
+                glyph: "folder-documents-symbolic"
+                text: root.tr("Documents")
+                location: Labs.StandardPaths.writableLocation(Labs.StandardPaths.DocumentsLocation)
+            }
+
+            FolderButton {
                 id: downloadsButton
 
                 visible: root.downloadsButtonVisible
                 glyph: "folder-download-symbolic"
                 text: root.tr("Downloads")
-                onClicked: {
-                    root.collapse();
-                    root.openFolder(Labs.StandardPaths.writableLocation(Labs.StandardPaths.DownloadLocation));
-                }
+                location: Labs.StandardPaths.writableLocation(Labs.StandardPaths.DownloadLocation)
             }
 
-            RailButton {
+            FolderButton {
+                id: musicButton
+
+                visible: root.musicButtonVisible
+                glyph: "folder-music-symbolic"
+                text: root.tr("Music")
+                location: Labs.StandardPaths.writableLocation(Labs.StandardPaths.MusicLocation)
+            }
+
+            FolderButton {
+                id: picturesButton
+
+                visible: root.picturesButtonVisible
+                glyph: "folder-pictures-symbolic"
+                text: root.tr("Pictures")
+                location: Labs.StandardPaths.writableLocation(Labs.StandardPaths.PicturesLocation)
+            }
+
+            FolderButton {
+                id: videosButton
+
+                visible: root.videosButtonVisible
+                glyph: "folder-videos-symbolic"
+                text: root.tr("Videos")
+                location: Labs.StandardPaths.writableLocation(Labs.StandardPaths.MoviesLocation)
+            }
+
+            // Dolphin's Network place.
+            FolderButton {
+                id: networkButton
+
+                visible: root.networkButtonVisible
+                glyph: "network-workgroup-symbolic"
+                text: root.tr("Network")
+                location: "remote:/"
+            }
+
+            FolderButton {
                 id: homeButton
 
                 visible: root.homeButtonVisible
-                glyph: "system-file-manager-symbolic"
+                glyph: "user-home-symbolic"
                 text: root.tr("Home Folder")
-                onClicked: {
-                    root.collapse();
-                    root.openFolder(Labs.StandardPaths.writableLocation(Labs.StandardPaths.HomeLocation));
-                }
+                location: Labs.StandardPaths.writableLocation(Labs.StandardPaths.HomeLocation)
             }
 
             RailButton {
@@ -435,6 +487,16 @@ Item {
                     }
                 }
             }
+        }
+    }
+
+    // A rail button that opens a folder (a path or a URL) in the file manager.
+    component FolderButton: RailButton {
+        property string location
+
+        onClicked: {
+            root.collapse();
+            root.openFolder(location);
         }
     }
 
