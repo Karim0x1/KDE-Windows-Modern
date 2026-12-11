@@ -8,6 +8,11 @@ the `Version` field shared by every component's metadata.
 
 ### Changed
 
+- Start menu: the account opens Windows 10's account menu (Change account
+  settings, Lock, Sign out) instead of the account settings; the rail's
+  menus have Windows 10's 5 px above and below their rows. Search results
+  are lit like the applications list (Windows 10's hover and press), not
+  with Plasma's highlight.
 - Start button: Windows 10's logo instead of Windows 11's, pixel-sharp at
   16 px in the taskbar's text colour, the light accent while hovered and
   the accent while held. The button fills the taskbar's thickness and is

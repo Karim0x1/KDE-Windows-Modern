@@ -27,9 +27,11 @@ import "win10"
  * "START" in bold at the top, each button named in 15 px text 50 px from the
  * left, a shadow on the list.
  *
- * Power opens Windows 10's power menu in the launcher's window, 4 px above the
- * button from the menu's left edge: at least 258 px with a 1 px border
- * (#1C1C1C / #C5C5C5) on "start-popup" (#2B2B2B / #E4E4E4), 4 px above and
+ * The account and Power each open a menu in the launcher's window, 4 px
+ * above the button from the menu's left edge (the account's: "Change account
+ * settings", "Lock", "Sign out"; Power's: Sleep, Shut down, Restart). Both
+ * are Windows 10's rail menu: at least 258 px with a 1 px border
+ * (#1C1C1C / #C5C5C5) on "start-popup" (#2B2B2B / #E4E4E4), 5 px above and
  * below the rows, 32 px rows, the glyph centred 22 px in, 12 px text 42 px
  * in, the hovered row lit (#404040 / #F4F4F4), lighter still while pressed
  * in dark mode, darker in light (#555555 / #EFEFEF), and shrunk to 97%.
@@ -52,6 +54,8 @@ Item {
     readonly property alias homeButtonItem: homeButton
     readonly property alias settingsButtonItem: settingsButton
     readonly property alias powerButtonItem: powerButton
+    readonly property alias userMenuItem: userMenu
+    readonly property alias powerMenuItem: powerMenu
 
     readonly property int collapsedWidth: 48
     readonly property int expandedWidth: 256
@@ -72,8 +76,9 @@ Item {
         root.expanded = false;
     }
 
-    // The launcher closed: the rail and the power menu close with it.
+    // The launcher closed: the rail and its menus close with it.
     function reset() {
+        userMenu.close();
         powerMenu.close();
         root.collapse();
     }
@@ -99,13 +104,14 @@ Item {
         id: kuser
     }
 
-    // System actions (suspend, reboot, shutdown) come from the same Kicker
+    // System actions (lock, log out, suspend, reboot, shutdown) come from the same Kicker
     // model Kickoff uses, so that labels and availability match the session.
     Kicker.SystemModel {
         id: systemModel
     }
 
-    // Maps a Kicker system action id ("suspend", "shutdown", "reboot") to the
+    // Maps a Kicker system action id ("lock-screen", "logout", "suspend",
+    // "shutdown", "reboot") to the
     // row of the system model, so that the menu can trigger it.
     property var systemActionIndexes: ({})
 
@@ -222,11 +228,27 @@ Item {
 
                 visible: root.userButtonVisible
                 face: true
-                text: root.tr("User Settings")
-                label: kuser.fullName || kuser.loginName
-                onClicked: {
-                    root.collapse();
-                    KCM.KCMLauncher.openSystemSettings("kcm_users");
+                text: kuser.fullName || kuser.loginName
+                // Toggles the menu, and leaves the rail as it is (open or not).
+                onClicked: userMenu.toggle()
+
+                RailMenu {
+                    id: userMenu
+
+                    x: -userButton.mapToItem(root, 0, 0).x
+                    y: -height - 4
+                    entries: [
+                        {
+                            text: root.tr("Change account settings"),
+                            glyph: "preferences-system-users-symbolic",
+                            run: () => {
+                                root.collapse();
+                                KCM.KCMLauncher.openSystemSettings("kcm_users");
+                            }
+                        },
+                        { text: root.tr("Lock"), glyph: "system-lock-screen-symbolic", action: "lock-screen" },
+                        { text: root.tr("Sign out"), glyph: "system-log-out-symbolic", action: "logout" }
+                    ]
                 }
             }
 
@@ -272,15 +294,9 @@ Item {
                 glyph: "system-shutdown-symbolic"
                 text: root.tr("Power")
                 // Toggles the menu, and leaves the rail as it is (open or not).
-                onClicked: {
-                    if (powerMenu.opened) {
-                        powerMenu.close();
-                    } else {
-                        powerMenu.open();
-                    }
-                }
+                onClicked: powerMenu.toggle()
 
-                PowerMenu {
+                RailMenu {
                     id: powerMenu
 
                     x: -powerButton.mapToItem(root, 0, 0).x
@@ -308,15 +324,24 @@ Item {
         }
     }
 
-    // Windows 10's power menu: Kicker's system actions, each enabled when the
-    // session offers it.
-    component PowerMenu: T.Popup {
+    // Windows 10's rail menu (account, power). Each entry runs either
+    // `run`, a function, or `action`, one of Kicker's system actions,
+    // enabled when the session offers it.
+    component RailMenu: T.Popup {
         id: menu
 
         property var entries: []
 
+        function toggle() {
+            if (menu.opened) {
+                menu.close();
+            } else {
+                menu.open();
+            }
+        }
+
         width: 258
-        implicitHeight: menuColumn.implicitHeight + 2 + 8
+        implicitHeight: menuColumn.implicitHeight + 2 + 10
         padding: 0
         modal: false
         focus: true
@@ -344,7 +369,7 @@ Item {
                 id: menuColumn
 
                 x: 1
-                y: 1 + 4
+                y: 1 + 5
                 width: menu.width - 2
 
                 Repeater {
@@ -354,7 +379,8 @@ Item {
                         id: row
 
                         required property var modelData
-                        readonly property bool available: root.systemActionIndexes[modelData.action] !== undefined
+                        readonly property bool available: modelData.run !== undefined
+                            || root.systemActionIndexes[modelData.action] !== undefined
 
                         width: menuColumn.width
                         height: 32
@@ -371,7 +397,11 @@ Item {
                                 return;
                             }
                             menu.close();
-                            systemModel.trigger(root.systemActionIndexes[row.modelData.action], "", null);
+                            if (row.modelData.run !== undefined) {
+                                row.modelData.run();
+                            } else {
+                                systemModel.trigger(root.systemActionIndexes[row.modelData.action], "", null);
+                            }
                         }
 
                         Rectangle {

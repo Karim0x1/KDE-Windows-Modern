@@ -13,6 +13,8 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.extras as PlasmaExtras
 
+import "win10"
+
 /**
  * KRunner results, shown instead of the applications/favorites columns while
  * the user is searching. Right clicking a result opens the Kicker action menu.
@@ -448,6 +450,8 @@ Item {
                 && resultDelegate.description !== resultDelegate.displayName
                 // The result the Return key would launch (see activeIndex).
                 readonly property bool selected: root.activeIndex === resultDelegate.itemIndex
+                // Held down with the left button, as in the applications list.
+                readonly property bool down: mouseArea.containsMouse && (mouseArea.pressedButtons & Qt.LeftButton)
                 // Whether the description is elided (the row then shows it as a tooltip).
                 readonly property alias descriptionTruncated: row.descriptionTruncated
                 readonly property alias descriptionTooltipRequested: row.descriptionTooltipRequested
@@ -483,17 +487,19 @@ Item {
                     descriptionVisible: resultDelegate.descriptionVisible
                     iconSize: root.rowIconSize
                     hovered: mouseArea.containsMouse
+                    pressed: resultDelegate.down
                     decoration: resultDelegate.itemModel?.decoration ?? ""
                 }
 
-                // Plasma's list highlight, used for the result the Return key would
-                // launch. It does not require the list to have the focus: while the
-                // user types the focus is in the search field, but what is going to
-                // be opened must still be visible. activeIndex follows the mouse
+                // The applications list's highlight, on the result the Return key
+                // would launch. It does not require the list to have the focus: while
+                // the user types the focus is in the search field, but what is going
+                // to be opened must still be visible. activeIndex follows the mouse
                 // when it is over the list, so hover and selection never disagree.
-                PlasmaExtras.Highlight {
+                ListHighlight {
                     anchors.fill: parent
-                    hovered: resultDelegate.selected
+                    lit: resultDelegate.selected
+                    pressed: resultDelegate.down
                 }
 
                 MouseArea {

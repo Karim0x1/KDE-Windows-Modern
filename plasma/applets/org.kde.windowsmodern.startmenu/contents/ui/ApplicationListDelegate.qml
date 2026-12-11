@@ -118,24 +118,17 @@ Item {
         });
     }
 
-    Style {
-        id: w10Colors
-    }
-
-    // Windows 10's list highlight (win10/Style.qml), under the row: lit
-    // while hovered, more while pressed.
-    Rectangle {
+    ListHighlight {
         anchors.fill: parent
-        visible: root.hovered
-        color: root.down ? w10Colors.pressed : w10Colors.listHover
+        lit: root.hovered
+        pressed: root.down
     }
 
     ApplicationRow {
         id: row
 
         anchors.fill: parent
-        // Pressed, the icon and name shrink a little, as on Windows 10.
-        scale: root.down ? 0.98 : 1
+        pressed: root.down
         displayName: root.itemModel?.display ?? ""
         description: root.itemModel?.description ?? ""
         descriptionVisible: root.descriptionVisible

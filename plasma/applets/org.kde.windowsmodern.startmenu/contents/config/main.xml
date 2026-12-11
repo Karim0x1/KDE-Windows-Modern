@@ -22,7 +22,7 @@
             <default>true</default>
         </entry>
         <entry name="showUserButton" type="Bool">
-            <label>Show the user settings button in the sidebar</label>
+            <label>Show the account button (its menu: account settings, lock, sign out) in the sidebar</label>
             <default>true</default>
         </entry>
         <entry name="showDownloadsButton" type="Bool">

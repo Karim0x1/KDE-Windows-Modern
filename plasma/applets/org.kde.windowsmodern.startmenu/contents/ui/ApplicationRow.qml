@@ -30,6 +30,11 @@ RowLayout {
     /** Whether the tooltip must be shown: only for a description that does not fit. */
     readonly property bool descriptionTooltipRequested: root.hovered && descriptionLabel.truncated
     property int iconSize: Kirigami.Units.iconSizes.smallMedium
+    // Held down: the icon and name shrink a little, as on Windows 10 (the
+    // row's highlight is win10/ListHighlight.qml).
+    property bool pressed: false
+
+    scale: root.pressed ? 0.98 : 1
 
     readonly property alias iconItem: icon
 

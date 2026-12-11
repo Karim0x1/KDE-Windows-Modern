@@ -31,6 +31,11 @@ Item {
         id: colours
     }
 
+    Component {
+        id: listHighlight
+        Win10.ListHighlight {}
+    }
+
     Launcher.SideBar {
         id: rail
         height: parent.height
@@ -88,6 +93,8 @@ Item {
             compare(rail.settingsButtonItem.glyph, "preferences-system-symbolic");
             compare(powerMenu().entries.map(e => e.glyph),
                     ["system-suspend-symbolic", "system-shutdown-symbolic", "system-reboot-symbolic"]);
+            compare(rail.userMenuItem.entries.map(e => e.glyph),
+                    ["preferences-system-users-symbolic", "system-lock-screen-symbolic", "system-log-out-symbolic"]);
         }
 
         function test_railToggles() {
@@ -105,27 +112,51 @@ Item {
             tryCompare(rail.powerButtonItem, "width", 48);
         }
 
-        function test_powerMenu() {
-            mouseClick(rail.powerButtonItem);
-            let popup = null;
-            for (const c of rail.powerButtonItem.data) {
-                if (c.entries !== undefined) popup = c;
-            }
-            verify(popup !== null);
-            tryCompare(popup, "opened", true);
-            compare(popup.width, 258);
-            compare(popup.height, 3 * 32 + 10);
-            const p = popup.contentItem.mapToItem(rail, 0, 0);
-            compare(p.y + popup.height + 4, rail.powerButtonItem.mapToItem(rail, 0, 0).y);
-            popup.close();
-            tryCompare(popup, "visible", false);
+        // Windows 10's rail menus (measured in the VM): 258 px wide, three
+        // 32 px rows, 4 px above their button, from the rail's left edge.
+        function test_railMenus_data() {
+            return [
+                { tag: "power", button: rail.powerButtonItem, popup: rail.powerMenuItem },
+                { tag: "account", button: rail.userButtonItem, popup: rail.userMenuItem }
+            ];
+        }
+        function test_railMenus(data) {
+            mouseClick(data.button);
+            tryCompare(data.popup, "opened", true);
+            compare(data.popup.width, 258);
+            compare(data.popup.height, 3 * 32 + 12);
+            const p = data.popup.contentItem.mapToItem(rail, 0, 0);
+            compare(p.x, 0);
+            compare(p.y + data.popup.height + 4, data.button.mapToItem(rail, 0, 0).y);
+            data.popup.close();
+            tryCompare(data.popup, "visible", false);
+        }
+
+        // The account opens its menu instead of the account settings: those
+        // are its first row.
+        function test_accountMenu() {
+            compare(rail.userMenuItem.entries.map(e => e.action ?? "run"),
+                    ["run", "lock-screen", "logout"]);
+            mouseClick(rail.userButtonItem);
+            tryCompare(rail.userMenuItem, "opened", true);
+            mouseClick(rail.userButtonItem);
+            tryCompare(rail.userMenuItem, "visible", false);
+        }
+
+        // The applications list and the search results light their rows
+        // alike: hovered, then pressed.
+        function test_listHighlight() {
+            const h = createTemporaryObject(listHighlight, root, { width: 100, height: 32 });
+            verify(!h.visible);
+            h.lit = true;
+            verify(h.visible);
+            verify(Qt.colorEqual(h.color, colours.listHover));
+            h.pressed = true;
+            verify(Qt.colorEqual(h.color, colours.pressed));
         }
 
         function powerMenu() {
-            for (const c of rail.powerButtonItem.data) {
-                if (c.entries !== undefined) return c;
-            }
-            return null;
+            return rail.powerMenuItem;
         }
 
         // A click on Power toggles its menu; the open rail stays open.

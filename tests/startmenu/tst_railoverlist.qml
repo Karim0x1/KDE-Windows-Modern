@@ -56,8 +56,9 @@ Item {
         // icon and name shrunk to 98% (measured in the VM).
         function test_rowHoverAndPress() {
             const row = list.itemAtIndex(2);
-            const band = row.children[1]; // after the row's Style
-            const content = row.children[2];
+            // The row's highlight (win10/ListHighlight.qml) and its content.
+            const band = row.children.find(c => c.lit !== undefined);
+            const content = row.children.find(c => c.displayName !== undefined);
             mouseMove(row, 100, row.height / 2);
             tryVerify(() => band.visible);
             verify(Qt.colorEqual(band.color, w10Colors.listHover));

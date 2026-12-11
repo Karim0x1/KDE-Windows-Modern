@@ -44,7 +44,7 @@ KCM.SimpleKCM {
         QQC2.CheckBox {
             id: userButton
 
-            text: i18nc("@option:check", "User settings")
+            text: i18nc("@option:check", "Account")
             checked: Plasmoid.configuration.showUserButton
         }
 

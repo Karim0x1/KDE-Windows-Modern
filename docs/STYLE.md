@@ -282,13 +282,16 @@ of its mechanisms come from Kickoff.
   light), measured 2026-12-06 in both modes, as are the power menu's and
   the open rail's. The menu button at the top; at the bottom the launcher's
   shortcuts in Windows 10's order: the account (its picture in a 20 px
-  circle, else a grey head; opens Users), Downloads, Home, Settings,
-  Power (Suspend, Shut Down, Restart). Each shortcut but Power can be
-  hidden (Sidebar buttons settings). The power menu is Windows 10's, in the
+  circle, else a grey head), Downloads, Home, Settings, Power. Each
+  shortcut but Power can be hidden (Sidebar buttons settings). The account
+  and Power open Windows 10's rail menu: the account's "Change account
+  settings" (Users; PlayerSettings glyph), "Lock" (Lock) and "Sign out"
+  (SignOut, drawn: Windows 10's later font has it, ours does not); Power's
+  Suspend, Shut Down and Restart. Measured 2026-12-11: in the
   launcher's window 4 px above the button from the menu's left edge: 258 px,
   1 px border (`#1C1C1C` / `#C5C5C5`) on `start-popup` (`#2B2B2B` /
-  `#E4E4E4`), 4 px above and below 32 px rows, glyph (moon, power,
-  restart) centred 22 px in, 12 px text 42 px in, the hovered row lit
+  `#E4E4E4`), 5 px above and below 32 px rows, glyph (moon, power,
+  restart) centred 22 px in, 12 px text 42 px in (both menus alike), the hovered row lit
   (`#404040` / `#F4F4F4`), the pressed one `#555555` / `#EFEFEF` and
   shrunk to 97% around its centre, as Windows 10 presses it; an action the session does not offer is dimmed.
   Resting the pointer on it for 600 ms,
@@ -322,6 +325,12 @@ of its mechanisms come from Kickoff.
   dragged or under a drop. Icon 24, 32 or 48 px, centred (a little above
   the middle when named); the name, 12 px, 8 px in with its baseline 8 px
   up, on medium and large tiles. No groups and no live tiles.
+- **List rows** (`win10/ListHighlight.qml`): the applications list and the
+  search results share Windows 10's list highlight: white 9.8% / 41%
+  (`#353535` / `#EFEFEF`) while hovered, 20% / 41% while pressed, the
+  row's icon and name shrunk to 98% (`ApplicationRow.pressed`). In the
+  results it marks the result Return would open (hovered or the first),
+  in place of Plasma's highlight.
 
 `tests/startmenu/tst_startmenu.qml` checks the rail's buttons, order,
 toggles and opening, and the tiles' sizes, icons, names and columns. The
