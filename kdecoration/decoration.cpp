@@ -180,8 +180,16 @@ bool Decoration::init()
     });
 
     // KWin applies new borders in its own time (once the app has drawn
-    // itself at its new size): lay the buttons out and paint again then.
-    connect(this, &KDecoration3::Decoration::bordersChanged, this, &Decoration::updateButtons);
+    // itself at its new size): change the shadow, lay the buttons out and
+    // paint again then. A shadow dropped or added before (when the state
+    // changes) changes the area KWin draws while the window keeps its old
+    // size, and the Maximize animation draws the window off by the
+    // shadow's size for a frame.
+    connect(this, &KDecoration3::Decoration::bordersChanged, this, [this]() {
+        setOpaque(showsMaximized());
+        updateShadow();
+        updateButtons();
+    });
 
     updateLayout();
     updateShadow();
@@ -211,8 +219,6 @@ void Decoration::updateLayout()
         // The top border resizes; the caption below it moves the window.
         setTitleBar(QRectF(b, b, width, caption)); // width: the client's, between the side borders
     }
-    setOpaque(maximized);
-    updateShadow();
     updateButtons();
 }
 
@@ -264,7 +270,7 @@ void Decoration::updateButtons()
 // maximized, as on Windows 10: it would fall on the taskbar.
 void Decoration::updateShadow()
 {
-    setShadow(isMaximized() ? nullptr : windowShadow(window()->isActive()));
+    setShadow(showsMaximized() ? nullptr : windowShadow(window()->isActive()));
 }
 
 // Paints the frame in the decoration's coordinates (0, 0 is the frame's
